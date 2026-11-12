@@ -3,7 +3,7 @@ const router = express.Router();
 const vocabulary = require('../public/vocabulary.js');
 const db = require('../config/db.js');
 const { NH_colors, getNHVocab } = require('../config/nh_helpers.js');
-const text_decks = require('../public/javascripts/text_decks.json');
+const text_decks = require('../config/text_decks.json');
 const lobby = require('./lobby.js');
 
 router.use('/lobby', lobby);
