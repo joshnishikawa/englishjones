@@ -7,19 +7,27 @@
     <div class="row">
       <div class="col-4">
         <div class="d-flex mt-1">
-          <div class="text-muted">LETTERS, NUMBERS, WORDS</div>
+          <div class="text-muted">TEXT DECKS</div>
           <div class="flex-grow-1"><hr/></div>
         </div>
 
         <div id="tags" class="d-flex flex-wrap"></div>
+
+        <div class="d-flex mt-3">
+          <div class="text-muted">NUMBER DECKS</div>
+          <div class="flex-grow-1"><hr/></div>
+        </div>
+
+        <div id="num_tags" class="d-flex flex-wrap"></div>
       </div>
 
       <div class="col-4">
-        <div class="d-flex mt-1">
-          <div class="text-muted">LIST</div>
-          <div class="flex-grow-1"><hr/></div>
+        <div class="d-flex mt-1 align-items-center">
+          <div class="text-muted">LIST <span id="numOfItems" class="small">(0)</span></div>
+          <button id="clear_list" type="button" class="btn btn-sm btn-outline-danger py-0 px-2 ms-2" style="font-size:0.75rem; display:none;">Clear</button>
+          <div class="flex-grow-1 ms-2"><hr class="my-0"/></div>
         </div>
-        <div id="list" class="border bg-light p-2" style="user-select:none;"></div>
+        <textarea id="list" class="form-control mt-2" style="min-height: 320px; resize: vertical;" placeholder="Select one or more decks or type words (separated by commas)..."></textarea>
       </div>
 
       <div class="col-4">
@@ -51,56 +59,93 @@
 
 <script>
   let text_decks = <%- JSON.stringify(text_decks) %>;
+  let num_decks = <%- JSON.stringify(num_decks || {}) %>;
+  let all_decks = Object.assign({}, text_decks, num_decks);
   window.deck = [];
   window.deckType = 'text';
+
+  function syncDeckFromList() {
+    window.deck = [];
+    let val = $("#list").val() || "";
+    let words = val.split(/[\n,]+/).map(w => w.trim()).filter(w => w.length > 0);
+    for (let i = 0; i < words.length; i++) {
+      window.deck.push({ word: words[i] });
+    }
+    $("#numOfItems").text(`(${window.deck.length})`);
+    $("#clear_list").toggle(window.deck.length > 0);
+  }
+
 $(function(){
   $(`#text-tab`).addClass("active");
 
   for (let t in text_decks) {
     if ( ["animals", "objects", "shapes", "colors"].includes(t) ) continue;
     $("#tags").append(`<div class="form-check m-2">
-      <input class="form-check-input" type="radio" name="tags" id="tag_${t}" value="${t}" aria-label="tags">
+      <input class="form-check-input" type="checkbox" name="tags" id="tag_${t}" value="${t}" aria-label="tags">
       <label class="form-check-label me-3" style="margin-left:-5px;" for="tag_${t}">${t} (${text_decks[t].length})</label>
     </div>`);
   }
 
-  $("#tags").on("change", (e)=>{
-    window.deck = [];
-    let deck = text_decks[e.target.value];
-    for (let i=0; i<deck.length; i++) {
-      window.deck.push({word: deck[i]});
-    }
-    $("#list").html(deck.join(", "));
+  for (let t in num_decks) {
+    $("#num_tags").append(`<div class="form-check m-2">
+      <input class="form-check-input" type="checkbox" name="tags" id="tag_${t}" value="${t}" aria-label="tags">
+      <label class="form-check-label me-3" style="margin-left:-5px;" for="tag_${t}">${t} (${num_decks[t].length})</label>
+    </div>`);
+  }
+
+  $(document).on("change", "input[name='tags']", (e)=>{
+    let checked = $("input[name='tags']:checked").map(function(){ return this.value; }).get();
+    let words = [];
+    checked.forEach(tag => {
+      if (all_decks[tag]) {
+        words.push(...all_decks[tag]);
+      }
+    });
+    words = Array.from(new Set(words));
+    $("#list").val(words.join(", "));
+    syncDeckFromList();
   });
 
+  $("#list").on("input", syncDeckFromList);
+
+  $("#clear_list").on("click", () => {
+    $("#list").val("");
+    $("input[name='tags']").prop("checked", false);
+    syncDeckFromList();
+    $("#list").focus();
+  });
 
   // Use a more specific event handler to avoid conflicts
   $(".menuitem").on('submit', (e)=>{
     e.preventDefault();
-    let deckName = $("#tags input:checked").val();
+    let checked = $("input[name='tags']:checked").map(function(){ return this.value; }).get();
+    let deckName = checked.length === 1 ? checked[0] : (checked.join("_") || "custom");
+
+    syncDeckFromList();
 
     if (!window.deck || window.deck.length == 0) {
       alert("<%- __('pleaseSelect') %>");
+      return;
     }
-    else {
-      if (e.target.id == "typeForm"){
-        let tags = $("#tags input:checked").val();
-        if (tags === "tens_teens" || tags === "ordinals") {
-          alert("Sorry 'type' doesn't support 'tens_teens' or 'ordinals'.");
-          return;
-        }
-      }
-      if (e.target.id == "match") {
-        $(e.target).find("input[name='deckName']").val(deckName);
-      }
 
-      $(e.target).find("input[name='deck']").val(JSON.stringify(window.deck));
-      $(e.target).find("input[name='deckType']").val(window.deckType);
-      if (!$(e.target).find("input[name='teacher']").length) {
-        $(e.target).append('<input type="hidden" name="teacher" value="1">');
+    if (e.target.id == "typeForm"){
+      let hasNonLetters = window.deck.some(item => !/^[a-zA-Z\s-]+$/.test(item.word));
+      let hasNumDecks = checked.some(t => num_decks[t] || t === "tens_teens" || t === "ordinals");
+      if (hasNumDecks || hasNonLetters) {
+        alert("Sorry 'type' doesn't support 'tens_teens' or 'ordinals'.");
+        return;
       }
-      e.target.submit();
     }
+    if (e.target.id == "match") {
+      $(e.target).find("input[name='deckName']").val(deckName);
+    }
+
+    $(e.target).find("input[name='deck']").val(JSON.stringify(window.deck));
+    $(e.target).find("input[name='deckType']").val(window.deckType);
+    if (!$(e.target).find("input[name='teacher']").length) {
+      $(e.target).append('<input type="hidden" name="teacher" value="1">');
+    }
+    e.target.submit();
   });
 
 });

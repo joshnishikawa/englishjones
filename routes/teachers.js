@@ -3,6 +3,7 @@ const router = express.Router();
 const vocabulary = require('../public/vocabulary.js');
 const db = require('../config/db.js');
 const { NH_colors, getNHVocab } = require('../config/nh_helpers.js');
+const num_decks = require('../config/num_decks.json');
 const text_decks = require('../config/text_decks.json');
 const lobby = require('./lobby.js');
 
@@ -83,7 +84,7 @@ router.get('/NH', async(req, res)=>{
 
 router.get('/text', (req, res)=>{
   try{
-    res.render('teachers/text', {text_decks});
+    res.render('teachers/text', {text_decks, num_decks});
   }
   catch(err){
     res.status(500).render('error', { message: err.message || String(err), error: err });

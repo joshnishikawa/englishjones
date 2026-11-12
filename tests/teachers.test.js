@@ -67,11 +67,12 @@ describe('Teachers Router', () => {
     }), expect.any(Function));
   });
 
-  test('GET /teachers/text should render teachers/text with text_decks', async () => {
+  test('GET /teachers/text should render teachers/text with text_decks and num_decks', async () => {
     const response = await request(app).get('/teachers/text');
     expect(response.status).toBe(200);
     expect(app.render).toHaveBeenCalledWith('teachers/text', expect.objectContaining({
       text_decks: expect.any(Object),
+      num_decks: expect.any(Object),
     }), expect.any(Function));
   });
 
