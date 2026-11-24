@@ -18,7 +18,7 @@
 
     <%- include('../../menu/activity_select', { activity: 'bingo' }); -%>
 
-    <button id="home" class="btn btn-sm btn-outline-secondary p-0" onclick="location.href='<%= query.teacher || (deckType !== 'NH' && deckType !== 'nolink') ? '/teachers/' + deckType : (deckType === 'NH' ? '/NH' : '/') %>'">
+    <button id="home" class="btn btn-sm btn-outline-secondary p-0" onclick="location.href='<%= query.teacher ? (['NH', 'LT', 'images', 'text'].includes(deckType) ? '/teachers/' + deckType : '/teachers') : '/NH' %>'">
       <i class="material-icons">home</i>
     </button>
 
@@ -75,13 +75,15 @@ $(function(){
   function getSlide(i, idx){
     let str = i.word.split('(')[0].replace(/_/g, " ");
     if (deckType == "text") {
-      // make size proportional to length of string
-      let size = Math.max(10, 20 - str.length*2);
-      return `<div class="rounded-3 bg-white border h-100" style="font-size:${size}rem;"><div class="txt w-100 h-100" contenteditable="true" data-index="${idx}">${str}</div></div>`;
+      let hasSpace = str.includes(' ');
+      let whiteSpace = hasSpace ? 'normal' : 'nowrap';
+      return `<div class="rounded-3 bg-white border h-100 w-100 d-flex align-items-center justify-content-center p-3">
+        <div class="txt slide-text text-center w-100" contenteditable="true" data-index="${idx}" style="line-height:1.15;white-space:${whiteSpace};word-break:normal;">${str}</div>
+      </div>`;
     }
     else {
       let img = i.image ? `<image alt="${str}" src="${i.image}" class="img-fluid h-75">` : '';
-      return `<div class="rounded-3 bg-white border display-6 p-1 h-100">${img}<br/><div class="txt w-100" contenteditable="true" data-index="${idx}">${str}</div></div>`;
+      return `<div class="rounded-3 bg-white border display-4 p-1 h-100">${img}<br/><div class="txt w-100" contenteditable="true" data-index="${idx}">${str}</div></div>`;
     }
   }
 
@@ -89,9 +91,43 @@ $(function(){
   deck.forEach((item, i) => { $('#display').append( getContent(item, i) ); });
   fitText('#display > div');
 
+  function fitSlide() {
+    let $slide = $("#currentSlide");
+    let $textOnly = $slide.find(".slide-text");
+    if ($textOnly.length) {
+      let el = $textOnly[0];
+      let container = el.parentElement;
+      if (!container) return;
+
+      let availWidth = (container.clientWidth || $(window).width() * 0.8) - 24;
+      let availHeight = (container.clientHeight || $(window).height() * 0.85) - 24;
+      if (availWidth <= 0 || availHeight <= 0) return;
+
+      let low = 32;
+      let high = Math.min(Math.floor(availHeight * 0.85), Math.floor(availWidth * 0.85), 550);
+      let best = low;
+
+      while (low <= high) {
+        let mid = Math.floor((low + high) / 2);
+        el.style.fontSize = mid + 'px';
+        if (el.scrollWidth <= availWidth && el.scrollHeight <= availHeight) {
+          best = mid;
+          low = mid + 1;
+        } else {
+          high = mid - 1;
+        }
+      }
+      el.style.fontSize = best + 'px';
+    }
+  }
+
   function showSlide() {
     $("#currentSlide").html( getSlide(deck[index], index) );
-    fitText('#currentSlide > div');
+    if (deckType == "text") {
+      fitSlide();
+    } else {
+      fitText('#currentSlide > div');
+    }
   }
 
   $(document).on('input blur', '#display [contenteditable], #currentSlide [contenteditable]', function(e){
@@ -102,7 +138,10 @@ $(function(){
       $(this).text(deck[idx].word);
       $(this).siblings('image, img').attr('alt', deck[idx].word);
       if ($(this).closest('#display').length) fitText('#display > div');
-      if ($(this).closest('#currentSlide').length) fitText('#currentSlide > div');
+      if ($(this).closest('#currentSlide').length) {
+        if (deckType == "text") fitSlide();
+        else fitText('#currentSlide > div');
+      }
     }
   });
 
@@ -152,7 +191,8 @@ $(function(){
 
   $(window).on('resize', ()=>{
     fitText('#display > div');
-    fitText('#currentSlide > div');
+    if (deckType == "text") fitSlide();
+    else fitText('#currentSlide > div');
   });
 
   $(document).off('keydown').on('keydown', (e)=>{

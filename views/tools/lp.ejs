@@ -364,12 +364,34 @@
     <script src="/javascripts/auth_widget.js"></script>
     <script src="/javascripts/sync_manager.js"></script>
     <script>
+      const defaultTemplate = $('#sheet').html();
+
       $(window).on('pageshow', function () {
         $(`#lp-tab`).addClass("active");
 
         // Initialize auth widget and sync manager
         const authWidget = new AuthWidget('authWidget');
         const syncManager = new SyncManager(authWidget);
+
+        var lps = {};
+
+        function populateLPs(data) {
+          $("#lp_select").html('<option value="default">default</option>');
+          for (let l of Object.keys(data)) {
+            if (l === 'default') {
+              if (data[l] && data[l].trim()) {
+                $('#sheet').html(data[l]);
+                setTitle();
+                $('#clear').show();
+              }
+            } else {
+              $("#lp_select").append(`<option value="${l}">${l}</option>`);
+            }
+          }
+          $(".editor, .single-line").off('blur').on('blur', () => {
+            updateLP();
+          });
+        }
 
         // Initialize sync after auth
         authWidget.onAuthChange(async function (authenticated, user) {
@@ -379,52 +401,22 @@
             const synced = JSON.parse(localStorage.getItem('lps'));
             if (synced) {
               lps = synced;
-              // Repopulate select dropdown
-              $("#lp_select").html('<option value="default"></option>');
-              for (let l of Object.keys(lps)) {
-                if (l == 'default' && lps[l]) {
-                  $('#sheet').html(lps[l]);
-                  setTitle();
-                  $('#clear').show();
-                }
-                else {
-                  $("#lp_select").append(`<option value="${l}">${l}</option>`);
-                }
-              }
+              populateLPs(lps);
             }
           }
         });
 
-        var lps = {};
-
-        $("#lp_select").html('<option value="default"></option>');
         // populate lp_select from local storage
         lps = JSON.parse(localStorage.getItem('lps'));
 
         if (lps) {
-          for (let l of Object.keys(lps)) {
-            if (l == 'default' && lps[l]) {
-              $('#sheet').html(lps[l]);
-              setTitle();
-              $('#clear').show();
-            }
-            else {
-              $("#lp_select").append(`<option value="${l}">${l}</option>`);
-            }
-          }
+          populateLPs(lps);
         }
         else {
           lps = { "default": "" };
           localStorage.setItem('lps', JSON.stringify(lps));
+          populateLPs(lps);
         }
-
-
-
-
-
-        $(".editor, .single-line").off('blur').on('blur', () => {
-          updateLP();
-        });
 
 
         $(document).off('keydown', '#sheet [contenteditable="true"]').on('keydown', '#sheet [contenteditable="true"]', function (e) {
@@ -452,20 +444,6 @@
             const prevIndex = (currentIndex - 1 + sections.length) % sections.length;
             sections.eq(prevIndex).focus();
           }
-          // Handle Backspace to remove indent
-          else if (e.key === 'Backspace') {
-            const sel = window.getSelection();
-            if (sel.rangeCount === 0) return;
-            const range = sel.getRangeAt(0);
-            const node = range.startContainer;
-            const offset = range.startOffset;
-
-            // If cursor is at the very start of a text node, try to outdent
-            if (offset === 0 && node.nodeType === 3) {
-              e.preventDefault();
-              document.execCommand('outdent', false, null);
-            }
-          }
           // CTRL + SHIFT + R
           else if (e.ctrlKey && e.shiftKey && e.key === 'R') {
             e.preventDefault();
@@ -486,13 +464,14 @@
 
         $("#lp_select").on('change', function () {
           let lp = $(this).val();
-          $('#sheet').html(lps[lp]);
+          const content = (lps[lp] && lps[lp].trim()) ? lps[lp] : defaultTemplate;
+          $('#sheet').html(content);
           $(".editor, .single-line").off('blur').on('blur', () => {
             updateLP();
           });
           setTitle();
           $('#clear').show();
-          $('#delete_LP_modal').show();
+          $('#delete_LP_modal').toggle(lp !== 'default');
         });
 
 

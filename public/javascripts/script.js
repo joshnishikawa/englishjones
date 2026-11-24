@@ -47,6 +47,54 @@ getCookieObject = ()=>{
   }
 })();
 
+// Track whether the user navigated from a /teachers route so activity #home buttons
+// return to the /teachers menu, while non-teacher visits return to the student menu.
+setupMenuReturn = () => {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  const isTeacherPath = (p) => p === '/teachers' || p.startsWith('/teachers/');
+  const isStudentMenuPath = (p) => /^\/(letters|things|NH|lobby)\/?$/.test(p);
+  const path = window.location.pathname;
+
+  if (isTeacherPath(path)) {
+    sessionStorage.setItem('teacher_return', path);
+    return;
+  }
+
+  if (isStudentMenuPath(path)) {
+    sessionStorage.removeItem('teacher_return');
+    return;
+  }
+
+  if (document.referrer) {
+    try {
+      const ref = new URL(document.referrer);
+      if (ref.origin === window.location.origin) {
+        if (isTeacherPath(ref.pathname)) {
+          sessionStorage.setItem('teacher_return', ref.pathname);
+        } else if (isStudentMenuPath(ref.pathname)) {
+          sessionStorage.removeItem('teacher_return');
+        }
+      }
+    } catch (_) {}
+  }
+
+  const teacherReturn = sessionStorage.getItem('teacher_return');
+  if (!teacherReturn) return;
+
+  const applyTeacherReturn = () => {
+    const homeBtn = document.getElementById('home');
+    if (!homeBtn || homeBtn.closest('#navbar, #sidenavbar')) return;
+    homeBtn.onclick = () => { window.location.href = teacherReturn; };
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', applyTeacherReturn);
+  } else {
+    applyTeacherReturn();
+  }
+};
+setupMenuReturn();
+
 
 // Fisher-Yates shuffle (in-place). Returns the shuffled array.
 // Special-cases 2-element arrays with a coin flip.
@@ -122,13 +170,22 @@ fitText = (element, minFontSize = 10) => {
     el.style.overflowWrap = 'normal';
     el.style.whiteSpace = 'normal';
 
-    while (fontSize > minFontSize && (el.scrollHeight > el.clientHeight || el.scrollWidth > el.clientWidth)) {
+    let checkHeight = true;
+    while (fontSize > minFontSize && (el.scrollWidth > el.clientWidth || (checkHeight && el.scrollHeight > el.clientHeight))) {
+      let heightOnly = el.scrollWidth <= el.clientWidth;
+      let prevHeight = el.clientHeight;
       fontSize -= 1;
       el.style.fontSize = fontSize + 'px';
+      if (heightOnly && el.clientHeight < prevHeight) {
+        // Auto-height container shrinks with font-size; don't spiral down to minFontSize
+        fontSize += 1;
+        el.style.fontSize = fontSize + 'px';
+        checkHeight = false;
+      }
     }
 
     // Safety fallback: if it still overflows at minFontSize, allow word breaking
-    if (el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight) {
+    if (el.scrollWidth > el.clientWidth || (checkHeight && el.scrollHeight > el.clientHeight)) {
       el.style.overflowWrap = 'break-word';
       el.style.wordBreak = 'break-word';
     }

@@ -109,4 +109,88 @@ describe('Frontend script.js utilities', () => {
       expect(document.getElementById('container').innerHTML).toBe('Dog image');
     });
   });
+
+  describe('fitText', () => {
+    test('does not spiral down to minFontSize on auto-height elements with minor vertical overhang', () => {
+      document.body.innerHTML = '<style>#card { font-size: 40px; }</style><div id="card">cat</div>';
+      const card = document.getElementById('card');
+      const getFs = () => parseFloat(card.style.fontSize) || 40;
+      Object.defineProperties(card, {
+        clientWidth: { get: () => 200 },
+        scrollWidth: { get: () => 100 },
+        clientHeight: { get: () => Math.round(getFs() * 1.2) },
+        scrollHeight: { get: () => Math.round(getFs() * 1.2) + 2 },
+      });
+
+      fitText('#card');
+      expect(parseFloat(card.style.fontSize)).toBe(40);
+    });
+
+    test('still shrinks vertically in fixed-height containers', () => {
+      document.body.innerHTML = '<div id="slide" style="font-size: 40px;">hello</div>';
+      const slide = document.getElementById('slide');
+      const getFs = () => parseFloat(slide.style.fontSize) || 40;
+      Object.defineProperties(slide, {
+        clientWidth: { get: () => 200 },
+        scrollWidth: { get: () => 100 },
+        clientHeight: { get: () => 30 },
+        scrollHeight: { get: () => Math.round(getFs() * 1.2) },
+      });
+
+      fitText('#slide');
+      expect(parseFloat(slide.style.fontSize)).toBe(25);
+    });
+  });
+
+  describe('setupMenuReturn', () => {
+    const setPath = (p) => window.history.replaceState({}, '', p);
+    const setReferrer = (ref) => Object.defineProperty(document, 'referrer', { configurable: true, value: ref });
+
+    beforeEach(() => {
+      sessionStorage.clear();
+      setReferrer('');
+      document.body.innerHTML = '';
+    });
+
+    test('records /teachers route and overrides activity #home button', () => {
+      setPath('/teachers/NH');
+      setupMenuReturn();
+      expect(sessionStorage.getItem('teacher_return')).toBe('/teachers/NH');
+
+      setPath('/things/town');
+      document.body.innerHTML = '<button id="home" onclick="location.href=\'/things\'"></button>';
+      setupMenuReturn();
+      const homeBtn = document.getElementById('home');
+      expect(homeBtn.onclick.toString()).toContain('teacherReturn');
+    });
+
+    test('records /teachers referrer on direct/new-tab navigation', () => {
+      setPath('/pages/DailySchedule.html');
+      setReferrer(`${window.location.origin}/teachers/LT`);
+      document.body.innerHTML = '<button id="home"></button>';
+      setupMenuReturn();
+      expect(sessionStorage.getItem('teacher_return')).toBe('/teachers/LT');
+      expect(typeof document.getElementById('home').onclick).toBe('function');
+    });
+
+    test('clears teacher_return on student menu and leaves student #home untouched', () => {
+      sessionStorage.setItem('teacher_return', '/teachers/NH');
+      setPath('/things');
+      setupMenuReturn();
+      expect(sessionStorage.getItem('teacher_return')).toBeNull();
+
+      setPath('/things/town');
+      document.body.innerHTML = '<button id="home"></button>';
+      setupMenuReturn();
+      expect(document.getElementById('home').onclick).toBeNull();
+    });
+
+    test('does not override #home inside #navbar or #sidenavbar', () => {
+      sessionStorage.setItem('teacher_return', '/teachers/NH');
+      setPath('/tools/lp');
+      document.body.innerHTML = '<ul id="sidenavbar"><button id="home"></button></ul>';
+      setupMenuReturn();
+      expect(document.getElementById('home').onclick).toBeNull();
+    });
+  });
 });

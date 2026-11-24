@@ -11,7 +11,7 @@
 
     <%- include('../../menu/activity_select', { activity: 'double' }); -%>
 
-    <button id="home" class="btn btn-sm btn-outline-secondary p-0" onclick="location.href='<%= query.teacher || (deckType !== 'NH' && deckType !== 'nolink') ? '/teachers/' + deckType : (deckType === 'NH' ? '/NH' : '/') %>'">
+    <button id="home" class="btn btn-sm btn-outline-secondary p-0" onclick="location.href='<%= query.teacher ? (['NH', 'LT', 'images', 'text'].includes(deckType) ? '/teachers/' + deckType : '/teachers') : '/NH' %>'">
       <i class="material-icons">home</i>
     </button>
 
@@ -45,7 +45,7 @@ if (numOfItems == 9 && deck.length < 2 * 9 - 1) numOfItems = 4;
 if (numOfItems == 4 && deck.length < 2 * 4 - 1) numOfItems = 0;
 if (numOfItems == 0) {
   alert("Not enough items in this deck to play Double.");
-  location.href='/NH';
+  document.getElementById('home').click();
 }
 
 // Custom switch logic for number of items
