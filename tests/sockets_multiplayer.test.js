@@ -270,7 +270,7 @@ describe('Multiplayer Sockets Integration', () => {
     });
   });
 
-  test('chooseActivity emits activityChosen and loadActivity when all players agree', (done) => {
+  test('chooseActivity readies players without auto-starting; host starts via startActivity once all non-host players are ready', (done) => {
     clientSocket1.emit('join', {
       id: 'Voter1',
       roomtype: 'private',
@@ -290,22 +290,48 @@ describe('Multiplayer Sockets Integration', () => {
       });
 
       clientSocket2.on('joined', () => {
+        let readyBroadcastCount = 0;
+
+        clientSocket1.once('error', (err) => {
+          expect(err.message).toMatch(/ready up/i);
+
+          // Now Player 2 readies up for race
+          clientSocket2.emit('chooseActivity', {
+            roomname,
+            id: 'Voter2',
+            activity: 'race',
+          });
+        });
+
+        clientSocket2.on('activityChosen', (data) => {
+          readyBroadcastCount += 1;
+          if (readyBroadcastCount === 1) {
+            // Host tries starting before guest is ready -> should be rejected
+            clientSocket1.emit('startActivity', {
+              roomname,
+              id: 'Voter1',
+              activity: 'race',
+            });
+          } else if (readyBroadcastCount === 2) {
+            // Both are ready; still shouldn't auto-start, so host clicks Start
+            expect(data.players.every((p) => p.activity === 'race')).toBe(true);
+            clientSocket1.emit('startActivity', {
+              roomname,
+              id: 'Voter1',
+              activity: 'race',
+            });
+          }
+        });
+
         clientSocket2.on('loadActivity', (activity) => {
           expect(activity).toBe('race');
           done();
         });
 
-        // Player 1 chooses race
+        // Host (Player 1) chooses race
         clientSocket1.emit('chooseActivity', {
           roomname,
           id: 'Voter1',
-          activity: 'race',
-        });
-
-        // Player 2 chooses race
-        clientSocket2.emit('chooseActivity', {
-          roomname,
-          id: 'Voter2',
           activity: 'race',
         });
       });
@@ -368,7 +394,7 @@ describe('Multiplayer Sockets Integration', () => {
     });
   });
 
-  test('choose activity flow: playerready, selectimg, selectword, reveal', (done) => {
+  test('choose activity flow: setup, speech bonus, private wrong guess + retry, group goal & celebrate', (done) => {
     clientSocket1.emit('join', {
       id: 'Chooser',
       roomtype: 'private',
@@ -388,42 +414,82 @@ describe('Multiplayer Sockets Integration', () => {
       });
 
       clientSocket2.on('joined', () => {
-        let roundStarted = false;
+        let setupCount = 0;
+        let chosenWord = null;
+        let wrongWord = null;
+        let chooserSawWrongEvent = false;
+        let roundCount = 0;
+
+        clientSocket1.on('choose/wrong', () => {
+          chooserSawWrongEvent = true;
+        });
+
+        clientSocket1.on('choose/setup', (setupData) => {
+          setupCount += 1;
+          expect(setupData.catalog.LT.length).toBeGreaterThan(0);
+          expect(setupData.catalog.LT[0].image).toBeTruthy();
+          if (setupCount === 2) {
+            // Host starts the game with LT fruit theme
+            clientSocket1.emit('choose/start', {
+              roomname,
+              book: 'LT',
+              theme: 'fruit',
+            });
+          }
+        });
 
         clientSocket1.on('choose/roundstart', (roundData) => {
-          expect(roundData.items.length).toBeGreaterThan(0);
-          expect(roundData.chooserNumber).toBe(1);
-          roundStarted = true;
+          roundCount += 1;
+          expect(roundData.deck.length).toBeGreaterThanOrEqual(2);
+          expect(roundData.deck.length).toBeLessThanOrEqual(8);
+          expect(roundData.groupGoal).toBeGreaterThan(0);
 
-          // Chooser selects image
-          clientSocket1.emit('choose/selectimg', {
-            roomname,
-            word: 'apple',
-          });
+          if (roundCount === 1) {
+            expect(roundData.chooserNumber).toBe(1);
+            chosenWord = roundData.items[0].word;
+            wrongWord = roundData.deck.find((i) => i.word !== chosenWord).word;
+
+            // Chooser speaks the word for +1 speech bonus
+            clientSocket1.emit('choose/selectimg', {
+              roomname,
+              word: chosenWord,
+              via: 'speech',
+            });
+          }
         });
 
         clientSocket2.on('choose/imageselected', (imgData) => {
-          expect(imgData.word).toBe('apple');
-          expect(imgData.chooserNumber).toBe(1);
+          expect(imgData.word).toBe(chosenWord);
+          expect(imgData.via).toBe('speech');
+          expect(imgData.speechBonus).toBe(true);
+          expect(imgData.groupScore).toBe(1); // +1 speech bonus
 
-          // Guesser submits word
+          // Guesser first picks a wrong word
           clientSocket2.emit('choose/selectword', {
             roomname,
-            word: 'apple',
+            word: wrongWord,
           });
         });
 
-        clientSocket2.on('choose/reveal', (revealData) => {
-          expect(revealData.correctWord).toBe('apple');
-          expect(revealData.results).toEqual(
-            expect.arrayContaining([
-              expect.objectContaining({
-                playerId: 'Guesser',
-                word: 'apple',
-                correct: true,
-              }),
-            ])
-          );
+        clientSocket2.on('choose/wrong', (wrongData) => {
+          expect(wrongData.word).toBe(wrongWord);
+          // Retry with the correct word
+          clientSocket2.emit('choose/selectword', {
+            roomname,
+            word: chosenWord,
+          });
+        });
+
+        clientSocket2.on('choose/correct', (correctData) => {
+          expect(correctData.word).toBe(chosenWord);
+          expect(correctData.firstTry).toBe(false);
+          expect(correctData.points).toBe(1); // +1 reward on retry
+        });
+
+        clientSocket2.on('choose/roundend', (endData) => {
+          expect(endData.correctWord).toBe(chosenWord);
+          expect(endData.groupScore).toBe(2); // 1 speech bonus + 1 retry reward
+          expect(chooserSawWrongEvent).toBe(false); // Wrong guess stayed private!
           done();
         });
 
@@ -432,13 +498,80 @@ describe('Multiplayer Sockets Integration', () => {
           roomname,
           playerId: 'Chooser',
           playerNumber: 1,
+          isHost: true,
         });
 
         clientSocket2.emit('choose/playerready', {
           roomname,
           playerId: 'Guesser',
           playerNumber: 2,
+          isHost: false,
         });
+      });
+    });
+  });
+
+  test('choose activity reaches goal and emits celebrate, then supports playagain', (done) => {
+    clientSocket1.emit('join', {
+      id: 'SoloHost',
+      roomtype: 'private',
+      color: '#0d6efd',
+    });
+
+    clientSocket1.on('joined', ({ room }) => {
+      const roomname = room.roomname;
+      let celebrated = false;
+      let playedAgain = false;
+
+      clientSocket1.once('choose/setup', () => {
+        // Pick LT weather (6 words) so solo goal = ceil(6 * 1 * 1.5) = 9 (3 rounds of speech + first-try = 9)
+        clientSocket1.emit('choose/start', {
+          roomname,
+          book: 'LT',
+          theme: 'weather',
+        });
+      });
+
+      clientSocket1.on('choose/roundstart', (roundData) => {
+        if (celebrated) {
+          playedAgain = true;
+          expect(roundData.groupScore).toBe(0);
+          expect(roundData.book).toBe('LT');
+          expect(roundData.theme).toBe('fruit');
+          done();
+          return;
+        }
+        const target = roundData.items[0].word;
+        clientSocket1.emit('choose/selectimg', {
+          roomname,
+          word: target,
+          via: 'speech',
+        });
+      });
+
+      clientSocket1.on('choose/imageselected', (imgData) => {
+        if (playedAgain) return;
+        clientSocket1.emit('choose/selectword', {
+          roomname,
+          word: imgData.word,
+        });
+      });
+
+      clientSocket1.on('choose/celebrate', (celData) => {
+        celebrated = true;
+        expect(celData.groupScore).toBeGreaterThanOrEqual(celData.groupGoal);
+        clientSocket1.emit('choose/playagain', {
+          roomname,
+          book: 'LT',
+          theme: 'fruit',
+        });
+      });
+
+      clientSocket1.emit('choose/playerready', {
+        roomname,
+        playerId: 'SoloHost',
+        playerNumber: 1,
+        isHost: true,
       });
     });
   });

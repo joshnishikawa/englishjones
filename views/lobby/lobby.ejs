@@ -165,18 +165,30 @@
         </div>
 
         <div id="activityMenu">
-          <div id="standardActivities" style="display:none;"> <!-- UNCOMMENT WHEN THESE ACTIVITIES ARE READY -->
-            <% activities.filter(a => a.group !== 'host').forEach(function(activity){ %>
-              <button class="btn btn-outline-primary activity d-flex justify-content-between align-items-center w-100 mb-2" id="<%= activity.id %>" data-group="standard" title="<%= activity.label %> activity" aria-label="<%= activity.label %> activity">
-                <span class="activity-label"><%= activity.label %></span>
-              </button>
+          <%
+            const showAllActivities = typeof showAll !== 'undefined' && Boolean(showAll);
+            const visibleStandardActivities = activities.filter(a => (showAllActivities || a.enabled) && a.group !== 'host');
+            const visibleHostActivities = activities.filter(a => (showAllActivities || a.enabled) && a.group === 'host');
+          %>
+          <% if (visibleStandardActivities.length > 0) { %>
+          <div id="standardActivities">
+            <% visibleStandardActivities.forEach(function(activity){ %>
+              <div class="d-flex align-items-center gap-2 mb-2 standard-activity-row" id="row-<%= activity.id %>">
+                <button class="btn btn-outline-primary activity d-flex justify-content-between align-items-center flex-grow-1" id="<%= activity.id %>" data-group="standard" title="<%= activity.label %> activity" aria-label="<%= activity.label %> activity">
+                  <span class="activity-label"><%= activity.label %></span>
+                </button>
+                <button type="button" class="btn btn-sm btn-success start-activity-btn d-none" data-activity="<%= activity.id %>" title="Start <%= activity.label %>" aria-label="Start <%= activity.label %>" disabled>
+                  Start
+                </button>
+              </div>
             <% }); %>
             <hr />
           </div>
+          <% } %>
           
           <div id="hostActivities" class="d-none">
             <div id="hostActivitiesHeader" class="small text-muted fw-bold mb-2">Host Activities</div>
-            <% activities.filter(a => a.group === 'host').forEach(function(activity){ %>
+            <% visibleHostActivities.forEach(function(activity){ %>
               <div class="rounded-3 border border-primary mb-2 host-activity-row" id="row-<%= activity.id %>">
 
                 <div class="btn activity d-flex justify-content-between align-items-center flex-grow-1 pe-2" 

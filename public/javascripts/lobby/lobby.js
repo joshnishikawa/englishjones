@@ -309,6 +309,9 @@ $(function(){
       if (isLocal){
         player.id = p.id;
         player.color = safeColor;
+        if (p.activity !== undefined) {
+          player.activity = p.activity;
+        }
         $("#myPawn").html(getPawn(player.color));
         $("#myName").text(p.id).css('color', player.color);
         $("#color").val(player.color);
@@ -351,13 +354,17 @@ $(function(){
       $("#hostActivitiesHeader").removeClass("d-none");
       $(".host-activity-row").removeClass("d-none");
 
-      // Show/hide Start button and config textarea based on host's selection
+      // Show/hide Start button and enable it only when all non-host players have readied up
+      const nonHostPlayers = playersList.filter(function(p) {
+        return !(room && room.hostId && p.id === room.hostId);
+      });
       $(".start-activity-btn").each(function() {
         const actId = $(this).data("activity");
         if (player.activity === actId) {
-          $(this).removeClass("d-none");
+          const allGuestsReady = nonHostPlayers.every(function(p) { return p.activity === actId; });
+          $(this).removeClass("d-none").prop("disabled", !allGuestsReady);
         } else {
-          $(this).addClass("d-none");
+          $(this).addClass("d-none").prop("disabled", true);
         }
       });
 
@@ -402,7 +409,161 @@ $(function(){
         $("#hostActivities").addClass("d-none");
       }
     }
+    updateStandardActivityUI(playersList, isHost);
     renderPublicRooms();
+  }
+
+  function getActivityLabel(activityId) {
+    if (!activityId) return '';
+    if (Array.isArray(activitiesConfig)) {
+      const act = activitiesConfig.find(function(a) { return a.id === activityId; });
+      if (act && act.label) return act.label;
+    }
+    return activityId;
+  }
+
+  function updateStandardActivityUI(playersList, isHost) {
+    if (currentActivity) {
+      $("#pendingStandardActivityBanner").remove();
+      return;
+    }
+
+    const totalPlayers = playersList.length;
+    const hostPlayer = playersList.find(function(p) {
+      return room && room.hostId && p.id === room.hostId;
+    }) || playersList[0];
+    const hostSelectedAct = hostPlayer && hostPlayer.activity ? hostPlayer.activity : null;
+    const nonHostPlayers = playersList.filter(function(p) {
+      return !hostPlayer || p.id !== hostPlayer.id;
+    });
+
+    const votersByActivity = {};
+    for (let i = 0; i < playersList.length; i++) {
+      const p = playersList[i];
+      if (p && p.activity) {
+        if (!votersByActivity[p.activity]) votersByActivity[p.activity] = [];
+        votersByActivity[p.activity].push(p);
+      }
+    }
+
+    // Update visible standard activity buttons with active state & ready badges
+    $('#standardActivities .activity[data-group="standard"]').each(function() {
+      const $btn = $(this);
+      const actId = $btn.attr('id');
+      const voters = votersByActivity[actId] || [];
+      const isSelectedByMe = player.activity === actId;
+
+      if (isSelectedByMe) {
+        $btn.removeClass('btn-outline-primary').addClass('btn-primary');
+      } else {
+        $btn.removeClass('btn-primary').addClass('btn-outline-primary');
+      }
+
+      let $votersWrap = $btn.find('.activity-voters');
+      if (!$votersWrap.length) {
+        $votersWrap = $('<span class="activity-voters d-flex align-items-center gap-1"></span>');
+        $btn.append($votersWrap);
+      }
+      $votersWrap.empty();
+
+      if (voters.length > 0) {
+        for (let i = 0; i < voters.length; i++) {
+          const safeColor = sanitizeColor(voters[i].color);
+          const safeName = escapeHtml(voters[i].id || '');
+          $votersWrap.append(
+            `<span class="rounded-circle border border-white" style="display:inline-block;width:12px;height:12px;background:${safeColor};" title="${safeName}"></span>`
+          );
+        }
+      }
+    });
+
+    // Update host activity rows with ready dots so guests know they readied up
+    $('#hostActivities .activity[data-group="host"]').each(function() {
+      const $rowBtn = $(this);
+      const actId = $rowBtn.attr('id');
+      const voters = votersByActivity[actId] || [];
+      const isSelectedByMe = player.activity === actId;
+
+      if (!isHost) {
+        if (isSelectedByMe) {
+          $rowBtn.addClass('bg-success bg-opacity-10');
+        } else {
+          $rowBtn.removeClass('bg-success bg-opacity-10');
+        }
+      }
+
+      let $votersWrap = $rowBtn.find('.activity-voters');
+      if (!$votersWrap.length) {
+        $votersWrap = $('<span class="activity-voters d-flex align-items-center gap-1 ms-2 me-auto"></span>');
+        $rowBtn.find('.activity-label').after($votersWrap);
+      }
+      $votersWrap.empty();
+
+      if (voters.length > 0 && totalPlayers > 1) {
+        for (let i = 0; i < voters.length; i++) {
+          const safeColor = sanitizeColor(voters[i].color);
+          const safeName = escapeHtml(voters[i].id || '');
+          $votersWrap.append(
+            `<span class="rounded-circle border border-white" style="display:inline-block;width:12px;height:12px;background:${safeColor};" title="${safeName}"></span>`
+          );
+        }
+      }
+    });
+
+    // If the host picked a standard activity whose button isn't rendered on a guest's screen
+    // (e.g. guest on /lobby while host is on /lobby?all=1), show a clear ready-up banner.
+    $("#pendingStandardActivityBanner").remove();
+    const hiddenActId = (hostSelectedAct && !isHostedActivity(hostSelectedAct) && $(`#standardActivities #${hostSelectedAct}`).length === 0)
+      ? hostSelectedAct
+      : null;
+
+    if (hiddenActId) {
+      const voters = votersByActivity[hiddenActId] || [];
+      const label = escapeHtml(getActivityLabel(hiddenActId));
+      const hostName = escapeHtml((hostPlayer && hostPlayer.id) || 'Host');
+      const isSelectedByMe = player.activity === hiddenActId;
+      const btnText = isSelectedByMe
+        ? `Ready ✓ (${voters.length}/${totalPlayers}) — Waiting for host to start`
+        : `Tap to Ready Up for ${label} (${voters.length}/${totalPlayers})`;
+      const btnClass = isSelectedByMe ? 'btn-primary' : 'btn-success';
+
+      const $banner = $(`
+        <div id="pendingStandardActivityBanner" class="alert alert-primary border border-primary rounded-3 mb-3 text-center">
+          <div class="fw-semibold mb-2">${hostName} selected <strong>${label}</strong></div>
+          <button type="button" class="btn ${btnClass} activity w-100 fw-bold" id="${escapeHtml(hiddenActId)}" data-group="standard">
+            ${btnText}
+          </button>
+        </div>
+      `);
+      $("#activityMenu").prepend($banner);
+    }
+
+    // Update #activityStatus in the header so both host and guests always know what they're waiting for
+    const $status = $("#activityStatus");
+    if (hostSelectedAct) {
+      const label = getActivityLabel(hostSelectedAct);
+      const guestReadyCount = nonHostPlayers.filter(function(p) { return p.activity === hostSelectedAct; }).length;
+      const allGuestsReady = nonHostPlayers.length > 0 && guestReadyCount === nonHostPlayers.length;
+
+      if (isHost) {
+        if (totalPlayers <= 1) {
+          $status.text(`Room open for ${label} — press Start or wait for players.`);
+        } else if (allGuestsReady) {
+          $status.text(`Everyone is ready! Press Start to begin ${label}.`);
+        } else {
+          $status.text(`Waiting for players to ready up for ${label} (${guestReadyCount}/${nonHostPlayers.length})`);
+        }
+      } else {
+        const hostName = (hostPlayer && hostPlayer.id) || 'Host';
+        if (player.activity === hostSelectedAct) {
+          $status.text(`Ready for ${label}! Waiting for ${hostName} to start...`);
+        } else {
+          $status.text(`${hostName} chose ${label} — tap ${label} to ready up!`);
+        }
+      }
+    } else {
+      $status.text('');
+    }
   }
 
   function getPawn(color) {
@@ -431,6 +592,7 @@ $(function(){
       '</defs>' +
     '</svg>';
   }
+  window.getPawn = getPawn;
 
   function reduceBrightness(hex, percent) {
     const cleanHex = sanitizeColor(hex);
@@ -566,6 +728,8 @@ $(function(){
   }
 
   function enterActivityMode() {
+    $("#pendingStandardActivityBanner").remove();
+    $("#activityStatus").empty();
     $("#studentSideMenu").addClass("d-none");
     $("#lobbyColumn").addClass("d-none");
     $("#sideColumn").addClass("d-none");

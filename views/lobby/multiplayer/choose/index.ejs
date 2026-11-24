@@ -1,82 +1,241 @@
 <!--
   multiplayer/choose/index.ejs — Choose activity HTML partial
   ═════════════════════════════════════════════════════════
-  Loaded dynamically via $.load() in multiplayer.ejs.
-  Provides the DOM structure for the Choose game:
-    - Chooser panel: speak button, auto-listen toggle, image grid
-    - Guesser panel: selected image preview, word buttons
-  Styled with scoped <style> block — CSS classes prefixed with 'choose-'.
-  All JS logic lives in lobby/multiplayer/choose.js.
+  Loaded dynamically via $.load() in lobby.ejs.
+  Compact, landscape-friendly cooperative layout:
+    - Top bar: Group Goal progress + All Players pawn stage side-by-side
+    - Setup panel: Host picks Book (LT / NH) & Theme, starts game
+    - Chooser panel: compact Speak toolbar + wide object grid
+    - Guesser panel: chosen image on left + word grid on right
+    - Celebration panel: confetti + cheers + Play Again
 -->
 <style>
-  .thumb {
-    width: 100px;
-    cursor: pointer;
+  .choose-root {
+    position: relative;
   }
 
-  .choose-slide-img, #choose-selected-preview {
-    max-width: 220px;
-    max-height: 220px;
+  .choose-top-bar {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 0.45rem 0.75rem;
+  }
+
+  .choose-goal-bar {
+    height: 18px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: #e2e8f0;
+  }
+
+  .choose-goal-fill {
+    transition: width 0.35s ease;
+    font-weight: 700;
+    font-size: 0.78rem;
+  }
+
+  #choose-bonus-toast {
+    font-size: 0.85rem;
+    min-height: 1.2rem;
+  }
+
+  /* ── Player Pawn Stage ── */
+  #choose-players-stage {
+    min-height: 68px;
+  }
+
+  .choose-pawn-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 58px;
+    padding: 0.2rem 0.45rem 0.15rem;
     border-radius: 12px;
+    border: 2px solid transparent;
+    background: #ffffff;
+    transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+  }
+
+  .choose-pawn-card-active {
+    border-color: #3b82f6;
+    background: #eff6ff;
+    box-shadow: 0 2px 8px rgba(59, 130, 246, 0.18);
+  }
+
+  .choose-pawn-bubble {
+    position: absolute;
+    top: -19px;
+    font-size: 1.15rem;
+    line-height: 1;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .choose-think-bubble {
+    animation: choose-think-bob 1.5s ease-in-out infinite;
+  }
+
+  .choose-cheer-bubble {
+    animation: choose-cheer-pop 0.75s ease-in-out infinite;
+  }
+
+  .choose-pawn-svg-wrap {
+    width: 24px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .choose-pawn-svg-wrap svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .choose-pawn-hop .choose-pawn-svg-wrap {
+    animation: choose-pawn-hop 0.65s ease-in-out infinite;
+  }
+
+  .choose-pawn-name {
+    font-size: 0.75rem;
+    font-weight: 700;
+    max-width: 78px;
+    text-align: center;
+    line-height: 1.1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-shadow: 0 0 1px rgba(0, 0, 0, 0.22);
+  }
+
+  @keyframes choose-think-bob {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-4px) scale(1.08); }
+  }
+
+  @keyframes choose-pawn-hop {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    35% { transform: translateY(-9px) rotate(-4deg); }
+    65% { transform: translateY(-3px) rotate(4deg); }
+  }
+
+  @keyframes choose-cheer-pop {
+    0%, 100% { transform: translateY(0) scale(0.95); }
+    50% { transform: translateY(-5px) scale(1.18); }
+  }
+
+  #choose-status {
+    min-height: 1.5rem;
+    font-size: 1.1rem;
+    line-height: 1.25;
+  }
+
+  /* ── Chooser Image Grid ── */
+  #choose-images {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 0.65rem;
+    max-width: 760px;
+    margin: 0 auto;
+    justify-items: center;
+  }
+
+  .choose-thumb {
+    width: 100%;
+    max-width: 150px;
+    height: 120px;
+    object-fit: contain;
+    cursor: pointer;
+    border-radius: 12px;
+    border: 2px solid #cbd5e1;
+    background: #ffffff;
+    padding: 0.35rem;
+    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .choose-thumb:hover {
+    transform: translateY(-2px) scale(1.03);
+    border-color: #3b82f6;
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
+  }
+
+  .choose-thumb-selected {
+    max-width: 220px;
+    height: 200px;
+    border-color: #22c55e;
+    box-shadow: 0 6px 18px rgba(34, 197, 94, 0.22);
+    cursor: default;
+  }
+
+  /* ── Guesser Side-by-Side Layout ── */
+  #choose-selected-preview {
+    max-width: 100%;
+    max-height: 240px;
+    object-fit: contain;
+    border-radius: 14px;
     border: 2px solid #3b82f6;
     background: #f8fbff;
-    padding: 0.35rem;
+    padding: 0.4rem;
+  }
+
+  #choose-words {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    gap: 0.6rem;
   }
 
   .choose-word {
     cursor: pointer;
-    font-size: 1.5rem;
+    font-size: 1.25rem;
     font-weight: 700;
     border: 2px solid #d3d7de;
     border-radius: 12px;
     background: #f8fafc;
     color: #1f2a37;
     text-align: center;
-    margin: 0.35rem;
-    padding: 0.6rem 0.4rem;
-    transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+    padding: 0.65rem 0.6rem;
+    user-select: none;
+    transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease, opacity 0.2s ease;
   }
 
-  .choose-word:hover {
-    transform: translateY(-1px);
-  }
-
-  .choose-word-selected {
-    background: #dbeafe;
+  .choose-word:hover:not(.choose-word-disabled):not(.choose-word-wrong-tried) {
+    transform: translateY(-2px);
     border-color: #3b82f6;
-    color: #1e40af;
+    background: #eff6ff;
   }
 
   .choose-word-correct {
-    background: #dcfce7;
-    border-color: #22c55e;
-    color: #166534;
+    background: #dcfce7 !important;
+    border-color: #22c55e !important;
+    color: #166534 !important;
+    transform: scale(1.03);
   }
 
-  .choose-word-incorrect {
-    background: #fee2e2;
-    border-color: #ef4444;
-    color: #991b1b;
+  .choose-word-wrong-tried {
+    background: #fef2f2 !important;
+    border-color: #fca5a5 !important;
+    color: #991b1b !important;
+    opacity: 0.45;
+    cursor: default;
+    text-decoration: line-through;
+  }
+
+  .choose-word-shake {
+    animation: choose-shake 0.35s ease;
   }
 
   .choose-word-disabled {
     cursor: default;
-    opacity: 0.6;
+    opacity: 0.65;
   }
 
-  #choose-status {
-    min-height: 2rem;
-    font-size: 1.35rem;
-    line-height: 1.35;
-  }
-
-  #choose-listen-btn, #choose-stop-btn {
-    min-width: 130px;
-  }
-
-  #choose-heard {
-    min-height: 1.5rem;
-    font-size: 1rem;
+  @keyframes choose-shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-6px); }
+    40% { transform: translateX(6px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
   }
 
   .mic-listening {
@@ -91,45 +250,219 @@
     }
     70% {
       transform: scale(1.05);
-      box-shadow: 0 0 0 15px rgba(40, 167, 69, 0);
+      box-shadow: 0 0 0 12px rgba(40, 167, 69, 0);
     }
     100% {
       transform: scale(1);
       box-shadow: 0 0 0 0 rgba(40, 167, 69, 0);
     }
   }
+
+  #choose-celebrate-panel {
+    position: relative;
+    overflow: hidden;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #fef9c3 0%, #dcfce7 50%, #dbeafe 100%);
+    border: 2px solid #22c55e;
+  }
+
+  /* ── Visual LT Theme Tile Grid ── */
+  .choose-theme-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(86px, 1fr));
+    gap: 0.45rem;
+  }
+
+  .choose-theme-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0.35rem 0.25rem;
+    border-radius: 12px;
+    border: 2px solid #cbd5e1;
+    background: #ffffff;
+    cursor: pointer;
+    transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+  }
+
+  .choose-theme-tile:hover {
+    transform: translateY(-2px);
+    border-color: #3b82f6;
+    background: #eff6ff;
+  }
+
+  .choose-theme-tile-selected {
+    border-color: #16a34a !important;
+    background: #dcfce7 !important;
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.22);
+  }
+
+  .choose-theme-tile img {
+    width: 56px;
+    height: 56px;
+    object-fit: contain;
+    border-radius: 8px;
+    margin-bottom: 0.2rem;
+  }
+
+  .choose-theme-tile-icon {
+    width: 56px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    margin-bottom: 0.2rem;
+  }
+
+  .choose-theme-tile-label {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: #1e293b;
+    text-transform: capitalize;
+    line-height: 1.1;
+    text-align: center;
+  }
+
+  #choose-confetti-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .choose-confetti-piece {
+    position: absolute;
+    top: -14px;
+    width: 10px;
+    height: 14px;
+    border-radius: 2px;
+    opacity: 0.92;
+    animation: choose-confetti-fall linear forwards;
+  }
+
+  @keyframes choose-confetti-fall {
+    0% {
+      transform: translateY(0) rotate(0deg);
+      opacity: 1;
+    }
+    100% {
+      transform: translateY(300px) rotate(540deg);
+      opacity: 0;
+    }
+  }
 </style>
 
-<div class="container">
-  <div id="choose-unsupportedAlert" class="alert alert-warning text-center mx-auto my-2" style="max-width:500px; display:none;">
-    <i class="material-icons align-middle">warning</i>
-    <span class="align-middle ms-1">Speech recognition is not supported in this browser. Please try Google Chrome or Microsoft Edge.</span>
-  </div>
+<div class="container-fluid choose-root px-2">
+  <!-- Unified Compact Top Bar: Group Goal (left) + All Players Stage (right) -->
+  <div class="choose-top-bar mb-2">
+    <div class="row g-2 align-items-center">
+      <div id="choose-goal-header" class="col-12 col-md-5 d-none">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+          <span class="fw-bold text-dark small">
+            🎯 <%= __('choose.groupGoal') %> <span id="choose-goal-text">0 / 0</span>
+          </span>
+          <span id="choose-theme-badge" class="badge bg-info text-dark"></span>
+        </div>
+        <div class="progress choose-goal-bar">
+          <div id="choose-goal-fill" class="progress-bar bg-success progress-bar-striped progress-bar-animated choose-goal-fill" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+        </div>
+        <div id="choose-bonus-toast" class="fw-bold mt-1"></div>
+      </div>
 
-  <div class="row">
-    <div id="choose-status" class="col-12 text-center text-primary fw-bold mb-2"></div>
-  </div>
-
-  <div class="row" id="choose-chooser-panel">
-    <div class="col-12 text-center mb-3">
-      <button id="choose-listen-btn" class="btn btn-lg btn-success me-2 px-4 shadow" type="button">
-        <i class="material-icons align-middle">record_voice_over</i>
-        <span class="align-middle ms-1">Start</span>
-      </button>
-      <button id="choose-stop-btn" class="btn btn-lg btn-secondary px-4 shadow" type="button" disabled>
-        <i class="material-icons align-middle">stop</i>
-        <span class="align-middle ms-1">Stop</span>
-      </button>
-      <div id="choose-heard" class="text-secondary mt-2 fw-semibold"></div>
+      <div class="col">
+        <div id="choose-players-stage" class="d-flex flex-wrap justify-content-center justify-content-md-end align-items-end gap-2 pt-3"></div>
+      </div>
     </div>
-    <div id="choose-images" class="col-12 d-flex flex-wrap justify-content-center"></div>
   </div>
 
-  <div class="row d-none" id="choose-guesser-panel">
-    <div class="col-12 text-center mb-2">
-      <div id="choose-slideshow-container" class="d-flex justify-content-center align-items-center mx-auto mb-2"></div>
-      <img id="choose-selected-preview" class="img-fluid d-none" alt="selected image">
+  <!-- Compact Status Banner -->
+  <div id="choose-status" class="text-center text-primary fw-bold mb-2"></div>
+
+  <!-- Setup Panel (Host-only Visual LT Theme Picker — tapping a topic starts immediately) -->
+  <div id="choose-setup-panel" class="card border-primary shadow-sm mx-auto my-2 d-none">
+    <div class="card-body py-2 px-3">
+      <div class="fw-bold fs-5 text-dark mb-2"><%= __('choose.pickTopic') %></div>
+      <div id="choose-theme-grid" class="choose-theme-grid"></div>
     </div>
-    <div id="choose-words" class="col-12 d-flex flex-wrap justify-content-center"></div>
+  </div>
+
+  <!-- Chooser Panel -->
+  <div class="d-none" id="choose-chooser-panel">
+    <div class="d-flex flex-wrap justify-content-center align-items-center gap-2 mb-2" id="choose-speech-controls">
+      <button id="choose-listen-btn" class="btn btn-sm btn-success px-3 shadow-sm" type="button">
+        <i class="material-icons align-middle" style="font-size:18px;">mic</i>
+        <span class="align-middle ms-1"><%= __('choose.speakBonus') %></span>
+      </button>
+      <button id="choose-stop-btn" class="btn btn-sm btn-secondary px-3 shadow-sm d-none" type="button" disabled>
+        <i class="material-icons align-middle" style="font-size:18px;">stop</i>
+        <span class="align-middle ms-1"><%= __('choose.stop') %></span>
+      </button>
+      <span id="choose-heard" class="text-secondary small fw-semibold"></span>
+    </div>
+    <div id="choose-images"></div>
+  </div>
+
+  <!-- Guesser Panel (Side-by-side image + words on md+) -->
+  <div class="row g-3 align-items-center d-none" id="choose-guesser-panel">
+    <div class="col-12 col-md-4 text-center">
+      <img id="choose-selected-preview" class="img-fluid d-none" alt="selected object">
+    </div>
+    <div class="col-12 col-md-8">
+      <div id="choose-words"></div>
+    </div>
+  </div>
+
+  <!-- Celebration Panel -->
+  <div id="choose-celebrate-panel" class="p-3 text-center mx-auto my-2 d-none shadow">
+    <div id="choose-confetti-layer"></div>
+    <div style="position: relative; z-index: 1;">
+      <div class="fs-2 mb-1">🎉🙌🎉</div>
+      <h3 class="fw-bold text-success mb-1"><%= __('choose.cheersTitle') %></h3>
+      <p id="choose-celebrate-summary" class="fs-6 fw-semibold text-dark mb-3"></p>
+
+      <div id="choose-replay-host" class="d-none text-start">
+        <div class="fw-bold text-dark mb-2"><%= __('choose.pickNextTopic') %></div>
+        <div id="choose-replay-theme-grid" class="choose-theme-grid"></div>
+      </div>
+
+      <div id="choose-replay-guest" class="d-none text-muted fw-semibold">
+        <%= __('choose.waitingHostReplay') %>
+      </div>
+    </div>
   </div>
 </div>
+
+<%
+  const ltThemeKeys = ['fruit', 'vegetable', 'food', 'colors', 'shapes', 'play', 'life', 'body', 'adjectives', 'weather', 'clothes', 'weekdays', 'time', 'supplies', 'town', 'school', 'daily'];
+  const chooseThemeTranslations = {};
+  ltThemeKeys.forEach(function(k) { chooseThemeTranslations[k] = __(k); });
+  const chooseI18nPayload = {
+    random: __('choose.random'),
+    loading: __('choose.loading'),
+    hostPicking: __('choose.hostPicking'),
+    yourTurnSpeech: __('choose.yourTurnSpeech'),
+    yourTurnTap: __('choose.yourTurnTap'),
+    choosingObject: __('choose.choosingObject'),
+    listening: __('choose.listening'),
+    heard: __('choose.heard'),
+    notRecognized: __('choose.notRecognized'),
+    speechBonusToast: __('choose.speechBonusToast'),
+    spokenSelected: __('choose.spokenSelected'),
+    selected: __('choose.selected'),
+    waitingTeammates: __('choose.waitingTeammates'),
+    pickMatchingWord: __('choose.pickMatchingWord'),
+    tryAgain: __('choose.tryAgain'),
+    firstTryReward: __('choose.firstTryReward'),
+    retryReward: __('choose.retryReward'),
+    niceWaiting: __('choose.niceWaiting'),
+    teammatesMatched: __('choose.teammatesMatched'),
+    answer: __('choose.answer'),
+    cheersSummary: __('choose.cheersSummary'),
+    theHost: __('choose.theHost'),
+    yourTeammate: __('choose.yourTeammate'),
+    themes: chooseThemeTranslations
+  };
+%>
+<script id="chooseI18nData" type="application/json"><%- JSON.stringify(chooseI18nPayload) %></script>

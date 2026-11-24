@@ -760,35 +760,14 @@ const multiplayer = (io, options = {}) => {
       }
 
       // Room has multiple players (players.length > 1)
-      const isHostActivity = Boolean(
-        room.selectedHostActivity ||
-        (data.activity && hostActivityIds.has(data.activity))
-      );
-
-      if (isHostActivity) {
-        // Host activities do not start on consensus; they require the host to click Start
-        io.to(roomname).emit("activityChosen", {
-          players: room.players,
-          selectedHostActivity: room.selectedHostActivity || (hostActivityIds.has(data.activity) ? data.activity : null),
-        });
-        if (publicRooms[roomname]) {
-          broadcastPublicRooms();
-        }
-        return;
-      }
-
-      const isStandardActivity = Boolean(data.activity && !hostActivityIds.has(data.activity));
-      let allSame = isStandardActivity && room.players.every(
-        (p) => p.activity === data.activity && p.activity !== null
-      );
-      if (allSame) {
-        room.activity = data.activity;
-        io.to(roomname).emit("loadActivity", data.activity);
-      } else {
-        io.to(roomname).emit("activityChosen", {
-          players: room.players,
-          selectedHostActivity: null,
-        });
+      // Activities never auto-start on consensus; players ready up by clicking the activity,
+      // and the host starts the activity with startActivity.
+      io.to(roomname).emit("activityChosen", {
+        players: room.players,
+        selectedHostActivity: room.selectedHostActivity,
+      });
+      if (publicRooms[roomname]) {
+        broadcastPublicRooms();
       }
     });
 
@@ -806,8 +785,23 @@ const multiplayer = (io, options = {}) => {
         return;
       }
 
+      // For standard multiplayer activities, ensure all non-host players have readied up
+      if (!hostActivityIds.has(data.activity) && room.players.length > 1) {
+        const nonHostPlayers = room.players.filter((p) => p.id !== room.hostId);
+        const allGuestsReady = nonHostPlayers.every((p) => p.activity === data.activity);
+        if (!allGuestsReady) {
+          socket.emit("error", { message: "Waiting for all players to ready up." });
+          return;
+        }
+      }
+
       room.activity = data.activity;
       room.activityPayload = data.payload || data.questions || data.values || null;
+      if (data.activity === 'choose') {
+        if (chooseActivity && typeof chooseActivity.clearChooseState === 'function') {
+          chooseActivity.clearChooseState(roomname);
+        }
+      }
       if (data.activity === 'popquiz') {
         if (popquizActivity && typeof popquizActivity.getOrCreatePopquizState === 'function') {
           if (typeof popquizActivity.clearPopquizState === 'function') popquizActivity.clearPopquizState(roomname);

@@ -53,6 +53,15 @@ describe('Multiplayer Router', () => {
     }), expect.any(Function));
   });
 
+  test('GET /multiplayer?all=1 should render lobby/lobby with showAll true', async () => {
+    const response = await request(app).get('/multiplayer?all=1');
+    expect(response.status).toBe(200);
+    expect(app.render).toHaveBeenCalledWith('lobby/lobby', expect.objectContaining({
+      activities: expect.any(Array),
+      showAll: true,
+    }), expect.any(Function));
+  });
+
   test('GET /multiplayer?teacher=1 should render lobby/lobby with isTeacher true', async () => {
     const response = await request(app).get('/multiplayer?teacher=1');
     expect(response.status).toBe(200);
@@ -162,6 +171,41 @@ describe('Multiplayer View Rendering', () => {
   const ejs = require('ejs');
   const path = require('path');
   const activities = require('../config/multiplayer_activities.js').filter((a) => a.enabled);
+
+  const allActivities = require('../config/multiplayer_activities.js');
+
+  test('renders lobby.ejs hiding disabled activities from menu by default', async () => {
+    const filePath = path.join(__dirname, '../views/lobby/lobby.ejs');
+    const html = await ejs.renderFile(filePath, {
+      activities: allActivities,
+      showAll: false,
+      isTeacher: false,
+      teacher: false,
+      locale: 'en',
+      __: (key) => key,
+    });
+    expect(html).not.toContain('id="standardActivities"');
+    expect(html).not.toContain('id="choose"');
+    expect(html).toContain('id="popquiz"');
+    expect(html).toContain('/javascripts/lobby/multiplayer/choose.js');
+  });
+
+  test('renders lobby.ejs showing disabled activities in menu when showAll is true', async () => {
+    const filePath = path.join(__dirname, '../views/lobby/lobby.ejs');
+    const html = await ejs.renderFile(filePath, {
+      activities: allActivities,
+      showAll: true,
+      isTeacher: false,
+      teacher: false,
+      locale: 'en',
+      __: (key) => key,
+    });
+    expect(html).toContain('id="standardActivities"');
+    expect(html).toContain('id="choose"');
+    expect(html).toContain('id="race"');
+    expect(html).toContain('id="match"');
+    expect(html).toContain('id="popquiz"');
+  });
 
   test('renders lobby.ejs with student navbar when isTeacher is false', async () => {
     const filePath = path.join(__dirname, '../views/lobby/lobby.ejs');

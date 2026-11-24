@@ -3,19 +3,19 @@ module.exports = [
     id: 'choose',
     label: 'Choose',
     group: 'standard',
-    enabled: true,
+    enabled: false,
   },
   {
     id: 'race',
     label: 'Race',
     group: 'standard',
-    enabled: true,
+    enabled: false,
   },
   {
     id: 'match',
     label: 'Match',
     group: 'standard',
-    enabled: true,
+    enabled: false,
   },
   {
     id: 'popquiz',

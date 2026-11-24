@@ -3,8 +3,7 @@ const router = express.Router();
 const hostedRouter = express.Router();
 const activities = require('../config/multiplayer_activities.js');
 
-const enabledActivities = activities.filter((activity) => activity.enabled);
-const enabledHostedActivities = activities.filter((activity) => activity.enabled && activity.group === 'host');
+const hostedActivities = activities.filter((activity) => activity.group === 'host');
 
 router.get('/', (req, res) => {
   try {
@@ -13,7 +12,8 @@ router.get('/', (req, res) => {
       (req.originalUrl && req.originalUrl.startsWith('/teachers')) ||
       (req.query && (req.query.teacher === '1' || req.query.teacher === 'true'))
     );
-    res.render('lobby/lobby', { activities: enabledActivities, isTeacher, teacher: isTeacher });
+    const showAll = Boolean(req.query && (req.query.all === '1' || req.query.all === 'true'));
+    res.render('lobby/lobby', { activities, showAll, isTeacher, teacher: isTeacher });
   } catch (err) {
     res.status(500).render('error', { message: err.message || String(err), error: err });
     console.error(err);
@@ -21,7 +21,7 @@ router.get('/', (req, res) => {
 });
 
 router.get('/:activity', (req, res, next) => {
-  const activity = enabledActivities.find((a) => a.id === req.params.activity);
+  const activity = activities.find((a) => a.id === req.params.activity);
   if (!activity) {
     return next();
   }
@@ -35,7 +35,7 @@ router.get('/:activity', (req, res, next) => {
 });
 
 hostedRouter.get('/:activity', (req, res, next) => {
-  const activity = enabledHostedActivities.find((a) => a.id === req.params.activity);
+  const activity = hostedActivities.find((a) => a.id === req.params.activity);
   if (!activity) {
     return next();
   }
