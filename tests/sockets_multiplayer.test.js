@@ -394,7 +394,7 @@ describe('Multiplayer Sockets Integration', () => {
     });
   });
 
-  test('choose activity flow: setup, speech bonus, private wrong guess + retry, group goal & celebrate', (done) => {
+  test('choose bingo flow: 3x3 boards, chooser marks & sends word, private wrong tap + retry, turn rotation', (done) => {
     clientSocket1.emit('join', {
       id: 'Chooser',
       roomtype: 'private',
@@ -418,18 +418,25 @@ describe('Multiplayer Sockets Integration', () => {
         let chosenWord = null;
         let wrongWord = null;
         let chooserSawWrongEvent = false;
-        let roundCount = 0;
+        let chooserMarked = false;
+        let p1RoundCount = 0;
+        let p2Board = null;
 
         clientSocket1.on('choose/wrong', () => {
           chooserSawWrongEvent = true;
         });
 
+        clientSocket1.on('choose/marked', (markData) => {
+          expect(markData.word).toBe(chosenWord);
+          expect(markData.marked[markData.index]).toBe(true);
+          chooserMarked = true;
+        });
+
         clientSocket1.on('choose/setup', (setupData) => {
           setupCount += 1;
           expect(setupData.catalog.LT.length).toBeGreaterThan(0);
-          expect(setupData.catalog.LT[0].image).toBeTruthy();
+          expect(setupData.catalog.LT.every((t) => t.count >= 9)).toBe(true);
           if (setupCount === 2) {
-            // Host starts the game with LT fruit theme
             clientSocket1.emit('choose/start', {
               roomname,
               book: 'LT',
@@ -438,33 +445,41 @@ describe('Multiplayer Sockets Integration', () => {
           }
         });
 
+        clientSocket2.on('choose/roundstart', (roundData) => {
+          expect(roundData.board.length).toBe(9);
+          expect(roundData.marked.length).toBe(9);
+          p2Board = roundData.board;
+        });
+
         clientSocket1.on('choose/roundstart', (roundData) => {
-          roundCount += 1;
-          expect(roundData.deck.length).toBeGreaterThanOrEqual(2);
-          expect(roundData.deck.length).toBeLessThanOrEqual(8);
-          expect(roundData.groupGoal).toBeGreaterThan(0);
+          p1RoundCount += 1;
+          expect(roundData.board.length).toBe(9);
+          expect(roundData.marked.length).toBe(9);
 
-          if (roundCount === 1) {
+          if (p1RoundCount === 1) {
             expect(roundData.chooserNumber).toBe(1);
-            chosenWord = roundData.items[0].word;
-            wrongWord = roundData.deck.find((i) => i.word !== chosenWord).word;
+            chosenWord = roundData.board[0].word;
+            wrongWord = roundData.board.find((i) => i.word !== chosenWord).word;
 
-            // Chooser speaks the word for +1 speech bonus
             clientSocket1.emit('choose/selectimg', {
               roomname,
               word: chosenWord,
-              via: 'speech',
+              via: 'tap',
             });
+          } else if (p1RoundCount === 2) {
+            // Turn rotated to Player 2, and Player 1's first cell stays marked
+            expect(roundData.chooserNumber).toBe(2);
+            expect(roundData.marked[0]).toBe(true);
+            expect(chooserMarked).toBe(true);
+            expect(chooserSawWrongEvent).toBe(false);
+            done();
           }
         });
 
         clientSocket2.on('choose/imageselected', (imgData) => {
           expect(imgData.word).toBe(chosenWord);
-          expect(imgData.via).toBe('speech');
-          expect(imgData.speechBonus).toBe(true);
-          expect(imgData.groupScore).toBe(1); // +1 speech bonus
 
-          // Guesser first picks a wrong word
+          // Guesser first taps a wrong picture
           clientSocket2.emit('choose/selectword', {
             roomname,
             word: wrongWord,
@@ -473,7 +488,7 @@ describe('Multiplayer Sockets Integration', () => {
 
         clientSocket2.on('choose/wrong', (wrongData) => {
           expect(wrongData.word).toBe(wrongWord);
-          // Retry with the correct word
+          // Retry with the matching picture
           clientSocket2.emit('choose/selectword', {
             roomname,
             word: chosenWord,
@@ -482,18 +497,10 @@ describe('Multiplayer Sockets Integration', () => {
 
         clientSocket2.on('choose/correct', (correctData) => {
           expect(correctData.word).toBe(chosenWord);
-          expect(correctData.firstTry).toBe(false);
-          expect(correctData.points).toBe(1); // +1 reward on retry
+          const idx = p2Board.findIndex((i) => i.word === chosenWord);
+          expect(correctData.marked[idx]).toBe(true);
         });
 
-        clientSocket2.on('choose/roundend', (endData) => {
-          expect(endData.correctWord).toBe(chosenWord);
-          expect(endData.groupScore).toBe(2); // 1 speech bonus + 1 retry reward
-          expect(chooserSawWrongEvent).toBe(false); // Wrong guess stayed private!
-          done();
-        });
-
-        // Both players mark ready
         clientSocket1.emit('choose/playerready', {
           roomname,
           playerId: 'Chooser',
@@ -511,7 +518,7 @@ describe('Multiplayer Sockets Integration', () => {
     });
   });
 
-  test('choose activity reaches goal and emits celebrate, then supports playagain', (done) => {
+  test('choose bingo: 3 circles in a row triggers celebrate, then supports playagain', (done) => {
     clientSocket1.emit('join', {
       id: 'SoloHost',
       roomtype: 'private',
@@ -521,49 +528,44 @@ describe('Multiplayer Sockets Integration', () => {
     clientSocket1.on('joined', ({ room }) => {
       const roomname = room.roomname;
       let celebrated = false;
-      let playedAgain = false;
+      let pickIndex = 0;
 
       clientSocket1.once('choose/setup', () => {
-        // Pick LT weather (6 words) so solo goal = ceil(6 * 1 * 1.5) = 9 (3 rounds of speech + first-try = 9)
         clientSocket1.emit('choose/start', {
           roomname,
           book: 'LT',
-          theme: 'weather',
+          theme: 'fruit',
         });
       });
 
       clientSocket1.on('choose/roundstart', (roundData) => {
         if (celebrated) {
-          playedAgain = true;
-          expect(roundData.groupScore).toBe(0);
+          expect(roundData.board.length).toBe(9);
+          expect(roundData.marked.every((m) => m === false)).toBe(true);
           expect(roundData.book).toBe('LT');
-          expect(roundData.theme).toBe('fruit');
+          expect(roundData.theme).toBe('food');
           done();
           return;
         }
-        const target = roundData.items[0].word;
+        // Pick top row: indices 0, 1, 2 to get 3 in a row
+        const target = roundData.board[pickIndex].word;
+        pickIndex += 1;
         clientSocket1.emit('choose/selectimg', {
           roomname,
           word: target,
-          via: 'speech',
-        });
-      });
-
-      clientSocket1.on('choose/imageselected', (imgData) => {
-        if (playedAgain) return;
-        clientSocket1.emit('choose/selectword', {
-          roomname,
-          word: imgData.word,
+          via: 'tap',
         });
       });
 
       clientSocket1.on('choose/celebrate', (celData) => {
         celebrated = true;
-        expect(celData.groupScore).toBeGreaterThanOrEqual(celData.groupGoal);
+        expect(celData.winner.id).toBe('SoloHost');
+        expect(celData.winner.number).toBe(1);
+        expect(celData.winner.line).toEqual([0, 1, 2]);
         clientSocket1.emit('choose/playagain', {
           roomname,
           book: 'LT',
-          theme: 'fruit',
+          theme: 'food',
         });
       });
 
@@ -2003,6 +2005,129 @@ describe('Multiplayer Sockets Integration', () => {
             });
           });
         });
+      });
+    });
+  });
+
+  test('hosted activity auto-readies existing guests, updates on switch, resists guest un-ready, and clears on deselect', (done) => {
+    clientSocket1.emit('join', {
+      id: 'AutoReadyHost',
+      roomtype: 'private',
+      color: '#ff0000',
+    });
+
+    clientSocket1.on('joined', ({ room }) => {
+      const roomname = room.roomname;
+      clientSocket2 = Client(`http://localhost:${serverPort}`);
+      clientSocket2.on('connect', () => {
+        clientSocket2.emit('join', {
+          id: 'AutoReadyGuest',
+          roomtype: 'private',
+          roomname,
+          color: '#00ff00',
+        });
+      });
+
+      clientSocket2.on('joined', () => {
+        let step = 0;
+        clientSocket2.on('activityChosen', (data) => {
+          step += 1;
+          const guest = data.players.find((p) => p.id === 'AutoReadyGuest');
+          if (step === 1) {
+            expect(data.selectedHostActivity).toBe('popquiz');
+            expect(guest.activity).toBe('popquiz');
+
+            // Guest attempting to un-ready stays auto-readied
+            clientSocket2.emit('chooseActivity', {
+              roomname,
+              id: 'AutoReadyGuest',
+              activity: null,
+            });
+          } else if (step === 2) {
+            expect(data.selectedHostActivity).toBe('popquiz');
+            expect(guest.activity).toBe('popquiz');
+
+            // Host switches to raffle -> guest auto-readies for raffle
+            clientSocket1.emit('chooseActivity', {
+              roomname,
+              id: 'AutoReadyHost',
+              activity: 'raffle',
+            });
+          } else if (step === 3) {
+            expect(data.selectedHostActivity).toBe('raffle');
+            expect(guest.activity).toBe('raffle');
+
+            // Host deselects hosted activity -> guest activity is cleared
+            clientSocket1.emit('chooseActivity', {
+              roomname,
+              id: 'AutoReadyHost',
+              activity: null,
+            });
+          } else if (step === 4) {
+            expect(data.selectedHostActivity).toBeNull();
+            expect(guest.activity).toBeNull();
+            done();
+          }
+        });
+
+        clientSocket1.emit('chooseActivity', {
+          roomname,
+          id: 'AutoReadyHost',
+          activity: 'popquiz',
+        });
+      });
+    });
+  });
+
+  test('guest joining a room with an already-selected hosted activity auto-readies immediately', (done) => {
+    clientSocket1.emit('join', {
+      id: 'PreHost',
+      roomtype: 'private',
+      color: '#ff0000',
+    });
+
+    clientSocket1.once('joined', ({ room }) => {
+      const roomname = room.roomname;
+
+      clientSocket1.once('roomOpened', (openData) => {
+        expect(openData.selectedHostActivity).toBe('vote');
+
+        let hostSawReadyGuest = false;
+        let guestSawReadySelf = false;
+        const finishIfBoth = () => {
+          if (hostSawReadyGuest && guestSawReadySelf) done();
+        };
+
+        clientSocket1.once('playerJoined', (players) => {
+          const guest = players.find((p) => p.id === 'LateGuest');
+          expect(guest).toBeDefined();
+          expect(guest.activity).toBe('vote');
+          hostSawReadyGuest = true;
+          finishIfBoth();
+        });
+
+        clientSocket2 = Client(`http://localhost:${serverPort}`);
+        clientSocket2.on('connect', () => {
+          clientSocket2.emit('join', {
+            newRoom: roomname,
+            player: { id: 'LateGuest', color: '#00ff00', roomtype: 'private' },
+          });
+        });
+
+        clientSocket2.once('joined', (joinData) => {
+          const guest = joinData.room.players.find((p) => p.id === 'LateGuest');
+          expect(joinData.room.selectedHostActivity).toBe('vote');
+          expect(guest.activity).toBe('vote');
+          guestSawReadySelf = true;
+          finishIfBoth();
+        });
+      });
+
+      // Solitary host selects a hosted activity (opens public room with selectedHostActivity = 'vote')
+      clientSocket1.emit('chooseActivity', {
+        roomname,
+        id: 'PreHost',
+        activity: 'vote',
       });
     });
   });

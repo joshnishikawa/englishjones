@@ -13,7 +13,17 @@ try {
   activitiesConfig = [];
 }
 
-let i18n = { pleaseSelect: 'Please select words first.' };
+let i18n = {
+  pleaseSelect: 'Please select words first.',
+  group: 'Group',
+  host: 'Host',
+  guest: 'Guest',
+  guests: 'Guests',
+  join: 'Join Group',
+  changeName: 'Change Name',
+  noGroupFound: 'No group found',
+  roomNotFound: 'Room not found.',
+};
 try {
   const i18nEl = document.getElementById('multiplayerI18nData');
   if (i18nEl) {
@@ -266,8 +276,8 @@ $(function(){
     }
 
     const guestCount = Math.max(0, playersList.length - 1);
-    const guestText = guestCount === 1 ? '1 Guest' : `${guestCount} Guests`;
-    $("#userCount").html(`1 Host<br>${guestText}`);
+    const guestText = guestCount === 1 ? `1 ${i18n.guest}` : `${guestCount} ${i18n.guests}`;
+    $("#userCount").html(`1 ${i18n.host}<br>${guestText}`);
 
     if (room) {
       room.players = playersList;
@@ -361,7 +371,7 @@ $(function(){
       $(".start-activity-btn").each(function() {
         const actId = $(this).data("activity");
         if (player.activity === actId) {
-          const allGuestsReady = nonHostPlayers.every(function(p) { return p.activity === actId; });
+          const allGuestsReady = isHostedActivity(actId) || nonHostPlayers.every(function(p) { return p.activity === actId; });
           $(this).removeClass("d-none").prop("disabled", !allGuestsReady);
         } else {
           $(this).addClass("d-none").prop("disabled", true);
@@ -392,17 +402,9 @@ $(function(){
       $("#raffle-config").addClass("d-none");
       $("#vote-config").addClass("d-none");
       if (room && room.selectedHostActivity) {
-        // Only show the host-selected activity
+        // Hide standard and host activity lists; the guest banner displays the selected hosted activity
         $("#standardActivities").addClass("d-none");
-        $("#hostActivities").removeClass("d-none");
-        $("#hostActivitiesHeader").addClass("d-none");
-        $(".host-activity-row").each(function() {
-          if ($(this).attr("id") === `row-${room.selectedHostActivity}`) {
-            $(this).removeClass("d-none");
-          } else {
-            $(this).addClass("d-none");
-          }
-        });
+        $("#hostActivities").addClass("d-none");
       } else {
         // Show standard activities, hide host activities
         $("#standardActivities").removeClass("d-none");
@@ -432,7 +434,7 @@ $(function(){
     const hostPlayer = playersList.find(function(p) {
       return room && room.hostId && p.id === room.hostId;
     }) || playersList[0];
-    const hostSelectedAct = hostPlayer && hostPlayer.activity ? hostPlayer.activity : null;
+    const hostSelectedAct = (hostPlayer && hostPlayer.activity) || (room && room.selectedHostActivity) || null;
     const nonHostPlayers = playersList.filter(function(p) {
       return !hostPlayer || p.id !== hostPlayer.id;
     });
@@ -510,29 +512,29 @@ $(function(){
       }
     });
 
-    // If the host picked a standard activity whose button isn't rendered on a guest's screen
-    // (e.g. guest on /lobby while host is on /lobby?all=1), show a clear ready-up banner.
+    // For guests, show a clear banner whenever the host has selected an activity.
     $("#pendingStandardActivityBanner").remove();
-    const hiddenActId = (hostSelectedAct && !isHostedActivity(hostSelectedAct) && $(`#standardActivities #${hostSelectedAct}`).length === 0)
-      ? hostSelectedAct
-      : null;
+    const bannerActId = (!isHost && hostSelectedAct) ? hostSelectedAct : null;
 
-    if (hiddenActId) {
-      const voters = votersByActivity[hiddenActId] || [];
-      const label = escapeHtml(getActivityLabel(hiddenActId));
+    if (bannerActId) {
+      const voters = votersByActivity[bannerActId] || [];
+      const label = escapeHtml(getActivityLabel(bannerActId));
       const hostName = escapeHtml((hostPlayer && hostPlayer.id) || 'Host');
-      const isSelectedByMe = player.activity === hiddenActId;
+      const isHosted = isHostedActivity(bannerActId);
+      const isSelectedByMe = isHosted || player.activity === bannerActId;
       const btnText = isSelectedByMe
         ? `Ready ✓ (${voters.length}/${totalPlayers}) — Waiting for host to start`
         : `Tap to Ready Up for ${label} (${voters.length}/${totalPlayers})`;
       const btnClass = isSelectedByMe ? 'btn-primary' : 'btn-success';
 
+      const statusControl = isHosted
+        ? `<div class="small text-muted">Waiting for ${hostName} to start...</div>`
+        : `<button type="button" class="btn ${btnClass} activity w-100 fw-bold" data-activity="${escapeHtml(bannerActId)}" data-group="standard">${btnText}</button>`;
+
       const $banner = $(`
         <div id="pendingStandardActivityBanner" class="alert alert-primary border border-primary rounded-3 mb-3 text-center">
-          <div class="fw-semibold mb-2">${hostName} selected <strong>${label}</strong></div>
-          <button type="button" class="btn ${btnClass} activity w-100 fw-bold" id="${escapeHtml(hiddenActId)}" data-group="standard">
-            ${btnText}
-          </button>
+          <div class="fw-semibold${isHosted ? ' mb-1' : ' mb-2'}">${hostName} selected <strong>${label}</strong></div>
+          ${statusControl}
         </div>
       `);
       $("#activityMenu").prepend($banner);
@@ -781,7 +783,7 @@ $(function(){
       $(this).attr('placeholder', '');
     }
   }).on('blur', function(){
-    const orig = $(this).data('placeholder') || 'join';
+    const orig = $(this).data('placeholder') || i18n.join;
     $(this).attr('placeholder', orig);
   });
 
@@ -850,7 +852,12 @@ $(function(){
   });
 
   $(document).on("click", ".activity", function () {
-    const activity = $(this).attr("id");
+    const activity = $(this).data("activity") || $(this).attr("id");
+    if (!activity) return;
+    const isHost = Boolean(room && room.hostId && player.id === room.hostId);
+    if (!isHost && room && room.selectedHostActivity && isHostedActivity(activity)) {
+      return;
+    }
     if (player.activity === activity) {
       player.activity = null;
     } else {
@@ -1020,8 +1027,9 @@ $(function(){
   socket.on('joined', function(data){
     if (!data || !data.room) {
       if (data && data.message) {
-        $("#info").text(data.message);
-        $("#foundplayers").html('<div class="text-danger fw-bold">' + escapeHtml(data.message) + '</div>');
+        const displayMsg = data.message === 'Room not found.' ? i18n.roomNotFound : data.message;
+        $("#info").text(displayMsg);
+        $("#foundplayers").html('<div class="text-danger fw-bold">' + escapeHtml(displayMsg) + '</div>');
       }
       return;
     }
@@ -1034,14 +1042,15 @@ $(function(){
     $("#room").text(player.roomname);
     $("#roomname").text(player.roomname);
     $("#activityRoomName").text(player.roomname);
-    updatePlayerList(room.players);
     if (room.activity) {
+      updatePlayerList(room.players);
       player.activity = room.activity;
       loadActivity(room.activity);
     } else {
       const myPlayerRecord = room.players ? room.players.find(p => p.id === player.id || p.number === player.number) : null;
       player.activity = (myPlayerRecord && myPlayerRecord.activity) ? myPlayerRecord.activity : null;
       exitActivityMode();
+      updatePlayerList(room.players);
     }
     renderPublicRooms();
   });
@@ -1095,7 +1104,7 @@ $(function(){
     else {
       $("#foundplayers").empty();
       if ($("#roomSearch").val().trim()) {
-        $("#foundplayers").html('<div class="text-muted small">No group found</div>');
+        $("#foundplayers").html(`<div class="text-muted small">${escapeHtml(i18n.noGroupFound)}</div>`);
       }
       $("#join").prop('disabled', true);
     }
@@ -1119,7 +1128,7 @@ $(function(){
     // Clear UI elements
     $("#hostBadge").addClass("d-none");
     $("#activityRoomName").empty();
-    $("#userCount").html("1 Host<br>0 Guests");
+    $("#userCount").html(`1 ${i18n.host}<br>0 ${i18n.guests}`);
     $("#otherPlayers").empty();
     $("#foundplayers").empty();
     $("#roomSearch").val('');
@@ -1143,7 +1152,7 @@ $(function(){
 
     $("#hostBadge").addClass("d-none");
     $("#activityRoomName").empty();
-    $("#userCount").html("1 Host<br>0 Guests");
+    $("#userCount").html(`1 ${i18n.host}<br>0 ${i18n.guests}`);
     $("#otherPlayers").empty();
     $("#foundplayers").empty();
     $("#roomSearch").val('');

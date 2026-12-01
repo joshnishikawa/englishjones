@@ -1,13 +1,13 @@
 <!--
-  multiplayer/choose/index.ejs — Choose activity HTML partial
-  ═════════════════════════════════════════════════════════
+  multiplayer/choose/index.ejs — Choose Bingo activity HTML partial
+  ═════════════════════════════════════════════════════════════════
   Loaded dynamically via $.load() in lobby.ejs.
-  Compact, landscape-friendly cooperative layout:
-    - Top bar: Group Goal progress + All Players pawn stage side-by-side
-    - Setup panel: Host picks Book (LT / NH) & Theme, starts game
-    - Chooser panel: compact Speak toolbar + wide object grid
-    - Guesser panel: chosen image on left + word grid on right
-    - Celebration panel: confetti + cheers + Play Again
+  3x3 Bingo layout:
+    - Top bar: Topic badge + All Players pawn stage
+    - Setup panel: Host picks an LT topic tile to start immediately
+    - Celebration panel: BINGO! winner banner + confetti + Play Again
+    - Word prompt banner: shows the called word for other players to find
+    - 3x3 Bingo grid: each player's randomized 9-image card with circle overlays
 -->
 <style>
   .choose-root {
@@ -19,24 +19,6 @@
     border: 1px solid #e2e8f0;
     border-radius: 14px;
     padding: 0.45rem 0.75rem;
-  }
-
-  .choose-goal-bar {
-    height: 18px;
-    border-radius: 999px;
-    overflow: hidden;
-    background: #e2e8f0;
-  }
-
-  .choose-goal-fill {
-    transition: width 0.35s ease;
-    font-weight: 700;
-    font-size: 0.78rem;
-  }
-
-  #choose-bonus-toast {
-    font-size: 0.85rem;
-    min-height: 1.2rem;
   }
 
   /* ── Player Pawn Stage ── */
@@ -131,103 +113,100 @@
     line-height: 1.25;
   }
 
-  /* ── Chooser Image Grid ── */
-  #choose-images {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-    gap: 0.65rem;
-    max-width: 760px;
-    margin: 0 auto;
-    justify-items: center;
-  }
-
-  .choose-thumb {
-    width: 100%;
-    max-width: 150px;
-    height: 120px;
-    object-fit: contain;
-    cursor: pointer;
-    border-radius: 12px;
-    border: 2px solid #cbd5e1;
-    background: #ffffff;
-    padding: 0.35rem;
-    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
-  }
-
-  .choose-thumb:hover {
-    transform: translateY(-2px) scale(1.03);
-    border-color: #3b82f6;
-    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
-  }
-
-  .choose-thumb-selected {
-    max-width: 220px;
-    height: 200px;
-    border-color: #22c55e;
-    box-shadow: 0 6px 18px rgba(34, 197, 94, 0.22);
-    cursor: default;
-  }
-
-  /* ── Guesser Side-by-Side Layout ── */
-  #choose-selected-preview {
-    max-width: 100%;
-    max-height: 240px;
-    object-fit: contain;
-    border-radius: 14px;
-    border: 2px solid #3b82f6;
-    background: #f8fbff;
-    padding: 0.4rem;
-  }
-
-  #choose-words {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
-    gap: 0.6rem;
-  }
-
-  .choose-word {
-    cursor: pointer;
-    font-size: 1.25rem;
-    font-weight: 700;
-    border: 2px solid #d3d7de;
-    border-radius: 12px;
-    background: #f8fafc;
-    color: #1f2a37;
-    text-align: center;
-    padding: 0.65rem 0.6rem;
-    user-select: none;
-    transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease, opacity 0.2s ease;
-  }
-
-  .choose-word:hover:not(.choose-word-disabled):not(.choose-word-wrong-tried) {
-    transform: translateY(-2px);
-    border-color: #3b82f6;
+  /* ── Called Word Prompt ── */
+  #choose-word-prompt {
+    display: inline-block;
+    font-size: clamp(1.4rem, 4vw, 2.2rem);
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    color: #1e3a8a;
     background: #eff6ff;
+    border: 3px solid #3b82f6;
+    border-radius: 16px;
+    padding: 0.35rem 1.4rem;
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.16);
+    user-select: none;
   }
 
-  .choose-word-correct {
-    background: #dcfce7 !important;
-    border-color: #22c55e !important;
-    color: #166534 !important;
-    transform: scale(1.03);
+  /* ── 3x3 Bingo Grid ── */
+  #choose-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.55rem;
+    max-width: 450px;
+    margin: 0 auto;
   }
 
-  .choose-word-wrong-tried {
-    background: #fef2f2 !important;
-    border-color: #fca5a5 !important;
-    color: #991b1b !important;
-    opacity: 0.45;
+  .choose-cell {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.35rem;
+    border-radius: 14px;
+    border: 2.5px solid #cbd5e1;
+    background: #ffffff;
+    cursor: pointer;
+    overflow: hidden;
+    user-select: none;
+    transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease, opacity 0.2s ease, background-color 0.2s ease;
+  }
+
+  .choose-cell:hover:not(.choose-cell-disabled):not(.choose-cell-marked) {
+    transform: translateY(-2px) scale(1.02);
+    border-color: #3b82f6;
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.22);
+  }
+
+  .choose-cell img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+  }
+
+  .choose-cell-disabled {
     cursor: default;
-    text-decoration: line-through;
+    opacity: 0.7;
   }
 
-  .choose-word-shake {
+  .choose-cell-marked {
+    cursor: default;
+    border-color: #ef4444;
+    background: #fff5f5;
+    opacity: 1;
+  }
+
+  .choose-circle {
+    position: absolute;
+    inset: 10%;
+    border: 6px solid rgba(239, 68, 68, 0.88);
+    border-radius: 50%;
+    pointer-events: none;
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.7);
+    animation: choose-circle-pop 0.25s ease-out;
+  }
+
+  .choose-cell-win {
+    border-color: #16a34a !important;
+    background: #dcfce7 !important;
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.35);
+    opacity: 1 !important;
+  }
+
+  .choose-cell-win .choose-circle {
+    border-color: #16a34a;
+  }
+
+  .choose-cell-shake {
+    border-color: #ef4444 !important;
     animation: choose-shake 0.35s ease;
   }
 
-  .choose-word-disabled {
-    cursor: default;
-    opacity: 0.65;
+  @keyframes choose-circle-pop {
+    0% { transform: scale(1.35); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
   }
 
   @keyframes choose-shake {
@@ -292,12 +271,6 @@
     background: #eff6ff;
   }
 
-  .choose-theme-tile-selected {
-    border-color: #16a34a !important;
-    background: #dcfce7 !important;
-    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.22);
-  }
-
   .choose-theme-tile img {
     width: 56px;
     height: 56px;
@@ -355,20 +328,12 @@
 </style>
 
 <div class="container-fluid choose-root px-2">
-  <!-- Unified Compact Top Bar: Group Goal (left) + All Players Stage (right) -->
+  <!-- Compact Top Bar: Topic Badge (left) + All Players Stage (right) -->
   <div class="choose-top-bar mb-2">
     <div class="row g-2 align-items-center">
-      <div id="choose-goal-header" class="col-12 col-md-5 d-none">
-        <div class="d-flex justify-content-between align-items-center mb-1">
-          <span class="fw-bold text-dark small">
-            🎯 <%= __('choose.groupGoal') %> <span id="choose-goal-text">0 / 0</span>
-          </span>
-          <span id="choose-theme-badge" class="badge bg-info text-dark"></span>
-        </div>
-        <div class="progress choose-goal-bar">
-          <div id="choose-goal-fill" class="progress-bar bg-success progress-bar-striped progress-bar-animated choose-goal-fill" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
-        </div>
-        <div id="choose-bonus-toast" class="fw-bold mt-1"></div>
+      <div id="choose-topic-header" class="col-12 col-md-4 d-none d-flex align-items-center gap-2">
+        <span class="fw-bold text-dark small">🎯 <%= __('choose.bingoRule') %></span>
+        <span id="choose-theme-badge" class="badge bg-info text-dark"></span>
       </div>
 
       <div class="col">
@@ -388,39 +353,13 @@
     </div>
   </div>
 
-  <!-- Chooser Panel -->
-  <div class="d-none" id="choose-chooser-panel">
-    <div class="d-flex flex-wrap justify-content-center align-items-center gap-2 mb-2" id="choose-speech-controls">
-      <button id="choose-listen-btn" class="btn btn-sm btn-success px-3 shadow-sm" type="button">
-        <i class="material-icons align-middle" style="font-size:18px;">mic</i>
-        <span class="align-middle ms-1"><%= __('choose.speakBonus') %></span>
-      </button>
-      <button id="choose-stop-btn" class="btn btn-sm btn-secondary px-3 shadow-sm d-none" type="button" disabled>
-        <i class="material-icons align-middle" style="font-size:18px;">stop</i>
-        <span class="align-middle ms-1"><%= __('choose.stop') %></span>
-      </button>
-      <span id="choose-heard" class="text-secondary small fw-semibold"></span>
-    </div>
-    <div id="choose-images"></div>
-  </div>
-
-  <!-- Guesser Panel (Side-by-side image + words on md+) -->
-  <div class="row g-3 align-items-center d-none" id="choose-guesser-panel">
-    <div class="col-12 col-md-4 text-center">
-      <img id="choose-selected-preview" class="img-fluid d-none" alt="selected object">
-    </div>
-    <div class="col-12 col-md-8">
-      <div id="choose-words"></div>
-    </div>
-  </div>
-
-  <!-- Celebration Panel -->
+  <!-- Celebration Panel (shown above the grid so players can still see the winning 3-in-a-row) -->
   <div id="choose-celebrate-panel" class="p-3 text-center mx-auto my-2 d-none shadow">
     <div id="choose-confetti-layer"></div>
     <div style="position: relative; z-index: 1;">
       <div class="fs-2 mb-1">🎉🙌🎉</div>
-      <h3 class="fw-bold text-success mb-1"><%= __('choose.cheersTitle') %></h3>
-      <p id="choose-celebrate-summary" class="fs-6 fw-semibold text-dark mb-3"></p>
+      <h3 class="fw-bold text-success mb-1"><%= __('choose.bingoTitle') %></h3>
+      <p id="choose-celebrate-summary" class="fs-5 fw-bold text-dark mb-3"></p>
 
       <div id="choose-replay-host" class="d-none text-start">
         <div class="fw-bold text-dark mb-2"><%= __('choose.pickNextTopic') %></div>
@@ -432,6 +371,27 @@
       </div>
     </div>
   </div>
+
+  <!-- Bingo Board Panel (always visible during gameplay) -->
+  <div id="choose-board-panel" class="d-none text-center">
+    <div class="d-flex flex-wrap justify-content-center align-items-center gap-2 mb-2 d-none" id="choose-speech-controls">
+      <button id="choose-listen-btn" class="btn btn-sm btn-success px-3 shadow-sm" type="button">
+        <i class="material-icons align-middle" style="font-size:18px;">mic</i>
+        <span class="align-middle ms-1"><%= __('choose.speak') %></span>
+      </button>
+      <button id="choose-stop-btn" class="btn btn-sm btn-secondary px-3 shadow-sm d-none" type="button" disabled>
+        <i class="material-icons align-middle" style="font-size:18px;">stop</i>
+        <span class="align-middle ms-1"><%= __('choose.stop') %></span>
+      </button>
+      <span id="choose-heard" class="text-secondary small fw-semibold"></span>
+    </div>
+
+    <div id="choose-word-wrap" class="mb-2 d-none">
+      <div id="choose-word-prompt"></div>
+    </div>
+
+    <div id="choose-grid"></div>
+  </div>
 </div>
 
 <%
@@ -442,24 +402,17 @@
     random: __('choose.random'),
     loading: __('choose.loading'),
     hostPicking: __('choose.hostPicking'),
-    yourTurnSpeech: __('choose.yourTurnSpeech'),
     yourTurnTap: __('choose.yourTurnTap'),
     choosingObject: __('choose.choosingObject'),
     listening: __('choose.listening'),
     heard: __('choose.heard'),
     notRecognized: __('choose.notRecognized'),
-    speechBonusToast: __('choose.speechBonusToast'),
-    spokenSelected: __('choose.spokenSelected'),
-    selected: __('choose.selected'),
     waitingTeammates: __('choose.waitingTeammates'),
-    pickMatchingWord: __('choose.pickMatchingWord'),
+    pickMatchingPicture: __('choose.pickMatchingPicture'),
     tryAgain: __('choose.tryAgain'),
-    firstTryReward: __('choose.firstTryReward'),
-    retryReward: __('choose.retryReward'),
     niceWaiting: __('choose.niceWaiting'),
     teammatesMatched: __('choose.teammatesMatched'),
-    answer: __('choose.answer'),
-    cheersSummary: __('choose.cheersSummary'),
+    bingoWinner: __('choose.bingoWinner'),
     theHost: __('choose.theHost'),
     yourTeammate: __('choose.yourTeammate'),
     themes: chooseThemeTranslations

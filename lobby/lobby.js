@@ -400,6 +400,9 @@ const multiplayer = (io, options = {}) => {
             while (playerNums.includes(playerNum)) playerNum++;
             data.number = playerNum;
             data.roomname = roomname; // Ensure roomname is updated
+            if (room.selectedHostActivity && data.id !== room.hostId) {
+              data.activity = room.selectedHostActivity;
+            }
             room.players.push(data);
             socket.emit("joined", { room, playerNum });
             socket.broadcast.to(roomname).emit("playerJoined", room.players);
@@ -417,6 +420,9 @@ const multiplayer = (io, options = {}) => {
           ...data,
           number: playerNum,
         };
+        if (room.selectedHostActivity && data.id !== room.hostId) {
+          room.players[existingPlayerIndex].activity = room.selectedHostActivity;
+        }
         socket.join(roomname);
         socket.emit("joined", { room, playerNum });
         socket.broadcast.to(roomname).emit("playerJoined", room.players);
@@ -460,6 +466,9 @@ const multiplayer = (io, options = {}) => {
           while (playerNums.includes(playerNum)) playerNum++;
           data.number = playerNum;
           data.roomname = roomname; // Ensure roomname is updated
+          if (room.selectedHostActivity && data.id !== room.hostId) {
+            data.activity = room.selectedHostActivity;
+          }
           room.players.push(data);
           socket.join(roomname);
           socket.emit("joined", { room, playerNum });
@@ -479,6 +488,9 @@ const multiplayer = (io, options = {}) => {
           ...data,
           number: playerNum,
         };
+        if (room.selectedHostActivity && data.id !== room.hostId) {
+          room.players[existingPlayerIndex].activity = room.selectedHostActivity;
+        }
         socket.join(roomname);
         socket.emit("joined", { room, playerNum });
         // broadcast to all sockets in the room except the sender
@@ -703,16 +715,36 @@ const multiplayer = (io, options = {}) => {
       }
 
       let player = room.players.find((p) => p.id === data.id);
+      const isHost = (room.hostId === data.id);
+
       if (player) {
-        player.activity = data.activity || null;
+        if (!isHost && room.selectedHostActivity) {
+          // Guests stay auto-readied while a hosted activity is selected
+          player.activity = room.selectedHostActivity;
+        } else {
+          player.activity = data.activity || null;
+        }
       }
 
-      const isHost = (room.hostId === data.id);
       if (isHost) {
         if (data.activity && hostActivityIds.has(data.activity)) {
           room.selectedHostActivity = data.activity;
+          // Auto-ready all non-host players for hosted activities
+          room.players.forEach((p) => {
+            if (p.id !== room.hostId) {
+              p.activity = data.activity;
+            }
+          });
         } else {
+          const prevHostActivity = room.selectedHostActivity;
           room.selectedHostActivity = null;
+          if (prevHostActivity) {
+            room.players.forEach((p) => {
+              if (p.id !== room.hostId && p.activity === prevHostActivity) {
+                p.activity = null;
+              }
+            });
+          }
         }
       }
 

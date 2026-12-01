@@ -362,4 +362,85 @@ describe('Frontend Lobby Activity Exit Button', () => {
     // Start button for raffle should now be visible to host
     expect($('.start-activity-btn[data-activity="raffle"]').hasClass('d-none')).toBe(false);
   });
+
+  test('guest sees banner telling them what activity the host selected for both hosted and standard activities', async () => {
+    const lobbyCode = fs.readFileSync(path.join(__dirname, '../public/javascripts/lobby/lobby.js'), 'utf8');
+    eval(lobbyCode);
+
+    await new Promise((r) => setTimeout(r, 20));
+
+    const socketOnHandlers = {};
+    socketMock.on.mock.calls.forEach(([evt, handler]) => {
+      socketOnHandlers[evt] = handler;
+    });
+
+    const hostPlayer = {
+      id: 'TeacherHost',
+      number: 1,
+      color: '#0d6efd',
+      activity: 'popquiz',
+    };
+    const guestPlayer = {
+      id: 'StudentGuest',
+      number: 2,
+      roomname: 'FunRoom',
+      roomtype: 'public',
+      color: '#ff0000',
+      activity: 'popquiz',
+    };
+
+    const roomData = {
+      roomname: 'FunRoom',
+      roomtype: 'public',
+      hostId: 'TeacherHost',
+      players: [hostPlayer, guestPlayer],
+      activity: null,
+      selectedHostActivity: 'popquiz',
+    };
+
+    socketOnHandlers['setName']({ id: 'StudentGuest', number: 2 });
+    socketOnHandlers['joined']({ room: roomData, playerNum: 2 });
+
+    // Hosted activity banner is shown to guest without a button
+    const $hostedBanner = $('#pendingStandardActivityBanner');
+    expect($hostedBanner.length).toBe(1);
+    expect($hostedBanner.text()).toContain('TeacherHost selected');
+    expect($hostedBanner.text()).toContain('Pop Quiz');
+    expect($hostedBanner.text()).toContain('Waiting for TeacherHost to start');
+    expect($hostedBanner.find('.btn').length).toBe(0);
+    expect($('#hostActivities').hasClass('d-none')).toBe(true);
+
+    // Host switches to standard activity 'race'
+    socketOnHandlers['activityChosen']({
+      players: [
+        { ...hostPlayer, activity: 'race' },
+        { ...guestPlayer, activity: null },
+      ],
+      selectedHostActivity: null,
+    });
+
+    const $stdBanner = $('#pendingStandardActivityBanner');
+    expect($stdBanner.length).toBe(1);
+    expect($stdBanner.text()).toContain('TeacherHost selected');
+    expect($stdBanner.text()).toContain('Race');
+    const $readyBtn = $stdBanner.find('button.activity');
+    expect($readyBtn.length).toBe(1);
+    expect($readyBtn.text()).toContain('Tap to Ready Up');
+
+    // Clicking the ready-up button emits chooseActivity for 'race'
+    $readyBtn.trigger('click');
+    expect(socketMock.emit).toHaveBeenCalledWith('chooseActivity', expect.objectContaining({
+      activity: 'race',
+    }));
+
+    // Host deselects -> banner is removed
+    socketOnHandlers['activityChosen']({
+      players: [
+        { ...hostPlayer, activity: null },
+        { ...guestPlayer, activity: null },
+      ],
+      selectedHostActivity: null,
+    });
+    expect($('#pendingStandardActivityBanner').length).toBe(0);
+  });
 });
