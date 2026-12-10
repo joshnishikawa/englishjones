@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="<%= typeof locale !== 'undefined' ? locale : 'en' %>" translate="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>❄️ Christmas Typhoon! — English Jones</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Yusei+Magic&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/stylesheets/christmas_typhoon.css">
+</head>
+<body>
+  <!-- Snowfall Background -->
+  <div class="ct-snow-layer" id="ct-snow-layer" aria-hidden="true"></div>
+
+  <div class="ct-app">
+    <!-- =====================================================================
+         SCREEN 1: SETUP / LOBBY
+         ===================================================================== -->
+    <section class="ct-screen ct-setup-screen active" id="ct-setup-screen">
+      <div class="ct-setup-card">
+        <div class="ct-setup-header">
+          <h1 class="ct-setup-title">❄️ Christmas Typhoon! 🎄</h1>
+          <p class="ct-setup-subtitle">Winter Quiz &amp; Mystery Gift Game (Up to 8 Teams)</p>
+        </div>
+
+        <div class="ct-setup-grid">
+          <!-- Left: Game Settings -->
+          <div class="ct-panel">
+            <h3>⚙️ Game Settings</h3>
+
+            <div class="ct-field">
+              <label>Number of Teams</label>
+              <div class="ct-pill-group">
+                <button type="button" class="ct-pill" data-team-count="2">2</button>
+                <button type="button" class="ct-pill" data-team-count="3">3</button>
+                <button type="button" class="ct-pill" data-team-count="4">4</button>
+                <button type="button" class="ct-pill" data-team-count="5">5</button>
+                <button type="button" class="ct-pill" data-team-count="6">6</button>
+                <button type="button" class="ct-pill" data-team-count="7">7</button>
+                <button type="button" class="ct-pill selected" data-team-count="8">8 Teams</button>
+              </div>
+            </div>
+
+            <div class="ct-field">
+              <label>Grid Size</label>
+              <div class="ct-pill-group">
+                <button type="button" class="ct-pill" data-grid-size="4">4×4 (16 · ~20m)</button>
+                <button type="button" class="ct-pill" data-grid-size="5">5×5 (25 · ~35m)</button>
+                <button type="button" class="ct-pill selected" data-grid-size="6">6×6 (36 · ~45m)</button>
+              </div>
+            </div>
+
+            <div class="ct-field">
+              <label>Question Difficulty (toggle any mix)</label>
+              <div class="ct-pill-group">
+                <button type="button" class="ct-pill selected" data-diff-toggle="easy">⭐ Easy</button>
+                <button type="button" class="ct-pill selected" data-diff-toggle="medium">⭐⭐ Medium</button>
+                <button type="button" class="ct-pill selected" data-diff-toggle="hard">⭐⭐⭐ Hard</button>
+              </div>
+            </div>
+
+            <div class="ct-toggle-row">
+              <span>Show ⭐ difficulty stars on tiles</span>
+              <label class="ct-switch">
+                <input type="checkbox" id="ct-opt-stars" checked>
+                <span class="ct-slider"></span>
+              </label>
+            </div>
+
+            <div class="ct-toggle-row">
+              <span>Show Japanese hints by default</span>
+              <label class="ct-switch">
+                <input type="checkbox" id="ct-opt-ja">
+                <span class="ct-slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Right: Team Names -->
+          <div class="ct-panel">
+            <h3>🎅 Team Names (click to edit)</h3>
+            <div class="ct-team-inputs" id="ct-team-inputs"></div>
+          </div>
+        </div>
+
+        <div class="ct-setup-actions">
+          <button type="button" class="ct-action-btn secondary" id="ct-btn-setup-rules">📋 How to Play / Rules</button>
+          <button type="button" class="ct-btn-start" id="ct-btn-start">🎄 Start Game! ▶</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SCREEN 2: GAME BOARD
+         ===================================================================== -->
+    <section class="ct-screen" id="ct-game-screen">
+      <!-- Top Bar -->
+      <header class="ct-topbar">
+        <div class="ct-brand">❄️ Christmas Typhoon! 🎄</div>
+
+        <div class="ct-turn-banner">
+          <button type="button" class="ct-turn-nav-btn" id="ct-turn-prev" title="Previous team">◀</button>
+          <span class="ct-turn-label">Turn:</span>
+          <span class="ct-turn-team" id="ct-turn-team">🎅 Santa Squad</span>
+          <button type="button" class="ct-turn-nav-btn" id="ct-turn-next" title="Next team">▶</button>
+        </div>
+
+        <div class="ct-toolbar">
+          <button type="button" class="ct-tool-btn" id="ct-tb-ja" title="Toggle Japanese hints (Shortcut: J)">🇯🇵 JP OFF</button>
+          <button type="button" class="ct-tool-btn active" id="ct-tb-sound">🔊 Sound</button>
+          <button type="button" class="ct-tool-btn active" id="ct-tb-snow" title="Toggle snowfall">❄️ Snow</button>
+          <button type="button" class="ct-tool-btn" id="ct-tb-rules">📋 Rules</button>
+          <button type="button" class="ct-tool-btn gold" id="ct-tb-podium">🏆 Podium</button>
+          <button type="button" class="ct-tool-btn" id="ct-tb-reset">🔄 Setup</button>
+        </div>
+      </header>
+
+      <!-- Main Grid -->
+      <main class="ct-board-wrap">
+        <div class="ct-grid" id="ct-grid"></div>
+      </main>
+
+      <!-- Scoreboard Dock -->
+      <footer class="ct-scoreboard" id="ct-scoreboard"></footer>
+    </section>
+  </div>
+
+  <!-- =========================================================================
+       MODAL: QUESTION & MYSTERY GIFT REVEAL
+       ========================================================================= -->
+  <div class="ct-modal-backdrop" id="ct-question-modal" role="dialog" aria-modal="true">
+    <div class="ct-modal" id="ct-question-modal-box">
+      <div id="ct-question-stage"></div>
+      <div id="ct-reveal-stage" style="display:none;"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL: RULES (EN + JA)
+       ========================================================================= -->
+  <div class="ct-modal-backdrop" id="ct-rules-modal" role="dialog" aria-modal="true">
+    <div class="ct-modal">
+      <h2 class="ct-reveal-title" style="text-align:center;">📋 How to Play <span class="ct-ja-only">(あそびかた)</span></h2>
+      <p style="text-align:center;color:#cbd5e1;margin:0.15rem 0 0.5rem;">
+        Pick a tile (e.g. <strong>"B-3 please!"</strong>) → Answer the winter question or mini-challenge → Open the mystery Christmas gift!
+      </p>
+
+      <div class="ct-rules-list">
+        <div class="ct-rule-item">
+          <strong>🎁 Points (+10 to +50)</strong>
+          Earn points for your team! <span class="ct-ja-only">(ポイントをゲット！)</span>
+        </div>
+        <div class="ct-rule-item">
+          <strong>❄️🌪️ Blizzard! (Kid-Friendly Typhoon)</strong>
+          Pick another team — they lose <strong>HALF</strong> their points! <span class="ct-ja-only">(選んだチームが半分になるよ！)</span>
+        </div>
+        <div class="ct-rule-item">
+          <strong>🎁✨ Santa's Gift</strong>
+          <strong>+20</strong> for your team AND <strong>+10</strong> to gift to a friend's team!
+        </div>
+        <div class="ct-rule-item">
+          <strong>⭐ Christmas Star (×2)</strong>
+          Double your team's points! (If 0 pts, get +40!)
+        </div>
+        <div class="ct-rule-item">
+          <strong>🦌 Reindeer Swap</strong>
+          Swap scores with any team — or keep your own!
+        </div>
+        <div class="ct-rule-item">
+          <strong>🧤 Grinch Steal</strong>
+          Steal up to <strong>20 points</strong> from another team!
+        </div>
+        <div class="ct-rule-item">
+          <strong>⛄ Snowball Party</strong>
+          <strong>+15 points</strong> for EVERY team! <span class="ct-ja-only">(全員+15点！)</span>
+        </div>
+        <div class="ct-rule-item">
+          <strong>👩‍🏫 Teacher Shortcuts</strong>
+          Press <code>J</code> to toggle Japanese hints anytime. Click any team card to switch turns or adjust points (+/-10).
+        </div>
+      </div>
+
+      <div style="text-align:center;margin-top:0.75rem;">
+        <button type="button" class="ct-action-btn primary" data-close-modal="ct-rules-modal">Got it! Let's Play! 🎄</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL: FINAL PODIUM
+       ========================================================================= -->
+  <div class="ct-modal-backdrop" id="ct-podium-modal" role="dialog" aria-modal="true">
+    <div class="ct-modal">
+      <h2 class="ct-reveal-title" style="text-align:center;">🏆 Merry Christmas! Final Results 🎄</h2>
+      <p class="ct-ja-only" style="text-align:center;color:#bae6fd;margin:0.15rem 0 0.6rem;">メリークリスマス！けっかはっぴょう！</p>
+      <div class="ct-podium-list" id="ct-podium-list"></div>
+      <div style="display:flex;justify-content:center;gap:0.75rem;flex-wrap:wrap;">
+        <button type="button" class="ct-action-btn secondary" data-close-modal="ct-podium-modal">Back to Board</button>
+        <button type="button" class="ct-action-btn primary" id="ct-btn-play-again">🔄 Play Again!</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/javascripts/christmas_typhoon_questions_easy.js"></script>
+  <script src="/javascripts/christmas_typhoon_questions_medium.js"></script>
+  <script src="/javascripts/christmas_typhoon_questions_hard.js"></script>
+  <script src="/javascripts/christmas_typhoon.js"></script>
+</body>
+</html>

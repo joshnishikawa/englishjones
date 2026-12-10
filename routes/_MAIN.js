@@ -145,6 +145,20 @@ router.get('/speak_spell', (req, res)=>{
 });
 
 
+router.get('/activities/christmas-typhoon', (req, res) => {
+  try {
+    res.render('activities/christmas_typhoon');
+  } catch (err) {
+    res.status(500).render('error', { message: err.message || String(err), error: err });
+    console.error(err);
+  }
+});
+
+router.get('/christmas-typhoon', (req, res) => {
+  res.redirect('/activities/christmas-typhoon');
+});
+
+
 // Redirects for edprecated routes /////////////////////////////////////////////
 
 router.get('/New_Horizons', (req, res)=>{ // Because you borked it dude!
