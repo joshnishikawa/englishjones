@@ -12,18 +12,53 @@
 <style>
   .choose-root {
     position: relative;
+    margin-top: -0.45rem;
+    padding-top: 0;
   }
 
-  .choose-top-bar {
+  /* ── Side-by-side layout: Pawns on Left, Game on Right (no scroll) ── */
+  .choose-layout {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    max-height: calc(100vh - 58px);
+  }
+
+  .choose-sidebar {
+    flex: 0 0 132px;
     background: #f8fafc;
     border: 1px solid #e2e8f0;
     border-radius: 14px;
-    padding: 0.45rem 0.75rem;
+    padding: 0.35rem 0.4rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
   }
 
-  /* ── Player Pawn Stage ── */
+  .choose-topic-header {
+    width: 100%;
+    text-align: center;
+    padding-bottom: 0.3rem;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  .choose-main {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* ── Player Pawn Stage (vertical stack on left) ── */
   #choose-players-stage {
-    min-height: 68px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    padding-top: 0.55rem;
   }
 
   .choose-pawn-card {
@@ -31,8 +66,9 @@
     display: flex;
     flex-direction: column;
     align-items: center;
+    width: 100%;
     min-width: 58px;
-    padding: 0.2rem 0.45rem 0.15rem;
+    padding: 0.2rem 0.35rem 0.15rem;
     border-radius: 12px;
     border: 2px solid transparent;
     background: #ffffff;
@@ -40,9 +76,37 @@
   }
 
   .choose-pawn-card-active {
-    border-color: #3b82f6;
-    background: #eff6ff;
-    box-shadow: 0 2px 8px rgba(59, 130, 246, 0.18);
+    border-color: #f59e0b;
+    background: #fef3c7;
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.28), 0 4px 10px rgba(245, 158, 11, 0.22);
+    transform: scale(1.04);
+  }
+
+  .choose-pawn-card-me {
+    padding: 0.35rem 0.45rem 0.25rem;
+    border-color: #cbd5e1;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+  }
+
+  .choose-pawn-card-me.choose-pawn-card-active {
+    border-color: #f59e0b;
+  }
+
+  .choose-pawn-card-me .choose-pawn-svg-wrap {
+    width: 36px;
+    height: 64px;
+  }
+
+  .choose-pawn-card-me .choose-pawn-name {
+    font-size: 0.88rem;
+    max-width: 108px;
+  }
+
+  .choose-pawn-divider {
+    width: 80%;
+    height: 1px;
+    background: #cbd5e1;
+    margin: -0.15rem 0;
   }
 
   .choose-pawn-bubble {
@@ -109,32 +173,147 @@
 
   #choose-status {
     min-height: 1.5rem;
-    font-size: 1.1rem;
-    line-height: 1.25;
+    font-size: 1rem;
+    line-height: 1.2;
+    padding: 0.15rem 0.85rem;
+    border-radius: 999px;
+    transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  }
+
+  #choose-status:empty {
+    display: none;
+  }
+
+  #choose-status.choose-status-your-turn {
+    background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+    color: #ffffff !important;
+    font-size: 1.15rem;
+    font-weight: 800;
+    padding: 0.25rem 1.15rem;
+    box-shadow: 0 4px 14px rgba(234, 88, 12, 0.38);
+    animation: choose-turn-pulse 1.4s ease-in-out infinite;
+  }
+
+  #choose-status.choose-status-guess {
+    background: #dbeafe;
+    color: #1d4ed8 !important;
+    border: 2px solid #3b82f6;
+    font-weight: 800;
+  }
+
+  #choose-status.choose-status-waiting {
+    background: #f1f5f9;
+    color: #64748b !important;
+  }
+
+  @keyframes choose-turn-pulse {
+    0%, 100% {
+      transform: scale(1);
+      box-shadow: 0 4px 14px rgba(234, 88, 12, 0.35);
+    }
+    50% {
+      transform: scale(1.035);
+      box-shadow: 0 6px 20px rgba(245, 158, 11, 0.58);
+    }
   }
 
   /* ── Called Word Prompt ── */
   #choose-word-prompt {
     display: inline-block;
-    font-size: clamp(1.4rem, 4vw, 2.2rem);
+    font-size: clamp(1.2rem, 3vw, 1.85rem);
     font-weight: 800;
     letter-spacing: 0.02em;
     color: #1e3a8a;
     background: #eff6ff;
     border: 3px solid #3b82f6;
-    border-radius: 16px;
-    padding: 0.35rem 1.4rem;
+    border-radius: 14px;
+    padding: 0.2rem 1.2rem;
     box-shadow: 0 4px 12px rgba(59, 130, 246, 0.16);
     user-select: none;
   }
 
-  /* ── 3x3 Bingo Grid ── */
+  /* ── Dynamic 3x3 / 4x4 Bingo Grid (viewport-fitted, no scroll) ── */
+  #choose-board-panel {
+    width: 100%;
+  }
+
   #choose-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 0.55rem;
-    max-width: 450px;
+    gap: 0.45rem;
+    width: min(100%, 470px, calc(100vh - 155px));
     margin: 0 auto;
+    padding: 0.3rem;
+    border-radius: 18px;
+    border: 3px solid transparent;
+    transition: border-color 0.22s ease, box-shadow 0.22s ease, background-color 0.22s ease;
+  }
+
+  #choose-grid.choose-grid-your-turn {
+    border-color: #f59e0b;
+    background: #fffbeb;
+    box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.22), 0 8px 22px rgba(245, 158, 11, 0.2);
+  }
+
+  #choose-grid.choose-grid-your-turn .choose-cell:not(.choose-cell-disabled) {
+    border-color: #f59e0b;
+  }
+
+  #choose-grid.choose-grid-your-turn .choose-cell:hover:not(.choose-cell-disabled) {
+    transform: translateY(-3px) scale(1.03);
+    border-color: #ea580c;
+    box-shadow: 0 6px 14px rgba(234, 88, 12, 0.28);
+  }
+
+  #choose-grid.choose-grid-waiting {
+    opacity: 0.6;
+    filter: saturate(0.75);
+  }
+
+  #choose-grid.choose-grid-4x4 {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.35rem;
+    width: min(100%, 550px, calc(100vh - 145px));
+  }
+
+  #choose-grid.choose-grid-4x4 .choose-cell {
+    padding: 0.22rem;
+    border-radius: 10px;
+  }
+
+  #choose-grid.choose-grid-4x4 .choose-circle {
+    inset: 9%;
+    border-width: 5px;
+  }
+
+  @media (max-width: 640px) {
+    .choose-layout {
+      flex-direction: column;
+      max-height: none;
+    }
+    .choose-sidebar {
+      flex: none;
+      width: 100%;
+      flex-direction: row;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .choose-topic-header {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+    #choose-players-stage {
+      flex-direction: row;
+      flex-wrap: wrap;
+      justify-content: center;
+      padding-top: 0.8rem;
+    }
+    .choose-pawn-card {
+      width: auto;
+    }
+    .choose-pawn-divider {
+      display: none;
+    }
   }
 
   .choose-cell {
@@ -253,6 +432,7 @@
   }
 
   .choose-theme-tile {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -263,6 +443,27 @@
     background: #ffffff;
     cursor: pointer;
     transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+  }
+
+  .choose-theme-tile-count {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    min-width: 20px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    color: #334155;
+    font-size: 0.68rem;
+    font-weight: 800;
+    line-height: 18px;
+    text-align: center;
+  }
+
+  .choose-theme-tile-count.is-4x4 {
+    background: #dbeafe;
+    color: #1d4ed8;
   }
 
   .choose-theme-tile:hover {
@@ -328,69 +529,68 @@
 </style>
 
 <div class="container-fluid choose-root px-2">
-  <!-- Compact Top Bar: Topic Badge (left) + All Players Stage (right) -->
-  <div class="choose-top-bar mb-2">
-    <div class="row g-2 align-items-center">
-      <div id="choose-topic-header" class="col-12 col-md-4 d-none d-flex align-items-center gap-2">
-        <span class="fw-bold text-dark small">🎯 <%= __('choose.bingoRule') %></span>
+  <div class="choose-layout">
+    <!-- Left Column: Topic Badge + Player Pawns -->
+    <aside class="choose-sidebar">
+      <div id="choose-topic-header" class="choose-topic-header d-none d-flex flex-column align-items-center gap-1">
         <span id="choose-theme-badge" class="badge bg-info text-dark"></span>
+        <span id="choose-bingo-rule" class="fw-bold text-dark" style="font-size:0.74rem;line-height:1.15;">🎯 <%= __('choose.bingoRule') %></span>
+      </div>
+      <div id="choose-players-stage"></div>
+    </aside>
+
+    <!-- Right Column: Status, Setup/Celebration, and Bingo Board -->
+    <div class="choose-main">
+      <!-- Compact Status Banner -->
+      <div id="choose-status" class="text-center text-primary fw-bold mb-1"></div>
+
+      <!-- Setup Panel (Host-only Visual LT Theme Picker — tapping a topic starts immediately) -->
+      <div id="choose-setup-panel" class="card border-primary shadow-sm w-100 my-1 d-none">
+        <div class="card-body py-2 px-3">
+          <div class="fw-bold fs-5 text-dark mb-2"><%= __('choose.pickTopic') %></div>
+          <div id="choose-theme-grid" class="choose-theme-grid"></div>
+        </div>
       </div>
 
-      <div class="col">
-        <div id="choose-players-stage" class="d-flex flex-wrap justify-content-center justify-content-md-end align-items-end gap-2 pt-3"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Compact Status Banner -->
-  <div id="choose-status" class="text-center text-primary fw-bold mb-2"></div>
-
-  <!-- Setup Panel (Host-only Visual LT Theme Picker — tapping a topic starts immediately) -->
-  <div id="choose-setup-panel" class="card border-primary shadow-sm mx-auto my-2 d-none">
-    <div class="card-body py-2 px-3">
-      <div class="fw-bold fs-5 text-dark mb-2"><%= __('choose.pickTopic') %></div>
-      <div id="choose-theme-grid" class="choose-theme-grid"></div>
-    </div>
-  </div>
-
-  <!-- Celebration Panel (shown above the grid so players can still see the winning 3-in-a-row) -->
-  <div id="choose-celebrate-panel" class="p-3 text-center mx-auto my-2 d-none shadow">
-    <div id="choose-confetti-layer"></div>
-    <div style="position: relative; z-index: 1;">
-      <div class="fs-2 mb-1">🎉🙌🎉</div>
-      <h3 class="fw-bold text-success mb-1"><%= __('choose.bingoTitle') %></h3>
-      <p id="choose-celebrate-summary" class="fs-5 fw-bold text-dark mb-3"></p>
-
-      <div id="choose-replay-host" class="d-none text-start">
-        <div class="fw-bold text-dark mb-2"><%= __('choose.pickNextTopic') %></div>
-        <div id="choose-replay-theme-grid" class="choose-theme-grid"></div>
+      <!-- Celebration Panel (shown above the grid so players can still see the winning line) -->
+      <div id="choose-celebrate-panel" class="p-2 text-center w-100 my-1 d-none shadow">
+        <div id="choose-confetti-layer"></div>
+        <div style="position: relative; z-index: 1;">
+          <div class="d-flex flex-wrap align-items-center justify-content-center gap-3">
+            <div>
+              <span class="fs-4 me-1">🎉</span>
+              <span class="h4 fw-bold text-success mb-0"><%= __('choose.bingoTitle') %></span>
+              <span class="fs-4 ms-1">🎉</span>
+              <div id="choose-celebrate-summary" class="fs-6 fw-bold text-dark mt-1"></div>
+            </div>
+            <button id="choose-play-again-btn" type="button" class="btn btn-success btn-lg fw-bold shadow-sm px-4">
+              🔄 <%= __('choose.playAgain') %>
+            </button>
+          </div>
+        </div>
       </div>
 
-      <div id="choose-replay-guest" class="d-none text-muted fw-semibold">
-        <%= __('choose.waitingHostReplay') %>
+      <!-- Bingo Board Panel (always visible during gameplay) -->
+      <div id="choose-board-panel" class="d-none text-center">
+        <div class="d-flex flex-wrap justify-content-center align-items-center gap-2 mb-1 d-none" id="choose-speech-controls">
+          <button id="choose-listen-btn" class="btn btn-sm btn-success px-3 shadow-sm" type="button">
+            <i class="material-icons align-middle" style="font-size:18px;">mic</i>
+            <span class="align-middle ms-1"><%= __('choose.speak') %></span>
+          </button>
+          <button id="choose-stop-btn" class="btn btn-sm btn-secondary px-3 shadow-sm d-none" type="button" disabled>
+            <i class="material-icons align-middle" style="font-size:18px;">stop</i>
+            <span class="align-middle ms-1"><%= __('choose.stop') %></span>
+          </button>
+          <span id="choose-heard" class="text-secondary small fw-semibold"></span>
+        </div>
+
+        <div id="choose-word-wrap" class="mb-1 d-none">
+          <div id="choose-word-prompt"></div>
+        </div>
+
+        <div id="choose-grid"></div>
       </div>
     </div>
-  </div>
-
-  <!-- Bingo Board Panel (always visible during gameplay) -->
-  <div id="choose-board-panel" class="d-none text-center">
-    <div class="d-flex flex-wrap justify-content-center align-items-center gap-2 mb-2 d-none" id="choose-speech-controls">
-      <button id="choose-listen-btn" class="btn btn-sm btn-success px-3 shadow-sm" type="button">
-        <i class="material-icons align-middle" style="font-size:18px;">mic</i>
-        <span class="align-middle ms-1"><%= __('choose.speak') %></span>
-      </button>
-      <button id="choose-stop-btn" class="btn btn-sm btn-secondary px-3 shadow-sm d-none" type="button" disabled>
-        <i class="material-icons align-middle" style="font-size:18px;">stop</i>
-        <span class="align-middle ms-1"><%= __('choose.stop') %></span>
-      </button>
-      <span id="choose-heard" class="text-secondary small fw-semibold"></span>
-    </div>
-
-    <div id="choose-word-wrap" class="mb-2 d-none">
-      <div id="choose-word-prompt"></div>
-    </div>
-
-    <div id="choose-grid"></div>
   </div>
 </div>
 
@@ -401,6 +601,7 @@
   const chooseI18nPayload = {
     random: __('choose.random'),
     loading: __('choose.loading'),
+    bingoRule: __('choose.bingoRule'),
     hostPicking: __('choose.hostPicking'),
     yourTurnTap: __('choose.yourTurnTap'),
     choosingObject: __('choose.choosingObject'),

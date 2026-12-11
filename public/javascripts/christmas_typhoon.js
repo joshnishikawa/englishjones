@@ -563,7 +563,7 @@
     const q = tile.question;
     const modalBody = document.getElementById('ct-question-stage');
     const revealBody = document.getElementById('ct-reveal-stage');
-    modalBody.style.display = 'block';
+    modalBody.style.display = 'flex';
     revealBody.style.display = 'none';
 
     const diffLabel =
@@ -775,7 +775,7 @@
     const qStage = document.getElementById('ct-question-stage');
     const rStage = document.getElementById('ct-reveal-stage');
     qStage.style.display = 'none';
-    rStage.style.display = 'block';
+    rStage.style.display = 'flex';
 
     // Drumroll / shaking gift box
     rStage.innerHTML = `

@@ -394,7 +394,7 @@ describe('Multiplayer Sockets Integration', () => {
     });
   });
 
-  test('choose bingo flow: 3x3 boards, chooser marks & sends word, private wrong tap + retry, turn rotation', (done) => {
+  test('choose bingo flow: 3x3 boards, chooser does NOT get a circle, private wrong tap + retry, turn rotation', (done) => {
     clientSocket1.emit('join', {
       id: 'Chooser',
       roomtype: 'private',
@@ -467,10 +467,10 @@ describe('Multiplayer Sockets Integration', () => {
               via: 'tap',
             });
           } else if (p1RoundCount === 2) {
-            // Turn rotated to Player 2, and Player 1's first cell stays marked
+            // Turn rotated to Player 2, and Player 1 (chooser) did NOT get a circle
             expect(roundData.chooserNumber).toBe(2);
-            expect(roundData.marked[0]).toBe(true);
-            expect(chooserMarked).toBe(true);
+            expect(roundData.marked[0]).toBe(false);
+            expect(chooserMarked).toBe(false);
             expect(chooserSawWrongEvent).toBe(false);
             done();
           }
@@ -540,7 +540,9 @@ describe('Multiplayer Sockets Integration', () => {
 
       clientSocket1.on('choose/roundstart', (roundData) => {
         if (celebrated) {
-          expect(roundData.board.length).toBe(9);
+          // 'food' has 16 items so it uses a 4x4 grid!
+          expect(roundData.board.length).toBe(16);
+          expect(roundData.gridDim).toBe(4);
           expect(roundData.marked.every((m) => m === false)).toBe(true);
           expect(roundData.book).toBe('LT');
           expect(roundData.theme).toBe('food');
@@ -577,6 +579,96 @@ describe('Multiplayer Sockets Integration', () => {
       });
     });
   });
+
+  test('choose requestreplay rotates topic picker and first chooser to next player', (done) => {
+    clientSocket1.emit('join', {
+      id: 'P1Host',
+      roomtype: 'private',
+      color: '#0d6efd',
+    });
+
+    clientSocket1.on('joined', ({ room }) => {
+      const roomname = room.roomname;
+      clientSocket2 = Client(`http://localhost:${serverPort}`);
+      clientSocket2.on('connect', () => {
+        clientSocket2.emit('join', {
+          id: 'P2Next',
+          roomtype: 'private',
+          roomname,
+          color: '#198754',
+        });
+      });
+
+      clientSocket2.on('joined', () => {
+        let setupCount = 0;
+        let phase = 'game1';
+        let p2Board = null;
+        let roundNum = 0;
+
+        clientSocket1.on('choose/setup', (setupData) => {
+          setupCount += 1;
+          if (phase === 'game1' && setupCount === 2) {
+            expect(setupData.pickerNumber).toBe(1);
+            clientSocket1.emit('choose/start', { roomname, book: 'LT', theme: 'fruit' });
+          } else if (phase === 'replay_setup') {
+            expect(setupData.pickerNumber).toBe(2);
+            // Player 2 (next person) picks the next topic and starts!
+            phase = 'game2';
+            clientSocket2.emit('choose/start', { roomname, book: 'LT', theme: 'colors' });
+          }
+        });
+
+        clientSocket2.on('choose/roundstart', (roundData) => {
+          p2Board = roundData.board;
+          if (phase === 'game2') {
+            expect(roundData.theme).toBe('colors');
+            expect(roundData.chooserNumber).toBe(2);
+            done();
+            return;
+          }
+          if (phase !== 'game1') return;
+          if (roundData.chooserNumber === 1) {
+            // Have P1 call P2's top row words (indices 0, 1, 2) so P2 wins!
+            const nextUnmarked = [0, 1, 2].find((idx) => !roundData.marked[idx]);
+            const targetWord = nextUnmarked !== undefined ? p2Board[nextUnmarked].word : p2Board[0].word;
+            clientSocket1.emit('choose/selectimg', { roomname, word: targetWord, via: 'tap' });
+          } else if (roundData.chooserNumber === 2) {
+            // P2 calls any non-disabled word so turn rotates back to P1
+            const word = p2Board.find((b) => !roundData.disabledWords.includes(b.word)).word;
+            clientSocket2.emit('choose/selectimg', { roomname, word, via: 'tap' });
+          }
+        });
+
+        clientSocket2.on('choose/imageselected', (imgData) => {
+          if (phase !== 'game1') return;
+          if (imgData.chooserNumber === 1) {
+            clientSocket2.emit('choose/selectword', { roomname, word: imgData.word });
+          } else {
+            clientSocket1.emit('choose/selectword', { roomname, word: imgData.word });
+          }
+        });
+
+        clientSocket1.on('choose/celebrate', (celData) => {
+          expect(celData.winner.number).toBe(2);
+          phase = 'replay_setup';
+          clientSocket2.emit('choose/requestreplay', { roomname });
+        });
+
+        clientSocket1.emit('choose/playerready', {
+          roomname,
+          playerId: 'P1Host',
+          playerNumber: 1,
+          isHost: true,
+        });
+        clientSocket2.emit('choose/playerready', {
+          roomname,
+          playerId: 'P2Next',
+          playerNumber: 2,
+          isHost: false,
+        });
+      });
+    });
+  }, 10000);
 
   test('hostId is assigned to room creator and promoted to Player 2 when Player 1 leaves', (done) => {
     clientSocket1.emit('join', {

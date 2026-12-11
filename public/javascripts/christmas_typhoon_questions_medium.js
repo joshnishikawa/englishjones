@@ -25,7 +25,7 @@ window.CHRISTMAS_TYPHOON_QUESTIONS = (window.CHRISTMAS_TYPHOON_QUESTIONS || []).
     "type": "mc",
     "prompt": "Where does Santa Claus live?",
     "ja": "サンタクロースは どこに すんでいる？",
-    "visual": "🎅🗺️❄️",
+    "visual": "🎅🗺️",
     "options": [
       "The North Pole",
       "The South Pole",
@@ -42,7 +42,7 @@ window.CHRISTMAS_TYPHOON_QUESTIONS = (window.CHRISTMAS_TYPHOON_QUESTIONS || []).
     "type": "mc",
     "prompt": "What do kids leave for Santa on Christmas Eve?",
     "ja": "クリスマスイブに こどもたちが サンタさんのために おいておくものは？",
-    "visual": "🥛🍪🎅",
+    "visual": "🎅",
     "options": [
       "Ramen and tea",
       "Milk and cookies",
@@ -50,7 +50,7 @@ window.CHRISTMAS_TYPHOON_QUESTIONS = (window.CHRISTMAS_TYPHOON_QUESTIONS || []).
       "Curry and rice"
     ],
     "answerIndex": 1,
-    "answer": "Milk and cookies",
+    "answer": "Milk🥛 and cookies🍪",
     "answerJa": "ミルク と クッキー"
   },
   {
@@ -59,7 +59,7 @@ window.CHRISTMAS_TYPHOON_QUESTIONS = (window.CHRISTMAS_TYPHOON_QUESTIONS || []).
     "type": "mc",
     "prompt": "What popular food do many people in Japan eat on Christmas?",
     "ja": "にほんの クリスマスで よくたべられる たべものは？",
-    "visual": "🇯🇵🎄🍗",
+    "visual": "🇯🇵🎄",
     "options": [
       "Fried chicken & cake",
       "Tacos",
@@ -67,7 +67,7 @@ window.CHRISTMAS_TYPHOON_QUESTIONS = (window.CHRISTMAS_TYPHOON_QUESTIONS || []).
       "Udon"
     ],
     "answerIndex": 0,
-    "answer": "Fried chicken & cake",
+    "answer": "Fried chicken🍗 & cake🍰",
     "answerJa": "フライドチキン と ケーキ"
   },
   {
@@ -101,7 +101,7 @@ window.CHRISTMAS_TYPHOON_QUESTIONS = (window.CHRISTMAS_TYPHOON_QUESTIONS || []).
       "An umbrella"
     ],
     "answerIndex": 1,
-    "answer": "A stocking (sock)",
+    "answer": "A stocking🧦",
     "answerJa": "くつした (ストッキング)"
   },
   {
@@ -112,7 +112,7 @@ window.CHRISTMAS_TYPHOON_QUESTIONS = (window.CHRISTMAS_TYPHOON_QUESTIONS || []).
     "ja": "○か×か：オーストラリアの クリスマスは なつ だ！",
     "visual": "🇦🇺☀️🎅🏄",
     "answerBool": true,
-    "answer": "TRUE! It is summer in Australia in December!",
+    "answer": "TRUE! December is summer in Australia!",
     "answerJa": "○（まる）！オーストラリアの12月は なつ だよ！"
   },
   {
@@ -123,7 +123,7 @@ window.CHRISTMAS_TYPHOON_QUESTIONS = (window.CHRISTMAS_TYPHOON_QUESTIONS || []).
     "ja": "○か×か：ペンギンは サンタさんと ほっきょくに すんでいる。",
     "visual": "🐧❄️🎅",
     "answerBool": false,
-    "answer": "FALSE! Penguins live in the South (Antarctica), and Polar Bears live in the North!",
+    "answer": "FALSE! Penguins live in the South.",
     "answerJa": "×（ばつ）！ペンギンは なんきょく、シロクマが ほっきょく だよ！"
   },
   {
@@ -143,8 +143,8 @@ window.CHRISTMAS_TYPHOON_QUESTIONS = (window.CHRISTMAS_TYPHOON_QUESTIONS || []).
     "type": "emoji",
     "prompt": "Guess the Christmas treat!",
     "ja": "えもじクイズ！クリスマスの おかしは なあに？",
-    "visual": "🍪 + 🏃 + 🏠 = ❓",
-    "answer": "Gingerbread Man / Gingerbread House!",
+    "visual": "🍪 + 🏠 = ❓",
+    "answer": "Gingerbread House!",
     "answerJa": "ジンジャーブレッドマン（しょうがのクッキー）！"
   },
   {
@@ -154,7 +154,7 @@ window.CHRISTMAS_TYPHOON_QUESTIONS = (window.CHRISTMAS_TYPHOON_QUESTIONS || []).
     "prompt": "Guess the winter sport!",
     "ja": "えもじクイズ！ふゆの スポーツは なあに？",
     "visual": "🏔️ + ❄️ + 🎿 = ❓",
-    "answer": "Skiing!",
+    "answer": "Skiing!⛷️",
     "answerJa": "スキー！"
   },
   {
@@ -174,7 +174,7 @@ window.CHRISTMAS_TYPHOON_QUESTIONS = (window.CHRISTMAS_TYPHOON_QUESTIONS || []).
     "prompt": "Guess the warm winter drink!",
     "ja": "えもじクイズ！あたたかい ふゆの のみものは？",
     "visual": "☕ + 🍫 + ☁️ = ❓",
-    "answer": "Hot Chocolate (Hot Cocoa)!",
+    "answer": "Hot Chocolate (Cocoa)!",
     "answerJa": "ホットチョコレート（ココア）！"
   },
   {
@@ -203,7 +203,7 @@ window.CHRISTMAS_TYPHOON_QUESTIONS = (window.CHRISTMAS_TYPHOON_QUESTIONS || []).
     "id": "m16",
     "difficulty": "medium",
     "type": "challenge",
-    "prompt": "MINI CHALLENGE! Sing the first line of \"Jingle Bells\" or \"We Wish You a Merry Christmas\" together!",
+    "prompt": "MINI CHALLENGE! Sing the first line of \"We Wish You a Merry Christmas\" together!",
     "ja": "チャレンジ！みんなで「ジングルベル」か「ウィ・ウィッシュ・ユー・ア・メリー・クリスマス」を すこし うたおう！",
     "visual": "🎤🔔🎶",
     "timerSeconds": 20,
@@ -241,7 +241,7 @@ window.CHRISTMAS_TYPHOON_QUESTIONS = (window.CHRISTMAS_TYPHOON_QUESTIONS || []).
       "Broccoli"
     ],
     "answerIndex": 0,
-    "answer": "Carrots",
+    "answer": "Carrots🥕",
     "answerJa": "にんじん"
   },
   {
@@ -275,7 +275,7 @@ window.CHRISTMAS_TYPHOON_QUESTIONS = (window.CHRISTMAS_TYPHOON_QUESTIONS || []).
       "A horse"
     ],
     "answerIndex": 0,
-    "answer": "A bear",
+    "answer": "A bear🐻",
     "answerJa": "クマ"
   },
   {
@@ -309,7 +309,7 @@ window.CHRISTMAS_TYPHOON_QUESTIONS = (window.CHRISTMAS_TYPHOON_QUESTIONS || []).
       "Miss Elf"
     ],
     "answerIndex": 0,
-    "answer": "Mrs. Claus",
+    "answer": "Mrs. Claus🤶",
     "answerJa": "ミセス・クロース"
   },
   {
@@ -326,7 +326,7 @@ window.CHRISTMAS_TYPHOON_QUESTIONS = (window.CHRISTMAS_TYPHOON_QUESTIONS || []).
       "Rainy season"
     ],
     "answerIndex": 2,
-    "answer": "Spring",
+    "answer": "Spring💮",
     "answerJa": "はる (スプリング)"
   },
   {
@@ -361,11 +361,11 @@ window.CHRISTMAS_TYPHOON_QUESTIONS = (window.CHRISTMAS_TYPHOON_QUESTIONS || []).
     "id": "m26",
     "difficulty": "medium",
     "type": "tf",
-    "prompt": "True or False: Water freezes into ice at 0°C.",
+    "prompt": "True or False: Water freezes into ice at 32°F.",
     "ja": "○か×か：みずは 0ど（0°C）で こおって こおりに なる。",
     "visual": "💧🌡️🧊",
     "answerBool": true,
-    "answer": "TRUE! 0°C (32°F) is the freezing point!",
+    "answer": "TRUE! 32°F = 0°C",
     "answerJa": "○（まる）！0どで こおるよ！"
   },
   {
@@ -456,11 +456,11 @@ window.CHRISTMAS_TYPHOON_QUESTIONS = (window.CHRISTMAS_TYPHOON_QUESTIONS || []).
     "id": "m35",
     "difficulty": "medium",
     "type": "challenge",
-    "prompt": "MINI CHALLENGE! Say 3 things that are RED and 2 things that are WHITE in English!",
+    "prompt": "MINI CHALLENGE! Say 3 things that are RED and WHITE in English!",
     "ja": "チャレンジ！あかいものを 3つ、しろいものを 2つ、えいごで いおう！",
     "visual": "🍎🎅⛄❄️",
     "timerSeconds": 20,
-    "answer": "e.g., apple, Santa, Rudolph / snow, milk!",
+    "answer": "e.g., apple, Santa, short cake etc!",
     "answerJa": "れい：apple, Santa, Rudolph / snow, milk など"
   },
   {

@@ -16,10 +16,13 @@
   let boardItems = [];
   let markedCells = [];
   let calledWords = [];
+  let disabledWords = [];
+  let gridDim = 3;
   let winningLine = null;
   let selectedWord = null;
   let rosterPlayers = [];
   let currentMode = 'setup'; // 'setup' | 'choosing' | 'guessing' | 'celebrating'
+  let pickerNumber = null;
   let chooserNumber = null;
   let hasSolvedRound = false;
   let isSoloMode = false;
@@ -37,6 +40,7 @@
   const defaultI18n = {
     random: 'Random',
     loading: 'Loading Choose...',
+    bingoRule: '3 in a row to win!',
     hostPicking: '{name} is picking a topic...',
     yourTurnTap: 'Your turn! Tap a picture.',
     choosingObject: '{name} is choosing a picture...',
@@ -116,6 +120,24 @@
     return active && active.id ? active.id : t('yourTeammate');
   }
 
+  function isPicker() {
+    if (!currentPlayer) return false;
+    if (pickerNumber !== null && pickerNumber !== undefined) {
+      return Number(currentPlayer.number) === Number(pickerNumber);
+    }
+    return isHostPlayer;
+  }
+
+  function getPickerName() {
+    if (pickerNumber !== null && pickerNumber !== undefined) {
+      const picker = rosterPlayers.find(function(p) {
+        return p && Number(p.number) === Number(pickerNumber);
+      });
+      if (picker && picker.id) return picker.id;
+    }
+    return getHostName();
+  }
+
   function getHostName() {
     const host = rosterPlayers.find(function(p) { return p && p.isHost; }) || rosterPlayers[0];
     return host && host.id ? host.id : t('theHost');
@@ -140,7 +162,10 @@
     if (!spoken) return null;
 
     const available = boardItems.filter(function(item, idx) {
-      return !markedCells[idx] && calledWords.indexOf(item.word) === -1;
+      if (isSoloMode) {
+        return !markedCells[idx] && calledWords.indexOf(item.word) === -1;
+      }
+      return disabledWords.indexOf(item.word) === -1;
     });
 
     const exact = available.find(function(item) { return normalize(item.word) === spoken; });
@@ -207,9 +232,17 @@
     if (!$stage.length) return;
     $stage.empty();
 
-    const list = rosterPlayers.length > 0
+    const rawList = rosterPlayers.length > 0
       ? rosterPlayers
       : (currentRoom && Array.isArray(currentRoom.players) ? currentRoom.players : []);
+
+    // Pin the local player's pawn to the top of the left sidebar
+    const myNum = currentPlayer ? Number(currentPlayer.number) : null;
+    const list = rawList.slice().sort(function(a, b) {
+      const aMe = myNum !== null && Number(a.number) === myNum ? 0 : 1;
+      const bMe = myNum !== null && Number(b.number) === myNum ? 0 : 1;
+      return aMe - bMe;
+    });
 
     const cheerIcons = ['🙌', '🎉', '✨', '🌟'];
 
@@ -217,8 +250,13 @@
       const p = list[i];
       const safeColor = sanitizeColor(p.color);
       const safeName = escapeHtml(p.id || ('Player ' + (p.number || i + 1)));
-      const isSetupHost = currentMode === 'setup' && (Boolean(p.isHost) || (!list.some(function(x) { return x.isHost; }) && i === 0));
-      const isActive = isSetupHost || ((currentMode === 'choosing' || currentMode === 'guessing') &&
+      const isMe = myNum !== null && Number(p.number) === myNum;
+      const isSetupPicker = currentMode === 'setup' && (
+        (pickerNumber !== null && pickerNumber !== undefined)
+          ? Number(p.number) === Number(pickerNumber)
+          : (Boolean(p.isHost) || (!list.some(function(x) { return x.isHost; }) && i === 0))
+      );
+      const isActive = isSetupPicker || ((currentMode === 'choosing' || currentMode === 'guessing') &&
         Number(p.number) === Number(chooserNumber));
 
       let bubbleHtml = '';
@@ -228,12 +266,12 @@
         shouldHop = true;
         bubbleHtml = '<div class="choose-pawn-bubble choose-cheer-bubble">' + cheerIcons[i % cheerIcons.length] + '</div>';
       } else if (currentMode === 'setup') {
-        if (isSetupHost) {
-          bubbleHtml = '<div class="choose-pawn-bubble choose-think-bubble">💭</div>';
+        if (isSetupPicker) {
+          bubbleHtml = '<div class="choose-pawn-bubble choose-think-bubble">' + (isMe ? '👆' : '💭') + '</div>';
         }
       } else if (currentMode === 'choosing') {
         if (isActive) {
-          bubbleHtml = '<div class="choose-pawn-bubble choose-think-bubble">💭</div>';
+          bubbleHtml = '<div class="choose-pawn-bubble choose-think-bubble">' + (isMe ? '👆' : '💭') + '</div>';
         }
       } else if (currentMode === 'guessing') {
         if (!isActive && p.solved) {
@@ -243,6 +281,7 @@
 
       const cardClasses = [
         'choose-pawn-card',
+        isMe ? 'choose-pawn-card-me' : '',
         isActive ? 'choose-pawn-card-active' : '',
         shouldHop ? 'choose-pawn-hop' : '',
       ].filter(Boolean).join(' ');
@@ -259,12 +298,25 @@
       );
 
       $stage.append($card);
+
+      if (isMe && list.length > 1) {
+        $stage.append('<div class="choose-pawn-divider" aria-hidden="true"></div>');
+      }
     }
   }
 
   /* ── UI helpers ── */
-  function setStatus(text) {
-    $('#choose-status').text(text || '');
+  function setStatus(text, tone) {
+    const $el = $('#choose-status');
+    $el.removeClass('choose-status-your-turn choose-status-guess choose-status-waiting');
+    if (tone === 'your-turn') {
+      $el.addClass('choose-status-your-turn');
+    } else if (tone === 'guess') {
+      $el.addClass('choose-status-guess');
+    } else if (tone === 'waiting') {
+      $el.addClass('choose-status-waiting');
+    }
+    $el.text(text || '');
   }
 
   function getLtThemes() {
@@ -292,8 +344,13 @@
       const entry = themes[i];
       const imgUrl = resolveImageUrl(entry.image);
       const label = escapeHtml(formatThemeLabel(entry.theme));
+      const count = Number(entry.count) || 0;
+      const countBadge = count > 0
+        ? '<span class="choose-theme-tile-count' + (count >= 16 ? ' is-4x4' : '') + '">' + count + '</span>'
+        : '';
       const $tile = $(
-        '<button type="button" class="choose-theme-tile" data-theme="' + escapeHtml(entry.theme) + '" title="' + label + '">' +
+        '<button type="button" class="choose-theme-tile" data-theme="' + escapeHtml(entry.theme) + '" title="' + label + ' (' + count + ')">' +
+          countBadge +
           '<img src="' + escapeHtml(imgUrl) + '" alt="' + label + '">' +
           '<div class="choose-theme-tile-label">' + label + '</div>' +
         '</button>'
@@ -409,15 +466,19 @@
     }
   }
 
-  /* ── 3x3 Bingo Grid Rendering ── */
+  /* ── Dynamic 3x3 / 4x4 Bingo Grid Rendering ── */
   function canTapCell(index, word) {
     if (currentMode === 'celebrating' || currentMode === 'setup') return false;
-    if (markedCells[index]) return false;
 
     if (currentMode === 'choosing') {
-      return isChooser() && !selectedWord && calledWords.indexOf(word) === -1;
+      if (!isChooser() || selectedWord) return false;
+      if (isSoloMode) {
+        return !markedCells[index] && calledWords.indexOf(word) === -1;
+      }
+      return disabledWords.indexOf(word) === -1;
     }
     if (currentMode === 'guessing') {
+      if (markedCells[index]) return false;
       return !isChooser() && Boolean(selectedWord) && !hasSolvedRound;
     }
     return false;
@@ -426,6 +487,14 @@
   function renderGrid() {
     const $grid = $('#choose-grid');
     $grid.empty();
+    const dim = gridDim || Math.round(Math.sqrt(boardItems.length)) || 3;
+    $grid.toggleClass('choose-grid-4x4', dim === 4);
+    const isMyChooseTurn = currentMode === 'choosing' && isChooser() && !selectedWord;
+    const isWaitingOnOthers =
+      (currentMode === 'choosing' && !isChooser()) ||
+      (currentMode === 'guessing' && (isChooser() || hasSolvedRound));
+    $grid.toggleClass('choose-grid-your-turn', isMyChooseTurn);
+    $grid.toggleClass('choose-grid-waiting', isWaitingOnOthers);
 
     for (let i = 0; i < boardItems.length; i++) {
       const item = boardItems[i];
@@ -487,6 +556,9 @@
     stopListening();
     if (data.catalog) catalogData = data.catalog;
     if (data.theme) selectedTheme = data.theme;
+    if (data.pickerNumber !== undefined && data.pickerNumber !== null) {
+      pickerNumber = Number(data.pickerNumber);
+    }
 
     $('#choose-topic-header').addClass('d-none');
     $('#choose-board-panel').addClass('d-none');
@@ -494,7 +566,7 @@
     $('#choose-word-wrap').addClass('d-none');
     renderPlayersStage(data.players, 'setup');
 
-    if (isHostPlayer) {
+    if (isPicker()) {
       $('#choose-setup-panel').removeClass('d-none');
       setStatus('');
       renderThemeTileGrid($('#choose-theme-grid'), function(theme) {
@@ -507,7 +579,7 @@
       });
     } else {
       $('#choose-setup-panel').addClass('d-none');
-      setStatus(t('hostPicking', { name: getHostName() }));
+      setStatus(t('hostPicking', { name: getPickerName() }), 'waiting');
     }
   }
 
@@ -528,11 +600,11 @@
       } else {
         $('#choose-speech-controls').addClass('d-none');
       }
-      setStatus(t('yourTurnTap'));
+      setStatus('👆 ' + t('yourTurnTap'), 'your-turn');
     } else {
       stopListening();
       $('#choose-speech-controls').addClass('d-none');
-      setStatus(t('choosingObject', { name: getActiveChooserName() }));
+      setStatus(t('choosingObject', { name: getActiveChooserName() }), 'waiting');
     }
 
     renderGrid();
@@ -552,9 +624,15 @@
     $('#choose-word-wrap').removeClass('d-none');
 
     if (isChooser()) {
-      setStatus(t('waitingTeammates'));
+      setStatus(t('waitingTeammates'), 'waiting');
     } else {
-      setStatus(t('pickMatchingPicture'));
+      const myIdx = boardItems.findIndex(function(item) { return item && item.word === data.word; });
+      if (myIdx !== -1 && markedCells[myIdx]) {
+        hasSolvedRound = true;
+        setStatus(t('niceWaiting'), 'waiting');
+      } else {
+        setStatus('👀 ' + t('pickMatchingPicture'), 'guess');
+      }
     }
 
     renderGrid();
@@ -577,28 +655,24 @@
     setStatus('');
 
     const winnerName = winner.id || ('Player ' + (winner.number || ''));
-    $('#choose-celebrate-summary').text(t('bingoWinner', { name: winnerName }));
+    const winLen = Array.isArray(winner.line) && winner.line.length ? winner.line.length : gridDim;
+    $('#choose-celebrate-summary').text(
+      t('bingoWinner', { name: winnerName }).replace(/3/g, String(winLen))
+    );
 
     if (boardItems.length > 0) {
       $('#choose-board-panel').removeClass('d-none');
       renderGrid();
     }
 
-    if (isHostPlayer) {
-      $('#choose-replay-host').removeClass('d-none');
-      $('#choose-replay-guest').addClass('d-none');
-      renderThemeTileGrid($('#choose-replay-theme-grid'), function(theme) {
-        selectedTheme = theme;
-        currentSocket.emit('choose/playagain', {
+    $('#choose-play-again-btn').prop('disabled', false).off('click').on('click', function() {
+      $(this).prop('disabled', true);
+      if (currentSocket && currentPlayer && currentPlayer.roomname) {
+        currentSocket.emit('choose/requestreplay', {
           roomname: currentPlayer.roomname,
-          book: 'LT',
-          theme: selectedTheme,
         });
-      });
-    } else {
-      $('#choose-replay-host').addClass('d-none');
-      $('#choose-replay-guest').removeClass('d-none');
-    }
+      }
+    });
 
     launchConfetti();
     playCelebrateFanfare();
@@ -610,7 +684,7 @@
       recognition.destroy();
       recognition = null;
     }
-    $('#choose-listen-btn, #choose-stop-btn').off('click');
+    $('#choose-listen-btn, #choose-stop-btn, #choose-play-again-btn').off('click');
 
     if (!listenersAttached || !socket) return;
     if (currentPlayer && currentPlayer.roomname) {
@@ -649,9 +723,12 @@
     boardItems = [];
     markedCells = [];
     calledWords = [];
+    disabledWords = [];
+    gridDim = 3;
     winningLine = null;
     rosterPlayers = (room && Array.isArray(room.players)) ? room.players.slice() : [];
     currentMode = 'setup';
+    pickerNumber = null;
     chooserNumber = null;
     selectedWord = null;
     hasSolvedRound = false;
@@ -683,6 +760,9 @@
 
     socket.on('choose/players', function(data) {
       if (!data) return;
+      if (data.pickerNumber !== undefined && data.pickerNumber !== null) {
+        pickerNumber = Number(data.pickerNumber);
+      }
       if (data.chooserNumber !== undefined && data.chooserNumber !== null) {
         chooserNumber = data.chooserNumber;
       }
@@ -698,6 +778,8 @@
       boardItems = Array.isArray(data.board) ? data.board : [];
       markedCells = Array.isArray(data.marked) ? data.marked.slice() : Array(boardItems.length).fill(false);
       calledWords = Array.isArray(data.calledWords) ? data.calledWords.slice() : [];
+      disabledWords = Array.isArray(data.disabledWords) ? data.disabledWords.slice() : [];
+      gridDim = Number(data.gridDim) || Math.round(Math.sqrt(boardItems.length)) || 3;
       winningLine = null;
       if (Array.isArray(data.players)) rosterPlayers = data.players;
       chooserNumber = data.chooserNumber;
@@ -708,6 +790,7 @@
       if (data.theme) {
         $('#choose-theme-badge').text(formatThemeLabel(data.theme));
       }
+      $('#choose-bingo-rule').text('🎯 ' + t('bingoRule').replace(/3/g, String(gridDim)));
       renderTurnStart();
     });
 
@@ -744,13 +827,13 @@
       }
       playCorrectChime();
       renderGrid();
-      setStatus(t('niceWaiting'));
+      setStatus(t('niceWaiting'), 'waiting');
     });
 
     socket.on('choose/progress', function(data) {
       renderPlayersStage(data.players, 'guessing');
       if (isChooser() && !isSoloMode) {
-        setStatus(t('teammatesMatched', { solved: data.solvedCount, expected: data.expectedCount }));
+        setStatus(t('teammatesMatched', { solved: data.solvedCount, expected: data.expectedCount }), 'waiting');
       }
     });
 

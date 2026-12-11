@@ -373,6 +373,7 @@
 		"teammatesMatched": "見つけた人: {solved} / {expected}",
 		"bingoTitle": "ビンゴ！",
 		"bingoWinner": "{name}が3つそろえて勝ち！",
+		"playAgain": "もういちど あそぶ",
 		"waitingHostReplay": "ホストが次のテーマを選ぶのを待っています...",
 		"theHost": "ホスト",
 		"yourTeammate": "なかま"

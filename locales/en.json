@@ -373,6 +373,7 @@
 		"teammatesMatched": "Players matched: {solved} / {expected}",
 		"bingoTitle": "BINGO!",
 		"bingoWinner": "{name} got 3 in a row!",
+		"playAgain": "Play Again",
 		"waitingHostReplay": "Waiting for the host to pick the next topic...",
 		"theHost": "The host",
 		"yourTeammate": "Your teammate"

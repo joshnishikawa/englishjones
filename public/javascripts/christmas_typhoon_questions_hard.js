@@ -232,7 +232,7 @@ window.CHRISTMAS_TYPHOON_QUESTIONS = (window.CHRISTMAS_TYPHOON_QUESTIONS || []).
     "id": "h18",
     "difficulty": "hard",
     "type": "mc",
-    "prompt": "Which famous Japanese city hosts the giant Snow Festival (Yuki Matsuri) every February?",
+    "prompt": "What Japanese city hosts the \"Yuki Matsuri\" every February?",
     "ja": "まいとし 2がつに おおきな「ゆきまつり」が ひらかれる にほんの まちは？",
     "visual": "🇯🇵❄️🗿",
     "options": [
@@ -344,7 +344,7 @@ window.CHRISTMAS_TYPHOON_QUESTIONS = (window.CHRISTMAS_TYPHOON_QUESTIONS || []).
       "A magic snowball"
     ],
     "answerIndex": 0,
-    "answer": "A magic silk hat!",
+    "answer": "A magic hat!",
     "answerJa": "まほうの ぼうし（シルクハット）！"
   },
   {
@@ -355,7 +355,7 @@ window.CHRISTMAS_TYPHOON_QUESTIONS = (window.CHRISTMAS_TYPHOON_QUESTIONS || []).
     "ja": "○か×か：ゆきの けっしょうは、まったく おなじ かたちの ものは 2つと ない。",
     "visual": "❄️🔍❄️",
     "answerBool": true,
-    "answer": "TRUE! Every snowflake has a unique crystal pattern!",
+    "answer": "TRUE! Every snowflake has a different pattern!",
     "answerJa": "○（まる）！すべて べつの かたちを しているんだよ！"
   },
   {
@@ -418,7 +418,7 @@ window.CHRISTMAS_TYPHOON_QUESTIONS = (window.CHRISTMAS_TYPHOON_QUESTIONS || []).
     "type": "emoji",
     "prompt": "Guess the famous Christmas song!",
     "ja": "えもじクイズ！ゆうめいな クリスマスの うたは なあに？",
-    "visual": "🦌 + 🔴👃 + ✨ + 🎶 = ❓",
+    "visual": " 🔴👃 + 🦌 + 🎶 = ❓",
     "answer": "Rudolph the Red-Nosed Reindeer!",
     "answerJa": "あかはなの トナカイ！"
   },

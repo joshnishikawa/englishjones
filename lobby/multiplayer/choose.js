@@ -1,16 +1,42 @@
 const vocabulary = require('../../public/vocabulary.js');
 
-const GRID_SIZE = 9;
+const MIN_GRID_DIM = 3;
+const MAX_GRID_DIM = 4;
+const MIN_GRID_SIZE = MIN_GRID_DIM * MIN_GRID_DIM; // 9 (3x3)
+const MAX_GRID_SIZE = MAX_GRID_DIM * MAX_GRID_DIM; // 16 (4x4)
+const GRID_SIZE = MIN_GRID_SIZE;
 const DEFAULT_BOOK = 'LT';
 const DEFAULT_THEME = 'fruit';
 const RANDOM_THEME = '__random__';
 const ALLOWED_BOOKS = ['LT'];
 
-const BINGO_LINES = [
-  [0, 1, 2], [3, 4, 5], [6, 7, 8], // rows
-  [0, 3, 6], [1, 4, 7], [2, 5, 8], // cols
-  [0, 4, 8], [2, 4, 6],            // diagonals
-];
+function buildBingoLines(dim) {
+  const lines = [];
+  for (let r = 0; r < dim; r++) {
+    const row = [];
+    for (let c = 0; c < dim; c++) row.push(r * dim + c);
+    lines.push(row);
+  }
+  for (let c = 0; c < dim; c++) {
+    const col = [];
+    for (let r = 0; r < dim; r++) col.push(r * dim + c);
+    lines.push(col);
+  }
+  const diag1 = [];
+  const diag2 = [];
+  for (let i = 0; i < dim; i++) {
+    diag1.push(i * dim + i);
+    diag2.push(i * dim + (dim - 1 - i));
+  }
+  lines.push(diag1, diag2);
+  return lines;
+}
+
+const BINGO_LINES_BY_DIM = {
+  3: buildBingoLines(3),
+  4: buildBingoLines(4),
+};
+const BINGO_LINES = BINGO_LINES_BY_DIM[3];
 
 // Build indexed LT theme catalog from public/vocabulary.js (only themes with >= 9 unique items for 3x3 bingo)
 const itemsByBookTheme = { LT: new Map() };
@@ -60,8 +86,11 @@ function shuffle(arr) {
 }
 
 function getWinningLine(marked) {
-  if (!Array.isArray(marked) || marked.length < GRID_SIZE) return null;
-  for (const line of BINGO_LINES) {
+  if (!Array.isArray(marked) || marked.length < MIN_GRID_SIZE) return null;
+  const dim = Math.round(Math.sqrt(marked.length));
+  const lines = BINGO_LINES_BY_DIM[dim];
+  if (!lines || dim * dim !== marked.length) return null;
+  for (const line of lines) {
     if (line.every((idx) => Boolean(marked[idx]))) {
       return line;
     }
@@ -86,7 +115,7 @@ function getValidTheme(book, theme) {
   return first ? first.theme : DEFAULT_THEME;
 }
 
-function sampleDeck(book, theme, count = GRID_SIZE) {
+function sampleDeck(book, theme, count = null) {
   const safeBook = getValidBook(book);
   let resolvedTheme = getValidTheme(safeBook, theme);
 
@@ -97,10 +126,13 @@ function sampleDeck(book, theme, count = GRID_SIZE) {
   }
 
   const allItems = itemsByBookTheme[safeBook].get(resolvedTheme) || [];
-  const sampled = shuffle(allItems).slice(0, count).map((item) => ({ ...item }));
+  const targetCount = count || (allItems.length >= MAX_GRID_SIZE ? MAX_GRID_SIZE : MIN_GRID_SIZE);
+  const gridDim = Math.round(Math.sqrt(targetCount));
+  const sampled = shuffle(allItems).slice(0, targetCount).map((item) => ({ ...item }));
   return {
     book: safeBook,
     theme: resolvedTheme,
+    gridDim,
     items: sampled,
   };
 }
@@ -119,16 +151,20 @@ function getOrCreateRoomState(roomname) {
       book: DEFAULT_BOOK,
       theme: DEFAULT_THEME,
       activeTheme: DEFAULT_THEME,
+      gridDim: MIN_GRID_DIM,
       deck: [],
       calledWords: new Set(),
       players: new Map(),
       readySockets: new Set(),
+      pickerNumber: null,
+      pickerRotated: false,
       chooserNumber: null,
       selectedWord: null,
       solvedSockets: new Set(),
       winner: null,
       roundNumber: 0,
       nextRoundTimer: null,
+      pickerGraceTimer: null,
     });
   }
   return roomStates.get(roomname);
@@ -138,6 +174,10 @@ function clearTimers(state) {
   if (state && state.nextRoundTimer) {
     clearTimeout(state.nextRoundTimer);
     state.nextRoundTimer = null;
+  }
+  if (state && state.pickerGraceTimer) {
+    clearTimeout(state.pickerGraceTimer);
+    state.pickerGraceTimer = null;
   }
 }
 
@@ -179,10 +219,60 @@ function isPlayerHost(state, socketId) {
   return readyPlayers.length > 0 && readyPlayers[0].socketId === socketId;
 }
 
+function ensurePickerNumber(state) {
+  const readyPlayers = getReadyPlayers(state);
+  if (readyPlayers.length === 0) {
+    state.pickerNumber = null;
+    return null;
+  }
+  // If we're waiting briefly for the current picker to finish refreshing, keep their slot reserved
+  if (state.pickerGraceTimer && state.pickerNumber !== null) {
+    return state.pickerNumber;
+  }
+  if (!state.pickerRotated) {
+    const hostEntry = readyPlayers.find((entry) => entry.player.isHost) || readyPlayers[0];
+    state.pickerNumber = Number(hostEntry.player.number);
+    return state.pickerNumber;
+  }
+  if (
+    state.pickerNumber &&
+    readyPlayers.some((entry) => Number(entry.player.number) === Number(state.pickerNumber))
+  ) {
+    return state.pickerNumber;
+  }
+  const hostEntry = readyPlayers.find((entry) => entry.player.isHost) || readyPlayers[0];
+  state.pickerNumber = Number(hostEntry.player.number);
+  return state.pickerNumber;
+}
+
+function advancePickerToNext(state) {
+  const readyPlayers = getReadyPlayers(state);
+  if (readyPlayers.length === 0) {
+    state.pickerNumber = null;
+    return null;
+  }
+  const currentNum = ensurePickerNumber(state);
+  const currentIndex = readyPlayers.findIndex(
+    (entry) => Number(entry.player.number) === Number(currentNum)
+  );
+  const nextIndex = currentIndex === -1 ? 0 : (currentIndex + 1) % readyPlayers.length;
+  state.pickerNumber = Number(readyPlayers[nextIndex].player.number);
+  state.pickerRotated = true;
+  return state.pickerNumber;
+}
+
+function isPlayerPicker(state, socketId) {
+  const player = state.players.get(socketId);
+  if (!player) return false;
+  const pickerNum = ensurePickerNumber(state);
+  return pickerNum !== null && Number(player.number) === Number(pickerNum);
+}
+
 function emitPlayers(io, roomname, state) {
   const readyPlayers = getReadyPlayers(state);
   io.to(roomname).emit('choose/players', {
     players: getRoster(state),
+    pickerNumber: ensurePickerNumber(state),
     chooserNumber: state.chooserNumber,
     isSolo: readyPlayers.length <= 1,
   });
@@ -195,6 +285,7 @@ function emitSetup(io, roomname, state, targetSocket = null) {
     theme: state.theme,
     catalog: catalogSummary,
     players: getRoster(state),
+    pickerNumber: ensurePickerNumber(state),
     ready: state.readySockets.size,
     expected,
   };
@@ -205,6 +296,21 @@ function emitSetup(io, roomname, state, targetSocket = null) {
   }
 }
 
+function getAllGuessersMarkedWords(state) {
+  const guessers = getGuessers(state);
+  if (guessers.length === 0) return Array.from(state.calledWords);
+  const disabled = [];
+  for (const item of state.deck) {
+    const allMarked = guessers.every((g) => {
+      if (!Array.isArray(g.player.board) || !Array.isArray(g.player.marked)) return false;
+      const gIdx = g.player.board.findIndex((b) => b.word === item.word);
+      return gIdx !== -1 && Boolean(g.player.marked[gIdx]);
+    });
+    if (allMarked) disabled.push(item.word);
+  }
+  return disabled;
+}
+
 function buildRoundPayload(state, player, readyCount) {
   if (!player.board || player.board.length !== state.deck.length) {
     assignPlayerBoard(player, state.deck);
@@ -212,7 +318,9 @@ function buildRoundPayload(state, player, readyCount) {
   return {
     board: player.board,
     marked: player.marked,
+    gridDim: state.gridDim || Math.round(Math.sqrt(state.deck.length)) || MIN_GRID_DIM,
     calledWords: Array.from(state.calledWords),
+    disabledWords: getAllGuessersMarkedWords(state),
     chooserNumber: state.chooserNumber,
     players: getRoster(state),
     book: state.book,
@@ -314,8 +422,9 @@ function startNewGame(io, roomname, state, options = {}) {
     state.theme = getValidTheme(state.book, state.theme);
   }
 
-  const sampled = sampleDeck(state.book, state.theme, GRID_SIZE);
+  const sampled = sampleDeck(state.book, state.theme);
   state.activeTheme = sampled.theme;
+  state.gridDim = sampled.gridDim;
   state.deck = sampled.items;
   state.calledWords = new Set();
   state.winner = null;
@@ -326,19 +435,23 @@ function startNewGame(io, roomname, state, options = {}) {
   }
 
   const readyPlayers = getReadyPlayers(state);
-  state.chooserNumber = readyPlayers.length > 0 ? Number(readyPlayers[0].player.number) : 1;
+  const firstNumber = ensurePickerNumber(state);
+  state.chooserNumber = firstNumber !== null ? firstNumber : (readyPlayers.length > 0 ? Number(readyPlayers[0].player.number) : 1);
   state.phase = 'playing';
 
   emitRoundStart(io, roomname, state);
 }
 
-function removeSocketFromRoom(io, socketId, roomname) {
+function removeSocketFromRoom(io, socketId, roomname, options = {}) {
   const state = roomStates.get(roomname);
   if (!state) return;
 
+  const isDisconnect = Boolean(options.isDisconnect);
   const removedPlayer = state.players.get(socketId);
   const wasChooser =
     removedPlayer && Number(removedPlayer.number) === Number(state.chooserNumber);
+  const wasPicker =
+    removedPlayer && state.pickerNumber !== null && Number(removedPlayer.number) === Number(state.pickerNumber);
 
   state.players.delete(socketId);
   state.readySockets.delete(socketId);
@@ -351,7 +464,21 @@ function removeSocketFromRoom(io, socketId, roomname) {
   }
 
   if (state.phase === 'setup') {
-    emitSetup(io, roomname, state);
+    if (isDisconnect && wasPicker) {
+      // Give the picker a short grace window to finish a page refresh before moving the menu
+      if (state.pickerGraceTimer) {
+        clearTimeout(state.pickerGraceTimer);
+      }
+      state.pickerGraceTimer = setTimeout(() => {
+        state.pickerGraceTimer = null;
+        if (roomStates.get(roomname) !== state || state.phase !== 'setup') return;
+        emitSetup(io, roomname, state);
+      }, 4000);
+      if (state.pickerGraceTimer.unref) state.pickerGraceTimer.unref();
+      emitPlayers(io, roomname, state);
+    } else {
+      emitSetup(io, roomname, state);
+    }
   } else if (state.phase === 'playing') {
     if (wasChooser && !state.selectedWord) {
       moveChooserToNext(state);
@@ -405,10 +532,20 @@ const chooseEvents = (io, socket, touchRoom) => {
       board: existing ? existing.board : null,
       marked: existing ? existing.marked : null,
     };
-    if (state.deck.length === GRID_SIZE && (!player.board || player.board.length !== GRID_SIZE)) {
+    if (state.deck.length >= MIN_GRID_SIZE && (!player.board || player.board.length !== state.deck.length)) {
       assignPlayerBoard(player, state.deck);
     }
     state.players.set(socket.id, player);
+
+    // If the picker just reconnected after a refresh, cancel the handoff timer
+    if (
+      state.pickerGraceTimer &&
+      state.pickerNumber !== null &&
+      Number(player.number) === Number(state.pickerNumber)
+    ) {
+      clearTimeout(state.pickerGraceTimer);
+      state.pickerGraceTimer = null;
+    }
 
     if (state.phase === 'playing') {
       emitRoundStart(io, data.roomname, state, socket);
@@ -440,7 +577,7 @@ const chooseEvents = (io, socket, touchRoom) => {
     if (!data || !data.roomname) return;
     if (typeof touchRoom === 'function') touchRoom(data.roomname);
     const state = roomStates.get(data.roomname);
-    if (!state || !isPlayerHost(state, socket.id)) return;
+    if (!state || (!isPlayerPicker(state, socket.id) && !isPlayerHost(state, socket.id))) return;
 
     state.book = getValidBook(data.book);
     state.theme = getValidTheme(state.book, data.theme);
@@ -451,7 +588,7 @@ const chooseEvents = (io, socket, touchRoom) => {
     if (!data || !data.roomname) return;
     if (typeof touchRoom === 'function') touchRoom(data.roomname);
     const state = roomStates.get(data.roomname);
-    if (!state || !isPlayerHost(state, socket.id)) return;
+    if (!state || (!isPlayerPicker(state, socket.id) && !isPlayerHost(state, socket.id))) return;
 
     startNewGame(io, data.roomname, state, {
       book: data.book,
@@ -459,11 +596,30 @@ const chooseEvents = (io, socket, touchRoom) => {
     });
   });
 
+  socket.on('choose/requestreplay', function(data) {
+    if (!data || !data.roomname) return;
+    if (typeof touchRoom === 'function') touchRoom(data.roomname);
+    const state = roomStates.get(data.roomname);
+    if (!state || state.phase !== 'celebrating') return;
+    if (!state.players.has(socket.id)) return;
+
+    clearTimers(state);
+    advancePickerToNext(state);
+    state.phase = 'setup';
+    state.selectedWord = null;
+    state.winner = null;
+    state.calledWords = new Set();
+    state.solvedSockets.clear();
+    state.chooserNumber = state.pickerNumber;
+
+    emitSetup(io, data.roomname, state);
+  });
+
   socket.on('choose/playagain', function(data) {
     if (!data || !data.roomname) return;
     if (typeof touchRoom === 'function') touchRoom(data.roomname);
     const state = roomStates.get(data.roomname);
-    if (!state || !isPlayerHost(state, socket.id)) return;
+    if (!state || (!isPlayerPicker(state, socket.id) && !isPlayerHost(state, socket.id))) return;
 
     startNewGame(io, data.roomname, state, {
       book: data.book,
@@ -483,32 +639,55 @@ const chooseEvents = (io, socket, touchRoom) => {
     if (state.selectedWord) return;
 
     const idx = player.board.findIndex((item) => item.word === data.word);
-    if (idx === -1 || player.marked[idx] || state.calledWords.has(data.word)) return;
+    if (idx === -1) return;
 
-    player.marked[idx] = true;
+    const guessers = getGuessers(state);
+    if (guessers.length === 0) {
+      // Solo play: still mark so a single player can play/test bingo
+      if (player.marked[idx] || state.calledWords.has(data.word)) return;
+      player.marked[idx] = true;
+      state.calledWords.add(data.word);
+      state.selectedWord = data.word;
+      state.solvedSockets.clear();
+
+      socket.emit('choose/marked', {
+        word: data.word,
+        index: idx,
+        marked: player.marked,
+      });
+
+      const winLine = getWinningLine(player.marked);
+      if (winLine) {
+        triggerBingoWin(io, data.roomname, state, player, winLine);
+        return;
+      }
+
+      finishRound(io, data.roomname, state);
+      return;
+    }
+
+    // Multiplayer: chooser does NOT get a circle on their own call.
+    // Ensure at least one guesser does not already have this word marked.
+    const unmarkedGuessers = guessers.filter((g) => {
+      const gIdx = Array.isArray(g.player.board)
+        ? g.player.board.findIndex((item) => item.word === data.word)
+        : -1;
+      return gIdx !== -1 && !g.player.marked[gIdx];
+    });
+    if (unmarkedGuessers.length === 0) return;
+
     state.calledWords.add(data.word);
     state.selectedWord = data.word;
     state.solvedSockets.clear();
 
-    // Confirm circle on chooser's own board
-    socket.emit('choose/marked', {
-      word: data.word,
-      index: idx,
-      marked: player.marked,
-    });
-
-    // Check if chooser completed 3 in a row immediately
-    const winLine = getWinningLine(player.marked);
-    if (winLine) {
-      triggerBingoWin(io, data.roomname, state, player, winLine);
-      return;
-    }
-
-    const guessers = getGuessers(state);
-    if (guessers.length === 0) {
-      // Solo play: advance right to next turn
-      finishRound(io, data.roomname, state);
-      return;
+    // Auto-solve any guessers who already circled this word on an earlier round
+    for (const g of guessers) {
+      const gIdx = Array.isArray(g.player.board)
+        ? g.player.board.findIndex((item) => item.word === data.word)
+        : -1;
+      if (gIdx !== -1 && g.player.marked[gIdx]) {
+        state.solvedSockets.add(g.socketId);
+      }
     }
 
     io.to(data.roomname).emit('choose/imageselected', {
@@ -587,7 +766,7 @@ const chooseEvents = (io, socket, touchRoom) => {
     if (!socket.data.chooseRoomname) return;
     const roomname = socket.data.chooseRoomname;
     socket.data.chooseRoomname = null;
-    removeSocketFromRoom(io, socket.id, roomname);
+    removeSocketFromRoom(io, socket.id, roomname, { isDisconnect: true });
   });
 };
 

@@ -3,7 +3,7 @@ module.exports = [
     id: 'choose',
     label: 'Choose',
     group: 'standard',
-    enabled: false,
+    enabled: true,
   },
   {
     id: 'race',
