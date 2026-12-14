@@ -115,9 +115,6 @@
           <div class="row">
 
             <div class="col-12 g-0">
-              <div id="foundplayers" class="text-success mb-3">
-                <!-- player names only will be added dynamically here -->
-              </div>
               <form id="roomSearchForm" class="form d-flex">
                 <button id="join" class="btn btn-success" disabled title="Join group" aria-label="Join group">
                   <i class="material-icons fs-1">groups</i>
@@ -125,6 +122,9 @@
                 <input id="roomSearch" class="form-control fs-1 text-success text-center" placeholder="<%= __('lobbyUI.join') %>" aria-label="Room search input" title="Enter room name to search" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
 
               </form>
+              <div id="foundplayers" class="text-success mb-3">
+                <!-- player names only will be added dynamically here -->
+              </div>
             </div>
 
           </div>
@@ -177,7 +177,7 @@
                 <button class="btn btn-outline-primary activity d-flex justify-content-between align-items-center flex-grow-1" id="<%= activity.id %>" data-group="standard" title="<%= activity.label %> activity" aria-label="<%= activity.label %> activity">
                   <span class="activity-label"><%= activity.label %></span>
                 </button>
-                <button type="button" class="btn btn-sm btn-success start-activity-btn d-none" data-activity="<%= activity.id %>" title="Start <%= activity.label %>" aria-label="Start <%= activity.label %>" disabled>
+                <button type="button" class="btn btn-sm btn-success start-activity-btn d-none" data-activity="<%= activity.id %>" title="Start <%= activity.label %>" aria-label="Start <%= activity.label %>">
                   Start
                 </button>
               </div>

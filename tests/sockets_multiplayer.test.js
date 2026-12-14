@@ -270,7 +270,7 @@ describe('Multiplayer Sockets Integration', () => {
     });
   });
 
-  test('chooseActivity readies players without auto-starting; host starts via startActivity once all non-host players are ready', (done) => {
+  test('host can start standard activity via startActivity without waiting for guests to ready up', (done) => {
     clientSocket1.emit('join', {
       id: 'Voter1',
       roomtype: 'private',
@@ -290,37 +290,13 @@ describe('Multiplayer Sockets Integration', () => {
       });
 
       clientSocket2.on('joined', () => {
-        let readyBroadcastCount = 0;
-
-        clientSocket1.once('error', (err) => {
-          expect(err.message).toMatch(/ready up/i);
-
-          // Now Player 2 readies up for race
-          clientSocket2.emit('chooseActivity', {
+        clientSocket2.once('activityChosen', () => {
+          // Host starts immediately without guest clicking ready up
+          clientSocket1.emit('startActivity', {
             roomname,
-            id: 'Voter2',
+            id: 'Voter1',
             activity: 'race',
           });
-        });
-
-        clientSocket2.on('activityChosen', (data) => {
-          readyBroadcastCount += 1;
-          if (readyBroadcastCount === 1) {
-            // Host tries starting before guest is ready -> should be rejected
-            clientSocket1.emit('startActivity', {
-              roomname,
-              id: 'Voter1',
-              activity: 'race',
-            });
-          } else if (readyBroadcastCount === 2) {
-            // Both are ready; still shouldn't auto-start, so host clicks Start
-            expect(data.players.every((p) => p.activity === 'race')).toBe(true);
-            clientSocket1.emit('startActivity', {
-              roomname,
-              id: 'Voter1',
-              activity: 'race',
-            });
-          }
         });
 
         clientSocket2.on('loadActivity', (activity) => {

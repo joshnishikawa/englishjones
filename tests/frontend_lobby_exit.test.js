@@ -240,7 +240,7 @@ describe('Frontend Lobby Activity Exit Button', () => {
     expect(socketMock.emit).toHaveBeenCalledWith('leave', expect.objectContaining({ id: 'Student1' }));
   });
 
-  test('host player clicking exit in standard activity leaves room directly without confirm', async () => {
+  test('host player clicking exit in standard activity prompts confirm, emits activityComplete, and stays in room', async () => {
     const lobbyCode = fs.readFileSync(path.join(__dirname, '../public/javascripts/lobby/lobby.js'), 'utf8');
     eval(lobbyCode);
 
@@ -285,10 +285,15 @@ describe('Frontend Lobby Activity Exit Button', () => {
 
     socketOnHandlers['loadActivity']('race');
 
+    confirmSpy.mockReturnValueOnce(true);
     $('#activityExit').trigger('click');
 
-    expect(confirmSpy).not.toHaveBeenCalled();
-    expect(socketMock.emit).toHaveBeenCalledWith('leave', expect.objectContaining({ id: 'TeacherHost' }));
+    expect(confirmSpy).toHaveBeenCalledWith('Do you want to end the activity and return to the lobby?');
+    expect(socketMock.emit).toHaveBeenCalledWith('activityComplete', {
+      roomname: 'FunRoom',
+      activity: 'race',
+    });
+    expect(socketMock.emit).not.toHaveBeenCalledWith('leave', expect.anything());
   });
 
   test('host returning to lobby can select and prepare another activity', async () => {
@@ -423,15 +428,9 @@ describe('Frontend Lobby Activity Exit Button', () => {
     expect($stdBanner.length).toBe(1);
     expect($stdBanner.text()).toContain('TeacherHost selected');
     expect($stdBanner.text()).toContain('Race');
-    const $readyBtn = $stdBanner.find('button.activity');
-    expect($readyBtn.length).toBe(1);
-    expect($readyBtn.text()).toContain('Tap to Ready Up');
-
-    // Clicking the ready-up button emits chooseActivity for 'race'
-    $readyBtn.trigger('click');
-    expect(socketMock.emit).toHaveBeenCalledWith('chooseActivity', expect.objectContaining({
-      activity: 'race',
-    }));
+    expect($stdBanner.text()).toContain('Waiting for TeacherHost to start');
+    expect($stdBanner.find('.btn').length).toBe(0);
+    expect($('#standardActivities').hasClass('d-none')).toBe(true);
 
     // Host deselects -> banner is removed
     socketOnHandlers['activityChosen']({

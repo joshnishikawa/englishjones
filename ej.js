@@ -2,7 +2,8 @@
 require('dotenv').config();
 let monitor;
 try {
-  monitor = require('/media/storage/assets/monitor')({ site: 'dev.share' });
+  const monitorSite = process.env.MONITOR_SITE || (require('path').basename(__dirname) === 'dev.ej' ? 'dev.ej' : 'ej');
+  monitor = require('/media/storage/assets/monitor')({ site: monitorSite });
 } catch (e) {
   monitor = {
     catchGlobals: () => {},

@@ -364,15 +364,11 @@ $(function(){
       $("#hostActivitiesHeader").removeClass("d-none");
       $(".host-activity-row").removeClass("d-none");
 
-      // Show/hide Start button and enable it only when all non-host players have readied up
-      const nonHostPlayers = playersList.filter(function(p) {
-        return !(room && room.hostId && p.id === room.hostId);
-      });
+      // Show Start button whenever the host has selected an activity (no guest ready-up required)
       $(".start-activity-btn").each(function() {
         const actId = $(this).data("activity");
         if (player.activity === actId) {
-          const allGuestsReady = isHostedActivity(actId) || nonHostPlayers.every(function(p) { return p.activity === actId; });
-          $(this).removeClass("d-none").prop("disabled", !allGuestsReady);
+          $(this).removeClass("d-none").prop("disabled", false);
         } else {
           $(this).addClass("d-none").prop("disabled", true);
         }
@@ -401,8 +397,14 @@ $(function(){
       $("#popquiz-config").addClass("d-none");
       $("#raffle-config").addClass("d-none");
       $("#vote-config").addClass("d-none");
-      if (room && room.selectedHostActivity) {
-        // Hide standard and host activity lists; the guest banner displays the selected hosted activity
+      const hostPlayerForVis = playersList.find(function(p) {
+        return room && room.hostId && p.id === room.hostId;
+      }) || playersList[0];
+      const hasHostSelectedActivity = Boolean(
+        (room && room.selectedHostActivity) || (hostPlayerForVis && hostPlayerForVis.activity)
+      );
+      if (hasHostSelectedActivity) {
+        // Hide activity lists; the guest banner displays the selected activity
         $("#standardActivities").addClass("d-none");
         $("#hostActivities").addClass("d-none");
       } else {
@@ -512,29 +514,18 @@ $(function(){
       }
     });
 
-    // For guests, show a clear banner whenever the host has selected an activity.
+    // For guests, show a clear passive banner whenever the host has selected an activity.
     $("#pendingStandardActivityBanner").remove();
     const bannerActId = (!isHost && hostSelectedAct) ? hostSelectedAct : null;
 
     if (bannerActId) {
-      const voters = votersByActivity[bannerActId] || [];
       const label = escapeHtml(getActivityLabel(bannerActId));
       const hostName = escapeHtml((hostPlayer && hostPlayer.id) || 'Host');
-      const isHosted = isHostedActivity(bannerActId);
-      const isSelectedByMe = isHosted || player.activity === bannerActId;
-      const btnText = isSelectedByMe
-        ? `Ready ✓ (${voters.length}/${totalPlayers}) — Waiting for host to start`
-        : `Tap to Ready Up for ${label} (${voters.length}/${totalPlayers})`;
-      const btnClass = isSelectedByMe ? 'btn-primary' : 'btn-success';
-
-      const statusControl = isHosted
-        ? `<div class="small text-muted">Waiting for ${hostName} to start...</div>`
-        : `<button type="button" class="btn ${btnClass} activity w-100 fw-bold" data-activity="${escapeHtml(bannerActId)}" data-group="standard">${btnText}</button>`;
 
       const $banner = $(`
         <div id="pendingStandardActivityBanner" class="alert alert-primary border border-primary rounded-3 mb-3 text-center">
-          <div class="fw-semibold${isHosted ? ' mb-1' : ' mb-2'}">${hostName} selected <strong>${label}</strong></div>
-          ${statusControl}
+          <div class="fw-semibold mb-1">${hostName} selected <strong>${label}</strong></div>
+          <div class="small text-muted">Waiting for ${hostName} to start...</div>
         </div>
       `);
       $("#activityMenu").prepend($banner);
@@ -544,24 +535,16 @@ $(function(){
     const $status = $("#activityStatus");
     if (hostSelectedAct) {
       const label = getActivityLabel(hostSelectedAct);
-      const guestReadyCount = nonHostPlayers.filter(function(p) { return p.activity === hostSelectedAct; }).length;
-      const allGuestsReady = nonHostPlayers.length > 0 && guestReadyCount === nonHostPlayers.length;
 
       if (isHost) {
         if (totalPlayers <= 1) {
           $status.text(`Room open for ${label} — press Start or wait for players.`);
-        } else if (allGuestsReady) {
-          $status.text(`Everyone is ready! Press Start to begin ${label}.`);
         } else {
-          $status.text(`Waiting for players to ready up for ${label} (${guestReadyCount}/${nonHostPlayers.length})`);
+          $status.text(`Press Start whenever you're ready to begin ${label}.`);
         }
       } else {
         const hostName = (hostPlayer && hostPlayer.id) || 'Host';
-        if (player.activity === hostSelectedAct) {
-          $status.text(`Ready for ${label}! Waiting for ${hostName} to start...`);
-        } else {
-          $status.text(`${hostName} chose ${label} — tap ${label} to ready up!`);
-        }
+        $status.text(`Waiting for ${hostName} to start ${label}...`);
       }
     } else {
       $status.text('');
@@ -742,11 +725,7 @@ $(function(){
     const isHost = Boolean(room && room.hostId ? player.id === room.hostId : (player && player.number === 1));
     if (isHost) {
       $("#activityHostBadge").removeClass("d-none");
-      if (isHostedActivity(currentActivity)) {
-        $("#activityExit").attr("title", "End activity and return to lobby").attr("aria-label", "End activity and return to lobby");
-      } else {
-        $("#activityExit").attr("title", "Leave activity").attr("aria-label", "Leave activity");
-      }
+      $("#activityExit").attr("title", "End activity and return to lobby").attr("aria-label", "End activity and return to lobby");
     } else {
       $("#activityHostBadge").addClass("d-none");
       $("#activityExit").attr("title", "Leave activity").attr("aria-label", "Leave activity");
@@ -831,7 +810,7 @@ $(function(){
 
   $("#activityExit").on('click', function(){
     const isHost = Boolean(room && room.hostId ? player.id === room.hostId : (player && player.number === 1));
-    if (isHost && isHostedActivity(currentActivity)) {
+    if (isHost && currentActivity) {
       if (window.confirm("Do you want to end the activity and return to the lobby?")) {
         socket.emit("activityComplete", {
           roomname: player.roomname || (room && room.roomname),

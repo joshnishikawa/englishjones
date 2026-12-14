@@ -15,7 +15,7 @@ router.get('/', (req, res)=>{
 router.get('/dressup/:type', (req, res)=>{
   try{
     const validTypes = ['boy', 'girl'];
-    if (!validTypes.includes(req.params.type)) return res.render('404');
+    if (!validTypes.includes(req.params.type)) return res.status(404).render('404');
     res.render(`activities/things/dressup_${req.params.type}.ejs`);
   }
   catch(err){
@@ -31,7 +31,7 @@ router.get('/:activity', (req, res)=>{
       return res.redirect('/things/town');
     }
     if ( !["room", "shapes", "colors", "supplies", "snake", "town", "school"].includes(req.params.activity) ){
-      throw '404';
+      return res.status(404).render('404');
     }
 
     res.render(`activities/things/${req.params.activity}`);

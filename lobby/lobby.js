@@ -817,16 +817,6 @@ const multiplayer = (io, options = {}) => {
         return;
       }
 
-      // For standard multiplayer activities, ensure all non-host players have readied up
-      if (!hostActivityIds.has(data.activity) && room.players.length > 1) {
-        const nonHostPlayers = room.players.filter((p) => p.id !== room.hostId);
-        const allGuestsReady = nonHostPlayers.every((p) => p.activity === data.activity);
-        if (!allGuestsReady) {
-          socket.emit("error", { message: "Waiting for all players to ready up." });
-          return;
-        }
-      }
-
       room.activity = data.activity;
       room.activityPayload = data.payload || data.questions || data.values || null;
       if (data.activity === 'choose') {
