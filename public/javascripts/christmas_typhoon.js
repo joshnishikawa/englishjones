@@ -122,7 +122,7 @@
   const state = {
     teamCount: 8,
     gridSize: 6, // 4, 5, or 6
-    enabledDifficulties: new Set(['easy', 'medium', 'hard']),
+    enabledDifficulties: new Set(['easy', 'hard']),
     showStarsOnTiles: true,
     showJapanese: false,
     snowEnabled: true,
@@ -251,7 +251,7 @@
   function buildQuestionDeck(totalTiles, enabledDifficulties) {
     const all = window.CHRISTMAS_TYPHOON_QUESTIONS || [];
     const active = Array.from(enabledDifficulties);
-    if (active.length === 0) active.push('easy', 'medium', 'hard');
+    if (active.length === 0) active.push('easy', 'hard');
 
     // Pull evenly from each enabled difficulty tier
     const pools = active.map((diff) => shuffle(all.filter((q) => q.difficulty === diff)));
@@ -434,12 +434,7 @@
     let html = '';
     state.tiles.forEach((tile) => {
       const isAltGreen = (tile.row + tile.col) % 2 === 1;
-      const stars =
-        tile.question.difficulty === 'easy'
-          ? '⭐'
-          : tile.question.difficulty === 'medium'
-          ? '⭐⭐'
-          : '⭐⭐⭐';
+      const stars = tile.question.difficulty === 'easy' ? '⭐' : '⭐⭐';
 
       if (tile.opened) {
         html += `
@@ -551,6 +546,32 @@
     }
   }
 
+  function fitQuestionModal() {
+    const qStage = document.getElementById('ct-question-stage');
+    const modal = document.getElementById('ct-question-modal');
+    if (!qStage || !modal || !modal.classList.contains('open') || qStage.style.display === 'none') {
+      return;
+    }
+
+    qStage.style.setProperty('--ct-q-scale', '1');
+    if (qStage.scrollHeight <= qStage.clientHeight + 2 && qStage.scrollWidth <= qStage.clientWidth + 2) {
+      return;
+    }
+
+    let low = 0.45;
+    let high = 1.0;
+    for (let i = 0; i < 8; i++) {
+      const mid = (low + high) / 2;
+      qStage.style.setProperty('--ct-q-scale', mid.toFixed(3));
+      if (qStage.scrollHeight <= qStage.clientHeight + 2 && qStage.scrollWidth <= qStage.clientWidth + 2) {
+        low = mid;
+      } else {
+        high = mid;
+      }
+    }
+    qStage.style.setProperty('--ct-q-scale', low.toFixed(3));
+  }
+
   function openQuestionModal(tileIdx) {
     const tile = state.tiles[tileIdx];
     if (!tile || tile.opened) return;
@@ -563,15 +584,11 @@
     const q = tile.question;
     const modalBody = document.getElementById('ct-question-stage');
     const revealBody = document.getElementById('ct-reveal-stage');
+    modalBody.className = `ct-q-type-${q.type}`;
     modalBody.style.display = 'flex';
     revealBody.style.display = 'none';
 
-    const diffLabel =
-      q.difficulty === 'easy'
-        ? '⭐ Easy'
-        : q.difficulty === 'medium'
-        ? '⭐⭐ Medium'
-        : '⭐⭐⭐ Hard';
+    const diffLabel = q.difficulty === 'easy' ? '⭐ Easy' : '⭐⭐ Hard';
 
     const typeLabel =
       q.type === 'mc'
@@ -766,6 +783,8 @@
     });
 
     openModal('ct-question-modal');
+    fitQuestionModal();
+    requestAnimationFrame(fitQuestionModal);
   }
 
   // =========================================================================
@@ -984,6 +1003,7 @@
   function toggleJapanese() {
     state.showJapanese = !state.showJapanese;
     syncToolbarState();
+    fitQuestionModal();
   }
 
   function syncToolbarState() {
@@ -1081,6 +1101,8 @@
         closeModal('ct-podium-modal');
       }
     });
+
+    window.addEventListener('resize', fitQuestionModal);
   }
 
   // =========================================================================

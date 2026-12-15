@@ -1,9 +1,339 @@
 /**
- * Christmas Typhoon! — Hard (⭐⭐⭐) — 36 questions (Upper Elementary / JHS fun trivia & challenges)
+ * Christmas Typhoon! — Hard (⭐⭐) — 36 questions (Elementary 4–6 friendly, fun winter trivia)
  */
 window.CHRISTMAS_TYPHOON_QUESTIONS = (window.CHRISTMAS_TYPHOON_QUESTIONS || []).concat([
   {
-    "id": "h1",
+    "id": "m1",
+    "difficulty": "hard",
+    "type": "mc",
+    "prompt": "How does Santa get into a house?",
+    "ja": "サンタさんは どうやって いえに はいる？",
+    "visual": "🎅🏠❓",
+    "options": [
+      "Through the window",
+      "Down the chimney",
+      "Through the door",
+      "By elevator"
+    ],
+    "answerIndex": 1,
+    "answer": "Down the chimney",
+    "answerJa": "えんとつ から"
+  },
+  {
+    "id": "m2",
+    "difficulty": "hard",
+    "type": "mc",
+    "prompt": "Where does Santa Claus live?",
+    "ja": "サンタクロースは どこに すんでいる？",
+    "visual": "🎅🗺️",
+    "options": [
+      "The North Pole",
+      "The South Pole",
+      "Hawaii",
+      "Tokyo"
+    ],
+    "answerIndex": 0,
+    "answer": "The North Pole",
+    "answerJa": "ほっきょく (ノースポール)"
+  },
+  {
+    "id": "m3",
+    "difficulty": "hard",
+    "type": "mc",
+    "prompt": "What do kids leave for Santa on Christmas Eve?",
+    "ja": "クリスマスイブに こどもたちが サンタさんのために おいておくものは？",
+    "visual": "🎅",
+    "options": [
+      "Ramen and tea",
+      "Milk and cookies",
+      "Sushi and juice",
+      "Curry and rice"
+    ],
+    "answerIndex": 1,
+    "answer": "Milk🥛 and cookies🍪",
+    "answerJa": "ミルク と クッキー"
+  },
+  {
+    "id": "m4",
+    "difficulty": "hard",
+    "prompt": "Guess the famous Christmas song!",
+    "ja": "えもじクイズ！ゆうめいな クリスマスの うたは なあに？",
+    "visual": " 🔴👃 + 🦌 + 🎶 = ❓",
+    "answer": "Rudolph the Red-Nosed Reindeer!",
+    "answerJa": "あかはなの トナカイ！"
+  },
+  {
+    "id": "m5",
+    "difficulty": "hard",
+    "type": "mc",
+    "prompt": "Who helps Santa make toys in his workshop?",
+    "ja": "サンタさんのおもちゃづくりを てつだうのは だれ？",
+    "visual": "🎁🔨🧝",
+    "options": [
+      "Pirates",
+      "Elves",
+      "Robots",
+      "Ninjas"
+    ],
+    "answerIndex": 1,
+    "answer": "Elves",
+    "answerJa": "エルフ（こびと）"
+  },
+  {
+    "id": "m6",
+    "difficulty": "hard",
+    "type": "challenge",
+    "prompt": "MINI CHALLENGE! Spell \"CHRISTMAS\" out loud as a team — one letter per person!",
+    "ja": "チャレンジ！チームで ひとり 1もじずつ「C-H-R-I-S-T-M-A-S」を こえにだして つづろう！",
+    "visual": "🔤🎄🤝",
+    "timerSeconds": 20,
+    "answer": "C - H - R - I - S - T - M - A - S!",
+    "answerJa": "C - H - R - I - S - T - M - A - S！"
+  },
+  {
+    "id": "m7",
+    "difficulty": "hard",
+    "type": "tf",
+    "prompt": "True or False: In Australia, Christmas is in the summer!",
+    "ja": "○か×か：オーストラリアの クリスマスは なつ だ！",
+    "visual": "🇦🇺☀️🎅🏄",
+    "answerBool": true,
+    "answer": "TRUE! December is summer in Australia!",
+    "answerJa": "○（まる）！オーストラリアの12月は なつ だよ！"
+  },
+  {
+    "id": "m8",
+    "difficulty": "hard",
+    "type": "tf",
+    "prompt": "True or False: Penguins live at the North Pole with Santa.",
+    "ja": "○か×か：ペンギンは サンタさんと ほっきょくに すんでいる。",
+    "visual": "🐧❄️🎅",
+    "answerBool": false,
+    "answer": "FALSE! Penguins live in the South.",
+    "answerJa": "×（ばつ）！ペンギンは なんきょく、シロクマが ほっきょく だよ！"
+  },
+  {
+    "id": "m9",
+    "difficulty": "hard",
+    "type": "tf",
+    "prompt": "True or False: A snowflake usually has 6 sides.",
+    "ja": "○か×か：ゆきのけっしょうは ふつう ろっかくけい（6つの角）だ。",
+    "visual": "❄️🔍",
+    "answerBool": true,
+    "answer": "TRUE! Snowflakes have 6 sides!",
+    "answerJa": "○（まる）！6つの かどが あるよ！"
+  },
+  {
+    "id": "m10",
+    "difficulty": "hard",
+    "type": "emoji",
+    "prompt": "Guess the famous winter Disney movie!",
+    "ja": "えもじクイズ！ゆうめいな ふゆの ディズニーえいがは なあに？",
+    "visual": "👸❄️ + ⛄ + 🦌 + 🎶 = ❓",
+    "answer": "Frozen!",
+    "answerJa": "アナと雪の女王（フローズン）！"
+  },
+  {
+    "id": "m11",
+    "difficulty": "hard",
+    "type": "emoji",
+    "prompt": "Guess the winter sport!",
+    "ja": "えもじクイズ！ふゆの スポーツは なあに？",
+    "visual": "🏔️ + ❄️ + 🎿 = ❓",
+    "answer": "Skiing!⛷️",
+    "answerJa": "スキー！"
+  },
+  {
+    "id": "m12",
+    "difficulty": "hard",
+    "type": "emoji",
+    "prompt": "Guess the famous Christmas movie!",
+    "ja": "えもじクイズ！ゆうめいな クリスマスの えいがは なあに？",
+    "visual": "👦 + 🏠 + 😱 + 🎄 = ❓",
+    "answer": "Home Alone!",
+    "answerJa": "ホーム・アローン！"
+  },
+  {
+    "id": "m13",
+    "difficulty": "hard",
+    "type": "emoji",
+    "prompt": "Guess the warm winter drink!",
+    "ja": "えもじクイズ！あたたかい ふゆの のみものは？",
+    "visual": "☕ + 🍫 + ☁️ = ❓",
+    "answer": "Hot Chocolate (Cocoa)!",
+    "answerJa": "ホットチョコレート（ココア）！"
+  },
+  {
+    "id": "m14",
+    "difficulty": "hard",
+    "type": "challenge",
+    "prompt": "MINI CHALLENGE! Say 4 winter or Christmas words in English in 15 seconds!",
+    "ja": "チャレンジ！15びょういないに、ふゆ・クリスマスの えいたんごを 4つ いおう！",
+    "visual": "⏱️❄️🗣️",
+    "timerSeconds": 15,
+    "answer": "e.g., snow, Santa, tree, cold, present, snowman, winter...",
+    "answerJa": "れい：snow, Santa, tree, cold, present など"
+  },
+  {
+    "id": "m15",
+    "difficulty": "hard",
+    "type": "challenge",
+    "prompt": "MINI CHALLENGE! Everyone on your team: act like a snowman melting in the sun!",
+    "ja": "チャレンジ！チームみんなで、たいようで とけていく ゆきだるまを えんじよう！",
+    "visual": "☀️⛄🫠",
+    "timerSeconds": 15,
+    "answer": "Amazing acting!",
+    "answerJa": "すばらしい えんぎ！"
+  },
+  {
+    "id": "m16",
+    "difficulty": "hard",
+    "type": "tf",
+    "prompt": "True or False: Polar bears have white skin under their white fur.",
+    "ja": "○か×か：シロクマの しろいけの したの ひふも しろい。",
+    "visual": "🐻‍❄️❄️",
+    "answerBool": false,
+    "answer": "FALSE! Polar bears actually have BLACK skin to absorb heat from the sun!",
+    "answerJa": "×（ばつ）！じつは ひふは「くろい」んだよ（たいようの ねつを きゅうしゅうするため）！"
+  },
+  {
+    "id": "m17",
+    "difficulty": "hard",
+    "type": "mc",
+    "prompt": "What is December 24th called?",
+    "ja": "12月24日は なんとよばれる？",
+    "visual": "📅🌙🎄",
+    "options": [
+      "Christmas Morning",
+      "Christmas Eve",
+      "New Year's Eve",
+      "Winter Eve"
+    ],
+    "answerIndex": 1,
+    "answer": "Christmas Eve",
+    "answerJa": "クリスマスイブ"
+  },
+  {
+    "id": "m18",
+    "difficulty": "hard",
+    "type": "mc",
+    "prompt": "What vegetable do kids often leave out for Santa's reindeer?",
+    "ja": "サンタさんのトナカイのために おいておく やさいは？",
+    "visual": "🦌🥗❓",
+    "options": [
+      "Carrots",
+      "Onions",
+      "Tomatoes",
+      "Broccoli"
+    ],
+    "answerIndex": 0,
+    "answer": "Carrots🥕",
+    "answerJa": "にんじん"
+  },
+  {
+    "id": "m19",
+    "difficulty": "hard",
+    "type": "mc",
+    "prompt": "What do you hang on the front door at Christmas?",
+    "ja": "クリスマスのとき、げんかんの ドアに かざる わっかは？",
+    "visual": "🚪🌿🎀",
+    "options": [
+      "A wreath",
+      "A clock",
+      "A mirror",
+      "A pillow"
+    ],
+    "answerIndex": 0,
+    "answer": "A wreath",
+    "answerJa": "リース (クリスマスリース)"
+  },
+  {
+    "id": "m20",
+    "difficulty": "hard",
+    "type": "mc",
+    "prompt": "Which animal sleeps all winter (hibernates)?",
+    "ja": "ふゆのあいだ ずっと ねむる（とうみんする） どうぶつは？",
+    "visual": "💤❄️🐾",
+    "options": [
+      "A bear",
+      "A penguin",
+      "A dog",
+      "A horse"
+    ],
+    "answerIndex": 0,
+    "answer": "A bear🐻",
+    "answerJa": "クマ"
+  },
+  {
+    "id": "m21",
+    "difficulty": "hard",
+    "type": "mc",
+    "prompt": "What is a house made of blocks of snow and ice called?",
+    "ja": "ゆきや こおりの ブロックで つくった いえは なに？",
+    "visual": "🧊🏠❄️",
+    "options": [
+      "A tent",
+      "An igloo",
+      "A castle",
+      "A cabin"
+    ],
+    "answerIndex": 1,
+    "answer": "An igloo",
+    "answerJa": "イグルー（かまくら）"
+  },
+  {
+    "id": "m22",
+    "difficulty": "hard",
+    "type": "mc",
+    "prompt": "What is Santa's wife's name?",
+    "ja": "サンタさんの おくさんの なまえは？",
+    "visual": "🤶❤️🎅",
+    "options": [
+      "Mrs. Claus",
+      "Queen Snow",
+      "Lady Winter",
+      "Miss Elf"
+    ],
+    "answerIndex": 0,
+    "answer": "Mrs. Claus🤶",
+    "answerJa": "ミセス・クロース"
+  },
+  {
+    "id": "m23",
+    "difficulty": "hard",
+    "type": "mc",
+    "prompt": "Which season comes RIGHT AFTER winter?",
+    "ja": "ふゆの すぐ つぎに くる きせつは？",
+    "visual": "❄️➡️❓",
+    "options": [
+      "Summer",
+      "Autumn",
+      "Spring",
+      "Rainy season"
+    ],
+    "answerIndex": 2,
+    "answer": "Spring💮",
+    "answerJa": "はる (スプリング)"
+  },
+  {
+    "id": "m24",
+    "difficulty": "hard",
+    "type": "mc",
+    "prompt": "What sport do you play on ice with a stick and a puck?",
+    "ja": "こおりのうえで スティックを つかって する スポーツは？",
+    "visual": "🏒🧊🥅",
+    "options": [
+      "Ice hockey",
+      "Tennis",
+      "Baseball",
+      "Surfing"
+    ],
+    "answerIndex": 0,
+    "answer": "Ice hockey",
+    "answerJa": "アイスホッケー"
+  },
+  {
+    "id": "m25",
     "difficulty": "hard",
     "type": "mc",
     "prompt": "How many reindeer pull Santa's sleigh (including Rudolph)?",
@@ -20,103 +350,18 @@ window.CHRISTMAS_TYPHOON_QUESTIONS = (window.CHRISTMAS_TYPHOON_QUESTIONS || []).
     "answerJa": "9ひき！（ルドルフ＋8ひき）"
   },
   {
-    "id": "h2",
-    "difficulty": "hard",
-    "type": "mc",
-    "prompt": "What is the shortest day of the year in winter called?",
-    "ja": "ふゆに ある、いちねんで いちばん ひるが みじかい ひは 英語で？",
-    "visual": "🌞⬇️🌙⬆️",
-    "options": [
-      "Winter Solstice",
-      "Winter Equinox",
-      "Frost Day",
-      "Snow Day"
-    ],
-    "answerIndex": 0,
-    "answer": "Winter Solstice",
-    "answerJa": "とうじ（ウィンター・ソルスティス）"
-  },
-  {
-    "id": "h3",
-    "difficulty": "hard",
-    "type": "mc",
-    "prompt": "Which country started the tradition of the Christmas tree?",
-    "ja": "クリスマスツリーをかざる ぶんかが はじまった くには どこ？",
-    "visual": "🎄🌍❓",
-    "options": [
-      "USA",
-      "Germany",
-      "France",
-      "Japan"
-    ],
-    "answerIndex": 1,
-    "answer": "Germany",
-    "answerJa": "ドイツ"
-  },
-  {
-    "id": "h4",
-    "difficulty": "hard",
-    "type": "mc",
-    "prompt": "In the song \"The 12 Days of Christmas\", what is the gift on Day 5?",
-    "ja": "うた「クリスマスの12日間」で、5にちめの プレゼントは なあに？",
-    "visual": "🎶5️⃣✨",
-    "options": [
-      "Five golden rings",
-      "Five French hens",
-      "Five snowmen",
-      "Five toy trains"
-    ],
-    "answerIndex": 0,
-    "answer": "Five golden rings!",
-    "answerJa": "5つの きんの ゆびわ (Five golden rings)"
-  },
-  {
-    "id": "h5",
-    "difficulty": "hard",
-    "type": "mc",
-    "prompt": "What is \"Merry Christmas\" in Spanish?",
-    "ja": "スペインごで「メリークリスマス」は なんていう？",
-    "visual": "🇪🇸🎄🗣️",
-    "options": [
-      "Joyeux Noël",
-      "Feliz Navidad",
-      "Buon Natale",
-      "Frohe Weihnachten"
-    ],
-    "answerIndex": 1,
-    "answer": "Feliz Navidad!",
-    "answerJa": "フェリス・ナビダ！(Feliz Navidad)"
-  },
-  {
-    "id": "h6",
-    "difficulty": "hard",
-    "type": "mc",
-    "prompt": "What green character tries to steal Christmas in a famous story?",
-    "ja": "ゆうめいな おはなしで、クリスマスを ぬすもうとする みどりいろの キャラクターは？",
-    "visual": "💚😠🎄",
-    "options": [
-      "The Grinch",
-      "Shrek",
-      "Yoda",
-      "Kermit"
-    ],
-    "answerIndex": 0,
-    "answer": "The Grinch!",
-    "answerJa": "グリンチ (The Grinch)"
-  },
-  {
-    "id": "h7",
+    "id": "m26",
     "difficulty": "hard",
     "type": "tf",
-    "prompt": "True or False: \"Jingle Bells\" was originally written for Thanksgiving, not Christmas!",
-    "ja": "○か×か：「ジングルベル」は もともと クリスマスではなく かんしゃさい（サンクスギビング）のために かかれた！",
-    "visual": "🔔🦃❓",
+    "prompt": "True or False: Water freezes into ice at 32°F.",
+    "ja": "○か×か：みずは 0ど（0°C）で こおって こおりに なる。",
+    "visual": "💧🌡️🧊",
     "answerBool": true,
-    "answer": "TRUE! It was written in 1857 for Thanksgiving!",
-    "answerJa": "○（まる）！1857年に かんしゃさいの ために つくられたんだよ！"
+    "answer": "TRUE! 32°F = 0°C",
+    "answerJa": "○（まる）！0どで こおるよ！"
   },
   {
-    "id": "h8",
+    "id": "m27",
     "difficulty": "hard",
     "type": "tf",
     "prompt": "True or False: All reindeer (both male and female) can grow antlers.",
@@ -127,352 +372,98 @@ window.CHRISTMAS_TYPHOON_QUESTIONS = (window.CHRISTMAS_TYPHOON_QUESTIONS || []).
     "answerJa": "○（まる）！シカのなかまで メスにも つのが はえるのは トナカイだけ！"
   },
   {
-    "id": "h9",
+    "id": "m28",
     "difficulty": "hard",
     "type": "tf",
-    "prompt": "True or False: \"Xmas\" is just modern internet slang.",
-    "ja": "○か×か：「Xmas（エックスマス）」は さいきんの インターネットようご だ。",
-    "visual": "❌🎄📱",
-    "answerBool": false,
-    "answer": "FALSE! \"X\" comes from the Greek letter Chi (Χ) for Christ, used for over 1,000 years!",
-    "answerJa": "×（ばつ）！ギリシャもじの「X（カイ）」から きていて、1000ねんいじょう まえから つかわれているよ！"
-  },
-  {
-    "id": "h10",
-    "difficulty": "hard",
-    "type": "tf",
-    "prompt": "True or False: Polar bears have white skin under their white fur.",
-    "ja": "○か×か：シロクマの しろいけの したの ひふも しろい。",
-    "visual": "🐻‍❄️❄️",
-    "answerBool": false,
-    "answer": "FALSE! Polar bears actually have BLACK skin to absorb heat from the sun!",
-    "answerJa": "×（ばつ）！じつは ひふは「くろい」んだよ（たいようの ねつを きゅうしゅうするため）！"
-  },
-  {
-    "id": "h11",
-    "difficulty": "hard",
-    "type": "emoji",
-    "prompt": "Guess the famous Christmas movie!",
-    "ja": "えもじクイズ！ゆうめいな クリスマスの えいがは なあに？",
-    "visual": "👦 + 🏠 + 😱 + 🎄 = ❓",
-    "answer": "Home Alone!",
-    "answerJa": "ホーム・アローン！"
-  },
-  {
-    "id": "h12",
-    "difficulty": "hard",
-    "type": "emoji",
-    "prompt": "Guess the famous winter Disney movie!",
-    "ja": "えもじクイズ！ゆうめいな ふゆの ディズニーえいがは なあに？",
-    "visual": "👸❄️ + ⛄ + 🦌 + 🎶 = ❓",
-    "answer": "Frozen!",
-    "answerJa": "アナと雪の女王（フローズン）！"
-  },
-  {
-    "id": "h13",
-    "difficulty": "hard",
-    "type": "emoji",
-    "prompt": "Guess the famous Christmas ballet / story!",
-    "ja": "えもじクイズ！ゆうめいな クリスマスの おはなし・バレエは？",
-    "visual": "💂‍♂️ + 🥜 + 🐭 + 🎄 = ❓",
-    "answer": "The Nutcracker!",
-    "answerJa": "くるみわり にんぎょう (The Nutcracker)！"
-  },
-  {
-    "id": "h14",
-    "difficulty": "hard",
-    "type": "challenge",
-    "prompt": "MINI CHALLENGE! Spell \"CHRISTMAS\" out loud as a team — one letter per person!",
-    "ja": "チャレンジ！チームで ひとり 1もじずつ「C-H-R-I-S-T-M-A-S」を こえにだして つづろう！",
-    "visual": "🔤🎄🤝",
-    "timerSeconds": 20,
-    "answer": "C - H - R - I - S - T - M - A - S!",
-    "answerJa": "C - H - R - I - S - T - M - A - S！"
-  },
-  {
-    "id": "h15",
-    "difficulty": "hard",
-    "type": "challenge",
-    "prompt": "MINI CHALLENGE! Tell us in English: \"For Christmas, I want ___!\" (2 people from your team!)",
-    "ja": "チャレンジ！チームから 2にん、「For Christmas, I want ___!（クリスマスに ＿＿が ほしい！）」を えいごで いおう！",
-    "visual": "🎁🗣️✨",
-    "timerSeconds": 25,
-    "answer": "I hope Santa brings it to you!",
-    "answerJa": "サンタさんが もってきてくれますように！"
-  },
-  {
-    "id": "h16",
-    "difficulty": "hard",
-    "type": "challenge",
-    "prompt": "MINI CHALLENGE! Freeze like a Christmas statue (tree, Santa, or reindeer) for 10 seconds without laughing!",
-    "ja": "チャレンジ！10びょうかん、わらわずに クリスマスぞう（ツリー、サンタ、トナカイ）の ポーズで とまろう！",
-    "visual": "🗿🎄😆",
-    "timerSeconds": 15,
-    "answer": "Great statue poses!",
-    "answerJa": "ナイス ポーズ！"
-  },
-  {
-    "id": "h17",
-    "difficulty": "hard",
-    "type": "mc",
-    "prompt": "What is \"Merry Christmas\" in French?",
-    "ja": "フランスごで「メリークリスマス」は なんていう？",
-    "visual": "🇫🇷🎄🗣️",
-    "options": [
-      "Joyeux Noël",
-      "Feliz Navidad",
-      "Buon Natale",
-      "God Jul"
-    ],
-    "answerIndex": 0,
-    "answer": "Joyeux Noël!",
-    "answerJa": "ジョワイユー・ノエル！(Joyeux Noël)"
-  },
-  {
-    "id": "h18",
-    "difficulty": "hard",
-    "type": "mc",
-    "prompt": "What Japanese city hosts the \"Yuki Matsuri\" every February?",
-    "ja": "まいとし 2がつに おおきな「ゆきまつり」が ひらかれる にほんの まちは？",
-    "visual": "🇯🇵❄️🗿",
-    "options": [
-      "Osaka",
-      "Sapporo",
-      "Fukuoka",
-      "Nagoya"
-    ],
-    "answerIndex": 1,
-    "answer": "Sapporo (Hokkaido)",
-    "answerJa": "さっぽろ（北海道）"
-  },
-  {
-    "id": "h19",
-    "difficulty": "hard",
-    "type": "mc",
-    "prompt": "What is the day AFTER Christmas (December 26) called in the UK and Canada?",
-    "ja": "イギリスや カナダで、クリスマスの つぎのひ（12月26日）は なんとよばれる？",
-    "visual": "🇬🇧🇨🇦📦",
-    "options": [
-      "Gift Day",
-      "Boxing Day",
-      "Snow Day",
-      "Santa Day"
-    ],
-    "answerIndex": 1,
-    "answer": "Boxing Day",
-    "answerJa": "ボクシング・デー"
-  },
-  {
-    "id": "h20",
-    "difficulty": "hard",
-    "type": "mc",
-    "prompt": "What red-and-green plant is famous as a Christmas flower?",
-    "ja": "クリスマスの はな として ゆうめいな、あかと みどりの しょくぶつは？",
-    "visual": "🌺🎄",
-    "options": [
-      "Sunflower",
-      "Poinsettia",
-      "Tulip",
-      "Sakura"
-    ],
-    "answerIndex": 1,
-    "answer": "Poinsettia",
-    "answerJa": "ポインセチア"
-  },
-  {
-    "id": "h21",
-    "difficulty": "hard",
-    "type": "mc",
-    "prompt": "Which famous author wrote the story \"A Christmas Carol\" (with Scrooge)?",
-    "ja": "スクルージが とうじょうする「クリスマス・キャロル」を かいた さっかは だれ？",
-    "visual": "📖👻🎄",
-    "options": [
-      "Charles Dickens",
-      "J.K. Rowling",
-      "William Shakespeare",
-      "Dr. Seuss"
-    ],
-    "answerIndex": 0,
-    "answer": "Charles Dickens",
-    "answerJa": "チャールズ・ディケンズ"
-  },
-  {
-    "id": "h22",
-    "difficulty": "hard",
-    "type": "mc",
-    "prompt": "What are the colorful dancing lights in the winter sky near the North Pole called?",
-    "ja": "ほっきょくの ちかくの ふゆの よぞらに みえる カラフルな ひかりは？",
-    "visual": "🌌✨❄️",
-    "options": [
-      "Aurora (Northern Lights)",
-      "Meteor Shower",
-      "Rainbow",
-      "Milky Way"
-    ],
-    "answerIndex": 0,
-    "answer": "Aurora (Northern Lights)",
-    "answerJa": "オーロラ（ノーザン・ライツ）"
-  },
-  {
-    "id": "h23",
-    "difficulty": "hard",
-    "type": "mc",
-    "prompt": "Which country is famous for the official \"Santa Claus Village\" in Lapland?",
-    "ja": "ラップランドに こうしき「サンタクロースむら」が ある くには どこ？",
-    "visual": "🎅🏘️🌍",
-    "options": [
-      "Finland",
-      "Italy",
-      "Brazil",
-      "Egypt"
-    ],
-    "answerIndex": 0,
-    "answer": "Finland",
-    "answerJa": "フィンランド"
-  },
-  {
-    "id": "h24",
-    "difficulty": "hard",
-    "type": "mc",
-    "prompt": "In the song \"Frosty the Snowman\", what made Frosty come to life?",
-    "ja": "うた「フロスティ・ザ・スノーマン」で、ゆきだるまが うごきだした きっかけは？",
-    "visual": "⛄🎩✨",
-    "options": [
-      "A magic hat",
-      "A magic scarf",
-      "A magic carrot",
-      "A magic snowball"
-    ],
-    "answerIndex": 0,
-    "answer": "A magic hat!",
-    "answerJa": "まほうの ぼうし（シルクハット）！"
-  },
-  {
-    "id": "h25",
-    "difficulty": "hard",
-    "type": "tf",
-    "prompt": "True or False: No two snowflakes are exactly the same.",
-    "ja": "○か×か：ゆきの けっしょうは、まったく おなじ かたちの ものは 2つと ない。",
-    "visual": "❄️🔍❄️",
+    "prompt": "True or False: New Year's Day is one week after Christmas.",
+    "ja": "○か×か：おしょうがつ（1月1日）は クリスマスの ちょうど 1しゅうかんご だ。",
+    "visual": "🎄➡️🎆",
     "answerBool": true,
-    "answer": "TRUE! Every snowflake has a different pattern!",
-    "answerJa": "○（まる）！すべて べつの かたちを しているんだよ！"
+    "answer": "TRUE! December 25 + 7 days = January 1!",
+    "answerJa": "○（まる）！12月25日の 7にちごが 1月1日 だよ！"
   },
   {
-    "id": "h26",
+    "id": "m29",
     "difficulty": "hard",
     "type": "tf",
-    "prompt": "True or False: In the UK, people pull paper \"Christmas Crackers\" that pop at dinner.",
-    "ja": "○か×か：イギリスでは クリスマスの しょくじで、おとがなる「クリスマスクラッカー」を ひっぱる。",
-    "visual": "🇬🇧🎉👑",
+    "prompt": "True or False: Polar bears can swim in freezing cold water.",
+    "ja": "○か×か：シロクマは こおるような つめたい うみでも およげる。",
+    "visual": "🐻‍❄️🌊❄️",
     "answerBool": true,
-    "answer": "TRUE! Inside there is a paper crown, a joke, and a small toy!",
-    "answerJa": "○（まる）！なかに かみのかんむりや ジョークが はいっているよ！"
+    "answer": "TRUE! Polar bears are great swimmers!",
+    "answerJa": "○（まる）！シロクマは およぎが とくい だよ！"
   },
   {
-    "id": "h27",
-    "difficulty": "hard",
-    "type": "tf",
-    "prompt": "True or False: Reindeer are also called \"Caribou\" in North America.",
-    "ja": "○か×か：トナカイは きたアメリカでは「カリブー」とも よばれる。",
-    "visual": "🦌🌎",
-    "answerBool": true,
-    "answer": "TRUE! Same species, different name!",
-    "answerJa": "○（まる）！おなじ どうぶつ だよ！"
-  },
-  {
-    "id": "h28",
-    "difficulty": "hard",
-    "type": "tf",
-    "prompt": "True or False: \"Silent Night\" was originally written in English.",
-    "ja": "○か×か：「きよしこのよる（Silent Night）」は もともと えいごで つくられた。",
-    "visual": "🕯️🎶❓",
-    "answerBool": false,
-    "answer": "FALSE! It was written in German (\"Stille Nacht\") in Austria in 1818!",
-    "answerJa": "×（ばつ）！オーストリアで ドイツごで つくられたんだよ！"
-  },
-  {
-    "id": "h29",
-    "difficulty": "hard",
-    "type": "tf",
-    "prompt": "True or False: The North Pole is on a giant rocky continent.",
-    "ja": "○か×か：ほっきょくは おおきな いわの たいりくの うえに ある。",
-    "visual": "🧭🧊🌊",
-    "answerBool": false,
-    "answer": "FALSE! The North Pole is floating sea ice over the Arctic Ocean!",
-    "answerJa": "×（ばつ）！ほっきょくは うみのうえに うかぶ こおり だよ！"
-  },
-  {
-    "id": "h30",
+    "id": "m30",
     "difficulty": "hard",
     "type": "emoji",
-    "prompt": "Guess the famous Christmas train movie!",
-    "ja": "えもじクイズ！ゆうめいな クリスマスの でんしゃの えいがは？",
-    "visual": "🚂 + ❄️ + 🎫 + 🎅 = ❓",
-    "answer": "The Polar Express!",
-    "answerJa": "ポーラー・エクスプレス！"
+    "prompt": "Guess the fun winter game outside!",
+    "ja": "えもじクイズ！そとで あそぶ たのしい ふゆの あそびは？",
+    "visual": "❄️ + ✊ + 💥 = ❓",
+    "answer": "Snowball Fight!",
+    "answerJa": "ゆきがっせん（スノーボールファイト）！"
   },
   {
-    "id": "h31",
+    "id": "m31",
     "difficulty": "hard",
     "type": "emoji",
-    "prompt": "Guess the famous Christmas song!",
-    "ja": "えもじクイズ！ゆうめいな クリスマスの うたは なあに？",
-    "visual": " 🔴👃 + 🦌 + 🎶 = ❓",
-    "answer": "Rudolph the Red-Nosed Reindeer!",
-    "answerJa": "あかはなの トナカイ！"
+    "prompt": "Guess the winter sport on ice!",
+    "ja": "えもじクイズ！こおりのうえの ふゆの スポーツは？",
+    "visual": "🧊 + ⛸️ + 🎶 = ❓",
+    "answer": "Ice Skating / Figure Skating!",
+    "answerJa": "アイススケート（フィギュアスケート）！"
   },
   {
-    "id": "h32",
+    "id": "m32",
     "difficulty": "hard",
     "type": "emoji",
-    "prompt": "Guess the famous Christmas song!",
-    "ja": "えもじクイズ！ゆうめいな クリスマスの うたは なあに？",
-    "visual": "🤫 + 🌙 + 🕯️ + 🎶 = ❓",
-    "answer": "Silent Night!",
-    "answerJa": "きよしこのよる（サイレント・ナイト）！"
+    "prompt": "Guess the cozy Japanese winter furniture!",
+    "ja": "えもじクイズ！にほんの ふゆの あったかい かぐは？",
+    "visual": "🛋️ + 🔥 + 🍊 = ❓",
+    "answer": "Kotatsu!",
+    "answerJa": "こたつ！"
   },
   {
-    "id": "h33",
+    "id": "m33",
     "difficulty": "hard",
     "type": "emoji",
-    "prompt": "Guess the famous Christmas comedy movie!",
-    "ja": "えもじクイズ！ゆうめいな クリスマスの コメディえいがは？",
-    "visual": "🧝 + 🗽 + 🍝 + 🎄 = ❓",
-    "answer": "Elf!",
-    "answerJa": "エルフ（サンタの国からやってきた）！"
+    "prompt": "Guess the snowy mountain sport!",
+    "ja": "えもじクイズ！ゆきやまの スポーツは なあに？",
+    "visual": "🏔️ + 🏂 + ❄️ = ❓",
+    "answer": "Snowboarding!",
+    "answerJa": "スノーボード！"
   },
   {
-    "id": "h34",
+    "id": "m34",
     "difficulty": "hard",
     "type": "challenge",
-    "prompt": "MINI CHALLENGE! Say 6 different winter or Christmas words in English — NO repeats!",
-    "ja": "チャレンジ！おなじ ことばを つかわずに、ふゆ・クリスマスの えいたんごを 6つ いおう！",
-    "visual": "⏱️6️⃣❄️",
-    "timerSeconds": 20,
-    "answer": "Awesome vocabulary!",
-    "answerJa": "すごい たんごりょく！"
+    "prompt": "MINI CHALLENGE! Pretend to have a 5-second silent snowball fight with your team!",
+    "ja": "チャレンジ！チームみんなで、こえをださずに 5びょうかん ゆきがっせんの まねを しよう！",
+    "visual": "❄️🤾😆",
+    "timerSeconds": 12,
+    "answer": "Great snowball dodge!",
+    "answerJa": "ナイス ゆきがっせん！"
   },
   {
-    "id": "h35",
+    "id": "m35",
     "difficulty": "hard",
     "type": "challenge",
-    "prompt": "MINI CHALLENGE! Say \"Santa's super sleigh slides smoothly in the snow!\" clearly 2 times!",
-    "ja": "チャレンジ！はやくちことば「Santa's super sleigh slides smoothly in the snow!」を 2かい はっきり いおう！",
-    "visual": "👅❄️🛷",
+    "prompt": "MINI CHALLENGE! Say 3 things that are RED and WHITE in English!",
+    "ja": "チャレンジ！あかいものを 3つ、しろいものを 2つ、えいごで いおう！",
+    "visual": "🍎🎅⛄❄️",
     "timerSeconds": 20,
-    "answer": "Tongue twister champion!",
-    "answerJa": "はやくちことば チャンピオン！"
+    "answer": "e.g., apple, Santa, short cake etc!",
+    "answerJa": "れい：apple, Santa, Rudolph / snow, milk など"
   },
   {
-    "id": "h36",
+    "id": "m36",
     "difficulty": "hard",
     "type": "challenge",
-    "prompt": "MINI CHALLENGE! Spell \"WINTER\" backwards out loud as a team (R-E-T-N-I-W)!",
-    "ja": "チャレンジ！チームで「WINTER」を ぎゃくから こえにだして つづろう！",
-    "visual": "🔤🔄❄️",
-    "timerSeconds": 20,
-    "answer": "R - E - T - N - I - W!",
-    "answerJa": "R - E - T - N - I - W！"
+    "prompt": "MINI CHALLENGE! Pretend to open a HUGE surprise Christmas present and look amazed!",
+    "ja": "チャレンジ！おおきな プレゼントを あけて、びっくり よろこぶ えんぎを しよう！",
+    "visual": "🎁😮🎉",
+    "timerSeconds": 12,
+    "answer": "Best reaction ever!",
+    "answerJa": "さいこうの リアクション！"
   }
 ]);
