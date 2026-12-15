@@ -22,19 +22,13 @@ window.CHRISTMAS_TYPHOON_QUESTIONS = (window.CHRISTMAS_TYPHOON_QUESTIONS || []).
   {
     "id": "e2",
     "difficulty": "easy",
-    "type": "mc",
-    "prompt": "When is Christmas Day?",
-    "ja": "クリスマスは いつ？",
-    "visual": "📅🎄",
-    "options": [
-      "December 24",
-      "December 25",
-      "January 1",
-      "October 31"
-    ],
-    "answerIndex": 1,
-    "answer": "December 25",
-    "answerJa": "12月25日"
+    "type": "challenge",
+    "prompt": "MINI CHALLENGE! Pretend to have a 5-second silent snowball fight with your team!",
+    "ja": "チャレンジ！チームみんなで、こえをださずに 5びょうかん ゆきがっせんの まねを しよう！",
+    "visual": "❄️🤾😆",
+    "timerSeconds": 12,
+    "answer": "Great snowball dodge!",
+    "answerJa": "ナイス ゆきがっせん！"
   },
   {
     "id": "e3",
@@ -57,18 +51,18 @@ window.CHRISTMAS_TYPHOON_QUESTIONS = (window.CHRISTMAS_TYPHOON_QUESTIONS || []).
     "id": "e4",
     "difficulty": "easy",
     "type": "mc",
-    "prompt": "What do you make out of snow?",
-    "ja": "ゆきで つくるものは なあに？",
-    "visual": "❄️⛄❄️",
+    "prompt": "What do you wear on your feet in the snow?",
+    "ja": "ゆきのひに あしに はくものは なあに？",
+    "visual": "❄️🦶❓",
     "options": [
-      "A snowman",
-      "A sandcastle",
-      "A pizza",
-      "A kite"
+      "Boots",
+      "Sandals",
+      "Gloves",
+      "A hat"
     ],
     "answerIndex": 0,
-    "answer": "A snowman⛄",
-    "answerJa": "ゆきだるま"
+    "answer": "Boots 🥾",
+    "answerJa": "ブーツ（ながぐつ）"
   },
   {
     "id": "e5",
@@ -102,12 +96,12 @@ window.CHRISTMAS_TYPHOON_QUESTIONS = (window.CHRISTMAS_TYPHOON_QUESTIONS || []).
     "id": "e7",
     "difficulty": "easy",
     "type": "tf",
-    "prompt": "True or False: Santa says \"Ho! Ho! Ho!\"",
-    "ja": "○か×か：サンタさんは「ホー！ホー！ホー！」と いう。",
-    "visual": "🎅🗣️",
+    "prompt": "True or False: Candy canes are sweet.",
+    "ja": "○か×か：キャンディケイン（つえのあめ）は あまい。",
+    "visual": "🍬😋",
     "answerBool": true,
-    "answer": "TRUE! 🎅 Ho! Ho! Ho!",
-    "answerJa": "○（まる）！ホー！ホー！ホー！"
+    "answer": "TRUE! Candy canes are sweet! 🍬",
+    "answerJa": "○（まる）！あまいよ！"
   },
   {
     "id": "e8",
@@ -275,19 +269,13 @@ window.CHRISTMAS_TYPHOON_QUESTIONS = (window.CHRISTMAS_TYPHOON_QUESTIONS || []).
   {
     "id": "e21",
     "difficulty": "easy",
-    "type": "mc",
-    "prompt": "What month is Christmas in?",
-    "ja": "クリスマスは なんがつ？",
-    "visual": "📅🎄",
-    "options": [
-      "July",
-      "March",
-      "December",
-      "May"
-    ],
-    "answerIndex": 2,
-    "answer": "December",
-    "answerJa": "12月 (ディセンバー)"
+    "type": "challenge",
+    "prompt": "MINI CHALLENGE! Pretend to open a HUGE surprise Christmas present and look amazed!",
+    "ja": "チャレンジ！おおきな プレゼントを あけて、びっくり よろこぶ えんぎを しよう！",
+    "visual": "🎁😮🎉",
+    "timerSeconds": 12,
+    "answer": "Best reaction ever!",
+    "answerJa": "さいこうの リアクション！"
   },
   {
     "id": "e22",
@@ -368,7 +356,7 @@ window.CHRISTMAS_TYPHOON_QUESTIONS = (window.CHRISTMAS_TYPHOON_QUESTIONS || []).
     "type": "tf",
     "prompt": "True or False: A reindeer is an animal.",
     "ja": "○か×か：トナカイは どうぶつ だ。",
-    "visual": "🦌✨",
+    "visual": "🦌",
     "answerBool": true,
     "answer": "TRUE! A reindeer is an animal!🦌",
     "answerJa": "○（まる）！どうぶつ だよ！"
@@ -387,13 +375,19 @@ window.CHRISTMAS_TYPHOON_QUESTIONS = (window.CHRISTMAS_TYPHOON_QUESTIONS || []).
   {
     "id": "e29",
     "difficulty": "easy",
-    "type": "tf",
-    "prompt": "True or False: December comes after November.",
-    "ja": "○か×か：12月は 11月の つぎ だ。",
-    "visual": "📅➡️🎄",
-    "answerBool": true,
-    "answer": "TRUE! November, then December!",
-    "answerJa": "○（まる）！11月の つぎは 12月 だよ！"
+    "type": "mc",
+    "prompt": "What vegetable do kids often leave out for Santa's reindeer?",
+    "ja": "サンタさんのトナカイのために おいておく やさいは？",
+    "visual": "🦌🥗❓",
+    "options": [
+      "Carrots",
+      "Onions",
+      "Tomatoes",
+      "Broccoli"
+    ],
+    "answerIndex": 0,
+    "answer": "Carrots🥕",
+    "answerJa": "にんじん"
   },
   {
     "id": "e30",
@@ -429,11 +423,11 @@ window.CHRISTMAS_TYPHOON_QUESTIONS = (window.CHRISTMAS_TYPHOON_QUESTIONS || []).
     "id": "e33",
     "difficulty": "easy",
     "type": "emoji",
-    "prompt": "What's on a present!",
-    "ja": "えもじクイズ！プレゼントを いれるものは？",
-    "visual": "🎁",
-    "answer": "A bow!🎀",
-    "answerJa": "プレゼント（ギフト）！"
+    "prompt": "Guess the winter bird!",
+    "ja": "えもじクイズ！さむいところに すむ とりは なあに？",
+    "visual": "🐦 + ❄️ + 🧊 = ❓",
+    "answer": "Penguin! 🐧",
+    "answerJa": "ペンギン！"
   },
   {
     "id": "e34",

@@ -216,19 +216,13 @@ window.CHRISTMAS_TYPHOON_QUESTIONS = (window.CHRISTMAS_TYPHOON_QUESTIONS || []).
   {
     "id": "m18",
     "difficulty": "hard",
-    "type": "mc",
-    "prompt": "What vegetable do kids often leave out for Santa's reindeer?",
-    "ja": "サンタさんのトナカイのために おいておく やさいは？",
-    "visual": "🦌🥗❓",
-    "options": [
-      "Carrots",
-      "Onions",
-      "Tomatoes",
-      "Broccoli"
-    ],
-    "answerIndex": 0,
-    "answer": "Carrots🥕",
-    "answerJa": "にんじん"
+    "type": "tf",
+    "prompt": "True or False: December comes after November.",
+    "ja": "○か×か：12月は 11月の つぎ だ。",
+    "visual": "📅➡️🎄",
+    "answerBool": true,
+    "answer": "TRUE! November, then December!",
+    "answerJa": "○（まる）！11月の つぎは 12月 だよ！"
   },
   {
     "id": "m19",
@@ -436,34 +430,46 @@ window.CHRISTMAS_TYPHOON_QUESTIONS = (window.CHRISTMAS_TYPHOON_QUESTIONS || []).
   {
     "id": "m34",
     "difficulty": "hard",
-    "type": "challenge",
-    "prompt": "MINI CHALLENGE! Pretend to have a 5-second silent snowball fight with your team!",
-    "ja": "チャレンジ！チームみんなで、こえをださずに 5びょうかん ゆきがっせんの まねを しよう！",
-    "visual": "❄️🤾😆",
-    "timerSeconds": 12,
-    "answer": "Great snowball dodge!",
-    "answerJa": "ナイス ゆきがっせん！"
+    "type": "mc",
+    "prompt": "When is Christmas Day?",
+    "ja": "クリスマスは いつ？",
+    "visual": "📅🎄",
+    "options": [
+      "December 24",
+      "December 25",
+      "January 1",
+      "October 31"
+    ],
+    "answerIndex": 1,
+    "answer": "December 25",
+    "answerJa": "12月25日"
   },
   {
     "id": "m35",
     "difficulty": "hard",
     "type": "challenge",
     "prompt": "MINI CHALLENGE! Say 3 things that are RED and WHITE in English!",
-    "ja": "チャレンジ！あかいものを 3つ、しろいものを 2つ、えいごで いおう！",
+    "ja": "チャレンジ！あかと しろの ものを 3つ、えいごで いおう！",
     "visual": "🍎🎅⛄❄️",
     "timerSeconds": 20,
     "answer": "e.g., apple, Santa, short cake etc!",
-    "answerJa": "れい：apple, Santa, Rudolph / snow, milk など"
+    "answerJa": "れい：apple, Santa, shortcake など"
   },
   {
     "id": "m36",
     "difficulty": "hard",
-    "type": "challenge",
-    "prompt": "MINI CHALLENGE! Pretend to open a HUGE surprise Christmas present and look amazed!",
-    "ja": "チャレンジ！おおきな プレゼントを あけて、びっくり よろこぶ えんぎを しよう！",
-    "visual": "🎁😮🎉",
-    "timerSeconds": 12,
-    "answer": "Best reaction ever!",
-    "answerJa": "さいこうの リアクション！"
+    "type": "mc",
+    "prompt": "What month is Christmas in?",
+    "ja": "クリスマスは なんがつ？",
+    "visual": "📅🎄",
+    "options": [
+      "July",
+      "March",
+      "December",
+      "May"
+    ],
+    "answerIndex": 2,
+    "answer": "December",
+    "answerJa": "12月 (ディセンバー)"
   }
 ]);
