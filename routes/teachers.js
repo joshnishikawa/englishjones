@@ -1,8 +1,11 @@
 const express = require('express');
 const router = express.Router();
+const fs = require('fs');
+const path = require('path');
 const vocabulary = require('../public/vocabulary.js');
 const db = require('../config/db.js');
 const { NH_colors, getNHVocab } = require('../config/nh_helpers.js');
+const { getHabatanData } = require('../config/habatan_helpers.js');
 const num_decks = require('../config/num_decks.json');
 const text_decks = require('../config/text_decks.json');
 const lobby = require('./lobby.js');
@@ -76,6 +79,19 @@ router.get('/NH', async(req, res)=>{
     res.render('teachers/NH', {NH_vocab, colors: NH_colors});
   }
   catch(err){
+    res.status(500).render('error', { message: err.message || String(err), error: err });
+    console.error(err);
+  }
+});
+
+
+router.get('/habatan', (req, res) => {
+  try {
+    res.render('teachers/habatan', {
+      locale: req.getLocale(),
+      ...getHabatanData()
+    });
+  } catch (err) {
     res.status(500).render('error', { message: err.message || String(err), error: err });
     console.error(err);
   }

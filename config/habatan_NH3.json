@@ -1,0 +1,2632 @@
+[
+  {
+    "id": 7,
+    "word": "abroad",
+    "pos": "副",
+    "meaning": "外国へ（に、で）、海外へ ※study abroad 留学する",
+    "example": "I want to study abroad in the future.",
+    "circle": false,
+    "unit": 6,
+    "part": "Part 1"
+  },
+  {
+    "id": 10,
+    "word": "accept",
+    "pos": "動",
+    "meaning": "受け入れる",
+    "example": "We should accept other cultures.",
+    "circle": false,
+    "unit": 5,
+    "part": "Read & Think 1"
+  },
+  {
+    "id": 12,
+    "word": "accident",
+    "pos": "名",
+    "meaning": "事故",
+    "example": "I had a car accident.",
+    "circle": false,
+    "unit": 3,
+    "part": "Read & Think 2"
+  },
+  {
+    "id": 18,
+    "word": "action",
+    "pos": "名",
+    "meaning": "行動、動き",
+    "example": "I watched their actions carefully.",
+    "circle": false,
+    "unit": 3,
+    "part": "Read & Think 2"
+  },
+  {
+    "id": 20,
+    "word": "activity",
+    "pos": "名",
+    "meaning": "活動",
+    "example": "We enjoyed a lot of activities in English.",
+    "circle": false,
+    "unit": 3,
+    "part": "Part 1"
+  },
+  {
+    "id": 21,
+    "word": "actor",
+    "pos": "名",
+    "meaning": "俳優",
+    "example": "The actor's performance was very good.",
+    "circle": false,
+    "unit": 0,
+    "part": null
+  },
+  {
+    "id": 24,
+    "word": "addition",
+    "pos": "名",
+    "meaning": "つけ加えること ※in addition to ～ ～に加えて、さらに",
+    "example": "In addition to him, two other students joined us.",
+    "circle": false,
+    "unit": 1,
+    "part": "Read & Think 1"
+  },
+  {
+    "id": 26,
+    "word": "adult",
+    "pos": "名",
+    "meaning": "大人、成人",
+    "example": "The fee for an adult is one thousand yen.",
+    "circle": false,
+    "unit": 1,
+    "part": "Read & Think 1"
+  },
+  {
+    "id": 27,
+    "word": "advantage",
+    "pos": "名",
+    "meaning": "有利な立場、利点",
+    "example": "Living near the station is a great advantage.",
+    "circle": false,
+    "unit": 1,
+    "part": "Read & Think 2"
+  },
+  {
+    "id": 28,
+    "word": "adventure",
+    "pos": "名",
+    "meaning": "冒険",
+    "example": "I like books which have a lot of adventure.",
+    "circle": false,
+    "unit": 1,
+    "part": "Read & Think 1"
+  },
+  {
+    "id": 44,
+    "word": "air",
+    "pos": "名",
+    "meaning": "空気、大気",
+    "example": "We need air and water to live.",
+    "circle": false,
+    "unit": 6,
+    "part": "Read & Think 1"
+  },
+  {
+    "id": 59,
+    "word": "already",
+    "pos": "副",
+    "meaning": "すでに、もう",
+    "example": "I have already finished my homework.",
+    "circle": false,
+    "unit": 2,
+    "part": "Part 1"
+  },
+  {
+    "id": 61,
+    "word": "ALT",
+    "pos": "名",
+    "meaning": "外国語指導助手（Assistant Language Teacher の略）",
+    "example": "Our ALT is from America.",
+    "circle": false,
+    "unit": 4,
+    "part": "Read & Think 1"
+  },
+  {
+    "id": 62,
+    "word": "although",
+    "pos": "接",
+    "meaning": "～だけれど",
+    "example": "Although I like dogs, my mother likes cats.",
+    "circle": false,
+    "unit": 6,
+    "part": "Let's Read 3"
+  },
+  {
+    "id": 65,
+    "word": "amazing",
+    "pos": "形",
+    "meaning": "驚くべき、目を見張らせる",
+    "example": "That's amazing!",
+    "circle": false,
+    "unit": 6,
+    "part": "Stage Activity"
+  },
+  {
+    "id": 78,
+    "word": "animation",
+    "pos": "名",
+    "meaning": "動画、アニメーション",
+    "example": "Japanese animation is famous around the world.",
+    "circle": false,
+    "unit": 1,
+    "part": "Read & Think 1"
+  },
+  {
+    "id": 82,
+    "word": "announce",
+    "pos": "動",
+    "meaning": "発表する",
+    "example": "They announced that the train would be late.",
+    "circle": false,
+    "unit": 6,
+    "part": "Stage Activity"
+  },
+  {
+    "id": 88,
+    "word": "anymore",
+    "pos": "副",
+    "meaning": "（否定文・疑問文で）もう～（でない）",
+    "example": "I am not hungry anymore.",
+    "circle": false,
+    "unit": 6,
+    "part": "Let's Read 3"
+  },
+  {
+    "id": 95,
+    "word": "apartment",
+    "pos": "名",
+    "meaning": "アパート、マンション",
+    "example": "I am looking for a nice apartment.",
+    "circle": true,
+    "unit": 4,
+    "part": "Read & Think 1"
+  },
+  {
+    "id": 112,
+    "word": "arm",
+    "pos": "名",
+    "meaning": "腕",
+    "example": "I broke my right arm when I was playing basketball.",
+    "circle": false,
+    "unit": 3,
+    "part": "Let's Read 1"
+  },
+  {
+    "id": 114,
+    "word": "arrest",
+    "pos": "動",
+    "meaning": "逮捕する",
+    "example": "The man was arrested for stealing the money.",
+    "circle": true,
+    "unit": 5,
+    "part": "Read & Think 1"
+  },
+  {
+    "id": 118,
+    "word": "article",
+    "pos": "名",
+    "meaning": "（新聞や雑誌の）記事",
+    "example": "The newspaper article was interesting.",
+    "circle": true,
+    "unit": 3,
+    "part": "Part 2"
+  },
+  {
+    "id": 122,
+    "word": "Asian",
+    "pos": "名・形",
+    "meaning": "アジアの、アジア人（の）",
+    "example": "Many people from Asian countries visit Japan every year.",
+    "circle": false,
+    "unit": 6,
+    "part": "Read & Think 2"
+  },
+  {
+    "id": 134,
+    "word": "attend",
+    "pos": "動",
+    "meaning": "出席する、参加する",
+    "example": "I attended the club meeting.",
+    "circle": false,
+    "unit": 6,
+    "part": "Read & Think 2"
+  },
+  {
+    "id": 144,
+    "word": "author",
+    "pos": "名",
+    "meaning": "作者、作家",
+    "example": "What is the author's message?",
+    "circle": true,
+    "unit": 6,
+    "part": "Let's Read 3"
+  },
+  {
+    "id": 154,
+    "word": "backpack",
+    "pos": "名",
+    "meaning": "リュックサック、バックパック",
+    "example": "I take a backpack when I go hiking.",
+    "circle": true,
+    "unit": 6,
+    "part": "Part 1"
+  },
+  {
+    "id": 167,
+    "word": "ban",
+    "pos": "動",
+    "meaning": "禁止する",
+    "example": "Riding bikes is banned on this street.",
+    "circle": true,
+    "unit": 5,
+    "part": "Read & Think 2"
+  },
+  {
+    "id": 183,
+    "word": "battery",
+    "pos": "名",
+    "meaning": "電池、バッテリー",
+    "example": "This flashlight needs a battery.",
+    "circle": true,
+    "unit": 6,
+    "part": "Let's Read 2"
+  },
+  {
+    "id": 200,
+    "word": "been",
+    "pos": "動",
+    "meaning": "beの過去分詞 ※have been to ～ ～に行ったことがある",
+    "example": "I have been to America twice.",
+    "circle": false,
+    "unit": 1,
+    "part": "Part 1"
+  },
+  {
+    "id": 204,
+    "word": "beginning",
+    "pos": "名",
+    "meaning": "始まり",
+    "example": "We sing English songs at the beginning of each class.",
+    "circle": false,
+    "unit": 3,
+    "part": "Read & Think 1"
+  },
+  {
+    "id": 209,
+    "word": "believe",
+    "pos": "動",
+    "meaning": "信じる、～と思う",
+    "example": "I believe I can do it.",
+    "circle": false,
+    "unit": 6,
+    "part": "Let's Read 3"
+  },
+  {
+    "id": 220,
+    "word": "between",
+    "pos": "前",
+    "meaning": "（２つの）間に（で）",
+    "example": "Hyogo is between Osaka and Okayama.",
+    "circle": false,
+    "unit": 4,
+    "part": "Read & Think 1"
+  },
+  {
+    "id": 221,
+    "word": "beyond",
+    "pos": "前",
+    "meaning": "～の向こうに（へ・で・の）",
+    "example": "My house is just beyond that hill.",
+    "circle": true,
+    "unit": 6,
+    "part": "Read & Think 2"
+  },
+  {
+    "id": 250,
+    "word": "bomb",
+    "pos": "名",
+    "meaning": "爆弾",
+    "example": "Many bombs were dropped on that town.",
+    "circle": false,
+    "unit": 3,
+    "part": "Let's Read 1"
+  },
+  {
+    "id": 256,
+    "word": "border",
+    "pos": "名",
+    "meaning": "国境",
+    "example": "This line is the border between America and Canada.",
+    "circle": false,
+    "unit": 6,
+    "part": "Read & Think 1"
+  },
+  {
+    "id": 259,
+    "word": "born",
+    "pos": "動",
+    "meaning": "（bearの過去分詞） 生まれる ※be born in ～ ～に生まれる",
+    "example": "I was born in Takarazuka.",
+    "circle": false,
+    "unit": 5,
+    "part": "Part 1"
+  },
+  {
+    "id": 272,
+    "word": "Brazil",
+    "pos": "名",
+    "meaning": "ブラジル",
+    "example": "The Olympics were held in Brazil in 2016.",
+    "circle": false,
+    "unit": 6,
+    "part": "Read & Think 2"
+  },
+  {
+    "id": 279,
+    "word": "bright",
+    "pos": "形",
+    "meaning": "（光が）明るい、ぴかぴか（きらきら）光る",
+    "example": "The city was bright even at night.",
+    "circle": false,
+    "unit": 3,
+    "part": "Let's Read 1"
+  },
+  {
+    "id": 281,
+    "word": "British",
+    "pos": "名・形",
+    "meaning": "イギリスの、イギリス人（の）",
+    "example": "The British love tea.",
+    "circle": false,
+    "unit": 5,
+    "part": "Read & Think 1"
+  },
+  {
+    "id": 342,
+    "word": "case",
+    "pos": "名",
+    "meaning": "①ケース、箱\n②場合",
+    "example": "①Put your camera into that black case.\n②In this case, you should think in a different way.",
+    "circle": false,
+    "unit": 4,
+    "part": "Part 1"
+  },
+  {
+    "id": 345,
+    "word": "catch",
+    "pos": "動",
+    "meaning": "捕まえる 【活用】 catch - caught - caught",
+    "example": "I must catch him to talk about the plan.",
+    "circle": false,
+    "unit": 4,
+    "part": "Read & Think 1"
+  },
+  {
+    "id": 355,
+    "word": "century",
+    "pos": "名",
+    "meaning": "世紀、１００年",
+    "example": "He is one of the best singers in the 20th century.",
+    "circle": false,
+    "unit": 3,
+    "part": "Read & Think 1"
+  },
+  {
+    "id": 361,
+    "word": "challenge",
+    "pos": "動・名",
+    "meaning": "挑戦（する）",
+    "example": "Studying in America will be a big challenge for me.",
+    "circle": false,
+    "unit": 3,
+    "part": "Part 1"
+  },
+  {
+    "id": 364,
+    "word": "chance",
+    "pos": "名",
+    "meaning": "機会、チャンス",
+    "example": "I missed the chance to see him.",
+    "circle": false,
+    "unit": 5,
+    "part": "Stage Activity"
+  },
+  {
+    "id": 367,
+    "word": "charge",
+    "pos": "動",
+    "meaning": "充電する",
+    "example": "I have to charge my cellphone.",
+    "circle": false,
+    "unit": 6,
+    "part": "Let's Read 2"
+  },
+  {
+    "id": 369,
+    "word": "chart",
+    "pos": "名",
+    "meaning": "図表",
+    "example": "What can you learn from the chart?",
+    "circle": false,
+    "unit": 6,
+    "part": "Let's Read 2"
+  },
+  {
+    "id": 371,
+    "word": "cheap",
+    "pos": "形",
+    "meaning": "安価な、安い",
+    "example": "The dress was cheap.",
+    "circle": false,
+    "unit": 6,
+    "part": "Let's Read 2"
+  },
+  {
+    "id": 379,
+    "word": "chemical",
+    "pos": "名・形",
+    "meaning": "（名）化学物質 （形）化学の",
+    "example": "My father doesn't use any chemicals on his farm.",
+    "circle": true,
+    "unit": 2,
+    "part": "Read & Think 1"
+  },
+  {
+    "id": 429,
+    "word": "cloth",
+    "pos": "名",
+    "meaning": "布",
+    "example": "I made some masks with cotton cloth.",
+    "circle": true,
+    "unit": 3,
+    "part": "Stage Activity"
+  },
+  {
+    "id": 437,
+    "word": "coat",
+    "pos": "名",
+    "meaning": "（衣類の）コート",
+    "example": "This coat is warm.",
+    "circle": false,
+    "unit": 6,
+    "part": "Read & Think 2"
+  },
+  {
+    "id": 456,
+    "word": "common",
+    "pos": "形",
+    "meaning": "ふつうの、よくある ※in common 共通の",
+    "example": "This is one of the common mistakes.",
+    "circle": false,
+    "unit": 5,
+    "part": "Read & Think 2"
+  },
+  {
+    "id": 460,
+    "word": "company",
+    "pos": "名",
+    "meaning": "会社",
+    "example": "My father works at a car company.",
+    "circle": false,
+    "unit": 2,
+    "part": "Read & Think 1"
+  },
+  {
+    "id": 467,
+    "word": "condition",
+    "pos": "名",
+    "meaning": "状況、状態",
+    "example": "It's not a good idea to play baseball in such bad conditions.",
+    "circle": false,
+    "unit": 2,
+    "part": "Read & Think 2"
+  },
+  {
+    "id": 472,
+    "word": "connect",
+    "pos": "動",
+    "meaning": "つなぐ、つながる",
+    "example": "We are connected by e-mail.",
+    "circle": false,
+    "unit": 6,
+    "part": "Read & Think 1"
+  },
+  {
+    "id": 480,
+    "word": "continue",
+    "pos": "動",
+    "meaning": "続ける、続く",
+    "example": "We ate lunch and then continued our practice.",
+    "circle": false,
+    "unit": 5,
+    "part": "Read & Think 2"
+  },
+  {
+    "id": 481,
+    "word": "control",
+    "pos": "名",
+    "meaning": "制御 ※out of control 制御しきれなくなって",
+    "example": "The robot got out of control.",
+    "circle": false,
+    "unit": 6,
+    "part": "Let's Read 2"
+  },
+  {
+    "id": 484,
+    "word": "convenient",
+    "pos": "形",
+    "meaning": "便利な、都合のいい",
+    "example": "Low-floor buses are convenient for everyone.",
+    "circle": false,
+    "unit": 3,
+    "part": "Stage Activity"
+  },
+  {
+    "id": 493,
+    "word": "corner",
+    "pos": "名",
+    "meaning": "かど",
+    "example": "Turn left at the next corner.",
+    "circle": false,
+    "unit": 4,
+    "part": "Read & Think 1"
+  },
+  {
+    "id": 497,
+    "word": "cotton",
+    "pos": "名",
+    "meaning": "木綿",
+    "example": "A yukata is a summer cotton kimono.",
+    "circle": false,
+    "unit": 2,
+    "part": "Part 1"
+  },
+  {
+    "id": 501,
+    "word": "count",
+    "pos": "動",
+    "meaning": "数える",
+    "example": "I counted the money.",
+    "circle": false,
+    "unit": 6,
+    "part": "Let's Read 3"
+  },
+  {
+    "id": 503,
+    "word": "countryside",
+    "pos": "名",
+    "meaning": "田舎",
+    "example": "I love living in the countryside.",
+    "circle": true,
+    "unit": 6,
+    "part": "Stage Activity"
+  },
+  {
+    "id": 505,
+    "word": "courage",
+    "pos": "名",
+    "meaning": "勇気",
+    "example": "This man had the courage to fight.",
+    "circle": false,
+    "unit": 3,
+    "part": "Let's Read 1"
+  },
+  {
+    "id": 512,
+    "word": "crane",
+    "pos": "名",
+    "meaning": "ツル",
+    "example": "We made a thousand paper cranes for her.",
+    "circle": false,
+    "unit": 3,
+    "part": "Let's Read 1"
+  },
+  {
+    "id": 520,
+    "word": "cross",
+    "pos": "動",
+    "meaning": "（～を）渡る",
+    "example": "We can cross the Akashi Kaikyo Bridge by car.",
+    "circle": false,
+    "unit": 5,
+    "part": "Read & Think 2"
+  },
+  {
+    "id": 524,
+    "word": "cry",
+    "pos": "動",
+    "meaning": "叫ぶ、泣く",
+    "example": "Please stop crying.",
+    "circle": false,
+    "unit": 3,
+    "part": "Let's Read 1"
+  },
+  {
+    "id": 539,
+    "word": "daily",
+    "pos": "形",
+    "meaning": "毎日の、日常の",
+    "example": "Nature has always been a part of our daily lives.",
+    "circle": false,
+    "unit": 6,
+    "part": "Read & Think 2"
+  },
+  {
+    "id": 540,
+    "word": "dam",
+    "pos": "名",
+    "meaning": "ダム",
+    "example": "I enjoyed cycling around the dam with my father.",
+    "circle": true,
+    "unit": 6,
+    "part": "Let's Read 2"
+  },
+  {
+    "id": 541,
+    "word": "damage",
+    "pos": "動",
+    "meaning": "～に損害を与える",
+    "example": "Many houses were damaged by the typhoon.",
+    "circle": false,
+    "unit": 6,
+    "part": "Let's Read 2"
+  },
+  {
+    "id": 544,
+    "word": "dancing",
+    "pos": "名",
+    "meaning": "踊ること",
+    "example": "My brother is good at dancing.",
+    "circle": false,
+    "unit": 0,
+    "part": null
+  },
+  {
+    "id": 545,
+    "word": "danger",
+    "pos": "名",
+    "meaning": "危険",
+    "example": "He told us the dangers of climbing.",
+    "circle": false,
+    "unit": 3,
+    "part": "Read & Think 1"
+  },
+  {
+    "id": 546,
+    "word": "dangerous",
+    "pos": "形",
+    "meaning": "危険な",
+    "example": "Making fireworks is hard and dangerous.",
+    "circle": false,
+    "unit": 6,
+    "part": "Let's Read 2"
+  },
+  {
+    "id": 551,
+    "word": "daughter",
+    "pos": "名",
+    "meaning": "娘",
+    "example": "I saw your daughter at the station last night.",
+    "circle": false,
+    "unit": 6,
+    "part": "Read & Think 1"
+  },
+  {
+    "id": 553,
+    "word": "dead",
+    "pos": "形",
+    "meaning": "死んだ",
+    "example": "The animal doesn't move. It looks dead.",
+    "circle": false,
+    "unit": 3,
+    "part": "Let's Read 1"
+  },
+  {
+    "id": 556,
+    "word": "death",
+    "pos": "名",
+    "meaning": "死、死亡",
+    "example": "It was difficult for me to accept my pet's death.",
+    "circle": false,
+    "unit": 3,
+    "part": "Let's Read 1"
+  },
+  {
+    "id": 557,
+    "word": "debate",
+    "pos": "動・名",
+    "meaning": "討論（する）、ディベート（をする）",
+    "example": "We debated about the future of our town.",
+    "circle": true,
+    "unit": 6,
+    "part": "Stage Activity"
+  },
+  {
+    "id": 560,
+    "word": "decision",
+    "pos": "名",
+    "meaning": "決断",
+    "example": "What do you think of his decision?",
+    "circle": false,
+    "unit": 5,
+    "part": "Read & Think 2"
+  },
+  {
+    "id": 570,
+    "word": "deliver",
+    "pos": "動",
+    "meaning": "配達する",
+    "example": "On her birthday, I will deliver flowers to her house.",
+    "circle": true,
+    "unit": 6,
+    "part": "Let's Read 3"
+  },
+  {
+    "id": 576,
+    "word": "depend",
+    "pos": "動",
+    "meaning": "～による、～次第である ※depend on ～ ～次第だ、～による",
+    "example": "Our plan depends on the weather.",
+    "circle": false,
+    "unit": 6,
+    "part": "Read & Think 2"
+  },
+  {
+    "id": 581,
+    "word": "designer",
+    "pos": "名",
+    "meaning": "デザイナー、設計者",
+    "example": "She is a famous designer in Japan.",
+    "circle": false,
+    "unit": 2,
+    "part": "Part 1"
+  },
+  {
+    "id": 588,
+    "word": "developing",
+    "pos": "形",
+    "meaning": "発展途上の ※developing countries 発展途上国",
+    "example": "In developing countries, some children cannot go to school.",
+    "circle": false,
+    "unit": 2,
+    "part": "Read & Think 2"
+  },
+  {
+    "id": 589,
+    "word": "device",
+    "pos": "名",
+    "meaning": "装置、機器",
+    "example": "There are many useful devices to help our communication.",
+    "circle": true,
+    "unit": 5,
+    "part": "Read & Think 2"
+  },
+  {
+    "id": 608,
+    "word": "disagree",
+    "pos": "動",
+    "meaning": "意見が合わない ※disagree with ～ ～と意見が合わない",
+    "example": "I disagree with you.",
+    "circle": false,
+    "unit": 6,
+    "part": "Stage Activity"
+  },
+  {
+    "id": 611,
+    "word": "disaster",
+    "pos": "名",
+    "meaning": "災害",
+    "example": "It is necessary for us to prepare for disasters.",
+    "circle": false,
+    "unit": 4,
+    "part": "Part 1"
+  },
+  {
+    "id": 613,
+    "word": "discover",
+    "pos": "動",
+    "meaning": "見つける、見いだす",
+    "example": "He discovered electricity.",
+    "circle": false,
+    "unit": 0,
+    "part": null
+  },
+  {
+    "id": 640,
+    "word": "drama",
+    "pos": "名",
+    "meaning": "（テレビの）ドラマ、劇",
+    "example": "I like to watch dramas on TV.",
+    "circle": false,
+    "unit": 1,
+    "part": "Part 1"
+  },
+  {
+    "id": 668,
+    "word": "earthquake",
+    "pos": "名",
+    "meaning": "地震",
+    "example": "There was a big earthquake in Kobe in 1995.",
+    "circle": false,
+    "unit": 4,
+    "part": "Part 2"
+  },
+  {
+    "id": 670,
+    "word": "east",
+    "pos": "名・形・副",
+    "meaning": "東（の、へ）、東方",
+    "example": "The sun rises in the east.",
+    "circle": false,
+    "unit": 4,
+    "part": "Read & Think 1"
+  },
+  {
+    "id": 675,
+    "word": "eco-friendly",
+    "pos": "形",
+    "meaning": "環境にやさしい",
+    "example": "Taking my bag to the supermarket is eco-friendly.",
+    "circle": true,
+    "unit": 2,
+    "part": "Part 2"
+  },
+  {
+    "id": 677,
+    "word": "ecosystem",
+    "pos": "名",
+    "meaning": "生態系",
+    "example": "We should work together to save the ecosystem.",
+    "circle": true,
+    "unit": 3,
+    "part": "Read & Think 2"
+  },
+  {
+    "id": 681,
+    "word": "effective",
+    "pos": "形",
+    "meaning": "効果的な、有効な",
+    "example": "This medicine is very effective against the disease.",
+    "circle": true,
+    "unit": 5,
+    "part": "Read & Think 1"
+  },
+  {
+    "id": 693,
+    "word": "electricity",
+    "pos": "名",
+    "meaning": "電気",
+    "example": "It is difficult to live without electricity.",
+    "circle": false,
+    "unit": 6,
+    "part": "Let's Read 2"
+  },
+  {
+    "id": 694,
+    "word": "electronic",
+    "pos": "形",
+    "meaning": "電子の ※electronic device 電子機器",
+    "example": "Electronic dictionaries are very convenient.",
+    "circle": true,
+    "unit": 5,
+    "part": "Read & Think 2"
+  },
+  {
+    "id": 704,
+    "word": "emergency",
+    "pos": "名",
+    "meaning": "緊急事態、非常時",
+    "example": "Do you know what to do in an emergency?",
+    "circle": false,
+    "unit": 4,
+    "part": "Part 2"
+  },
+  {
+    "id": 706,
+    "word": "encourage",
+    "pos": "動",
+    "meaning": "勇気づける、励ます",
+    "example": "I was encouraged by my classmates.",
+    "circle": false,
+    "unit": 4,
+    "part": "Read & Think 1"
+  },
+  {
+    "id": 708,
+    "word": "endangered",
+    "pos": "形",
+    "meaning": "絶滅寸前の",
+    "example": "We must try to save endangered species.",
+    "circle": true,
+    "unit": 3,
+    "part": "Part 1"
+  },
+  {
+    "id": 710,
+    "word": "energy",
+    "pos": "名",
+    "meaning": "エネルギー",
+    "example": "We use a lot of energy every day.",
+    "circle": false,
+    "unit": 6,
+    "part": "Let's Read 2"
+  },
+  {
+    "id": 728,
+    "word": "essay",
+    "pos": "名",
+    "meaning": "小論文、作文、エッセイ",
+    "example": "I have to finish my essay by next Wednesday.",
+    "circle": true,
+    "unit": 2,
+    "part": "Part 1"
+  },
+  {
+    "id": 738,
+    "word": "ever",
+    "pos": "副",
+    "meaning": "（疑問文・否定文で）今までに、かつて",
+    "example": "Have you ever seen a traditional Japanese festival?",
+    "circle": false,
+    "unit": 1,
+    "part": "Part 2"
+  },
+  {
+    "id": 749,
+    "word": "exchange",
+    "pos": "名",
+    "meaning": "交換",
+    "example": "Our city has a student exchange program with Korea.",
+    "circle": false,
+    "unit": 4,
+    "part": "Read & Think 1"
+  },
+  {
+    "id": 756,
+    "word": "expensive",
+    "pos": "形",
+    "meaning": "（値段が）高い",
+    "example": "The pen I lost was very expensive.",
+    "circle": false,
+    "unit": 5,
+    "part": "Read & Think 2"
+  },
+  {
+    "id": 763,
+    "word": "express",
+    "pos": "動・名",
+    "meaning": "①（動）表現する、言い表す\n②（名）急行、速達",
+    "example": "①It is difficult to express our feelings.\n②I will take the 9 a.m. express to Tokyo.",
+    "circle": false,
+    "unit": 1,
+    "part": "Read & Think 2"
+  },
+  {
+    "id": 771,
+    "word": "fact",
+    "pos": "名",
+    "meaning": "事実、現実 ※in fact 実は",
+    "example": "In fact, I left my textbook at home.",
+    "circle": false,
+    "unit": 6,
+    "part": "Read & Think 2"
+  },
+  {
+    "id": 788,
+    "word": "fashion",
+    "pos": "名",
+    "meaning": "流行、はやり",
+    "example": "That design is this year's fashion.",
+    "circle": false,
+    "unit": 1,
+    "part": "Part 1"
+  },
+  {
+    "id": 795,
+    "word": "feature",
+    "pos": "名",
+    "meaning": "特徴、特長、特質",
+    "example": "One feature of Kobe is its port area.",
+    "circle": true,
+    "unit": 6,
+    "part": "Let's Read 3"
+  },
+  {
+    "id": 806,
+    "word": "few",
+    "pos": "形",
+    "meaning": "※a few ～ 少数の～、少しの～",
+    "example": "The movie began just a few minutes ago.",
+    "circle": false,
+    "unit": 5,
+    "part": "Stage Activity"
+  },
+  {
+    "id": 814,
+    "word": "fight",
+    "pos": "動・名",
+    "meaning": "（動）戦う 【活用】 fight - fought- fought\n（名）戦い",
+    "example": "Let's fight for our right.",
+    "circle": false,
+    "unit": 5,
+    "part": "Part 2"
+  },
+  {
+    "id": 816,
+    "word": "fill",
+    "pos": "動",
+    "meaning": "いっぱいにする、いっぱいになる",
+    "example": "We filled the glass with water.",
+    "circle": false,
+    "unit": 6,
+    "part": "Let's Read 3"
+  },
+  {
+    "id": 819,
+    "word": "finally",
+    "pos": "副",
+    "meaning": "最後に、ついに",
+    "example": "Finally his dream came true.",
+    "circle": false,
+    "unit": 0,
+    "part": null
+  },
+  {
+    "id": 851,
+    "word": "fold",
+    "pos": "動",
+    "meaning": "折る",
+    "example": "I folded the origami paper carefully.",
+    "circle": true,
+    "unit": 3,
+    "part": "Let's Read 1"
+  },
+  {
+    "id": 862,
+    "word": "foreigner",
+    "pos": "名",
+    "meaning": "外国人",
+    "example": "He tried to talk to foreigners in English.",
+    "circle": false,
+    "unit": 1,
+    "part": "Part 2"
+  },
+  {
+    "id": 880,
+    "word": "freely",
+    "pos": "副",
+    "meaning": "自由に",
+    "example": "They couldn't go to school freely in those days.",
+    "circle": false,
+    "unit": 5,
+    "part": "Read & Think 1"
+  },
+  {
+    "id": 906,
+    "word": "gas",
+    "pos": "名",
+    "meaning": "（燃料用の）ガス、ガソリン",
+    "example": "Now we can't live without electricity or gas.",
+    "circle": false,
+    "unit": 6,
+    "part": "Let's Read 2"
+  },
+  {
+    "id": 916,
+    "word": "Germany",
+    "pos": "名",
+    "meaning": "ドイツ",
+    "example": "I came to Japan from Germany last month.",
+    "circle": false,
+    "unit": 6,
+    "part": "Let's Read 3"
+  },
+  {
+    "id": 929,
+    "word": "global",
+    "pos": "形",
+    "meaning": "地球の、地球規模の",
+    "example": "We should talk about global problems.",
+    "circle": false,
+    "unit": 1,
+    "part": "Read & Think 1"
+  },
+  {
+    "id": 931,
+    "word": "globe",
+    "pos": "名",
+    "meaning": "地球、球体",
+    "example": "She has travelled all around the globe.",
+    "circle": true,
+    "unit": 6,
+    "part": "Read & Think 1"
+  },
+  {
+    "id": 962,
+    "word": "greatly",
+    "pos": "副",
+    "meaning": "大いに",
+    "example": "The world has already changed greatly.",
+    "circle": false,
+    "unit": 5,
+    "part": "Part 1"
+  },
+  {
+    "id": 994,
+    "word": "handle",
+    "pos": "動",
+    "meaning": "扱う、処理する",
+    "example": "It is easy to handle this machine.",
+    "circle": true,
+    "unit": 6,
+    "part": "Let's Read 2"
+  },
+  {
+    "id": 999,
+    "word": "happen",
+    "pos": "動",
+    "meaning": "起こる、生じる",
+    "example": "What happened?",
+    "circle": false,
+    "unit": 6,
+    "part": "Let's Read 2"
+  },
+  {
+    "id": 1019,
+    "word": "heat",
+    "pos": "動・名",
+    "meaning": "熱（する）",
+    "example": "Let's wait for a while until the heat goes down.",
+    "circle": false,
+    "unit": 6,
+    "part": "Let's Read 2"
+  },
+  {
+    "id": 1048,
+    "word": "hit",
+    "pos": "動",
+    "meaning": "打つ、当たる 【活用】 hit - hit - hit",
+    "example": "Soon the tsunami will hit the beach.",
+    "circle": false,
+    "unit": 4,
+    "part": "Read & Think 1"
+  },
+  {
+    "id": 1051,
+    "word": "hold",
+    "pos": "動",
+    "meaning": "①持つ、握る、抱く ※hold on （電話を）切らずに待つ\n②開く、開催する 【活用】 hold - held - held",
+    "example": "①I can't hold this box. It's too heavy.\n②The festival is held in October.",
+    "circle": false,
+    "unit": 3,
+    "part": "Let's Read 1"
+  },
+  {
+    "id": 1065,
+    "word": "hope",
+    "pos": "動・名",
+    "meaning": "希望（する）、望む",
+    "example": "I hope you'll enjoy the party.",
+    "circle": false,
+    "unit": 6,
+    "part": "Let's Read 3"
+  },
+  {
+    "id": 1083,
+    "word": "human",
+    "pos": "名・形",
+    "meaning": "人間（の）",
+    "example": "Humans use languages to communicate.",
+    "circle": false,
+    "unit": 3,
+    "part": "Part 1"
+  },
+  {
+    "id": 1084,
+    "word": "human being",
+    "pos": "名",
+    "meaning": "人間（全体）、人類",
+    "example": "Human beings have lived on the earth for a long time.",
+    "circle": true,
+    "unit": 3,
+    "part": "Read & Think 2"
+  },
+  {
+    "id": 1090,
+    "word": "hunting",
+    "pos": "名",
+    "meaning": "狩り",
+    "example": "Hunting was very important for our life a long time ago.",
+    "circle": false,
+    "unit": 3,
+    "part": "Read & Think 1"
+  },
+  {
+    "id": 1102,
+    "word": "image",
+    "pos": "名",
+    "meaning": "像、画像、イメージ",
+    "example": "Images from manga have influenced his designs.",
+    "circle": false,
+    "unit": 5,
+    "part": "Part 1"
+  },
+  {
+    "id": 1103,
+    "word": "imagination",
+    "pos": "名",
+    "meaning": "想像、想像力",
+    "example": "He has a lot of imagination and creates wonderful stories.",
+    "circle": true,
+    "unit": 6,
+    "part": "Let's Read 3"
+  },
+  {
+    "id": 1104,
+    "word": "imagine",
+    "pos": "動",
+    "meaning": "想像する",
+    "example": "It's difficult for me to imagine a big earthquake.",
+    "circle": false,
+    "unit": 6,
+    "part": "Read & Think 1"
+  },
+  {
+    "id": 1106,
+    "word": "impact",
+    "pos": "名",
+    "meaning": "衝撃",
+    "example": "That picture had a big impact on people.",
+    "circle": false,
+    "unit": 2,
+    "part": "Part 2"
+  },
+  {
+    "id": 1113,
+    "word": "include",
+    "pos": "動",
+    "meaning": "含む、含める",
+    "example": "This price includes tax.",
+    "circle": true,
+    "unit": 2,
+    "part": "Read & Think 1"
+  },
+  {
+    "id": 1117,
+    "word": "Indian",
+    "pos": "名・形",
+    "meaning": "インドの、インド人（の）",
+    "example": "I like Indian food very much.",
+    "circle": false,
+    "unit": 5,
+    "part": "Part 1"
+  },
+  {
+    "id": 1121,
+    "word": "industry",
+    "pos": "名",
+    "meaning": "工業",
+    "example": "About 40% of Japanese energy is used in industry.",
+    "circle": false,
+    "unit": 2,
+    "part": "Read & Think 2"
+  },
+  {
+    "id": 1122,
+    "word": "influence",
+    "pos": "動・名",
+    "meaning": "影響（を与える）",
+    "example": "Japanese movies influenced many foreign movies.",
+    "circle": false,
+    "unit": 1,
+    "part": "Read & Think 2"
+  },
+  {
+    "id": 1124,
+    "word": "injure",
+    "pos": "動",
+    "meaning": "傷つける、けがをさせる",
+    "example": "Many people were injured in the accident.",
+    "circle": false,
+    "unit": 3,
+    "part": "Let's Read 1"
+  },
+  {
+    "id": 1125,
+    "word": "injured",
+    "pos": "形",
+    "meaning": "けがをした",
+    "example": "I was injured in a basketball game.",
+    "circle": true,
+    "unit": 3,
+    "part": "Let's Read 1"
+  },
+  {
+    "id": 1129,
+    "word": "instead",
+    "pos": "副",
+    "meaning": "代わりに ※instead of ～ ～の代わりに",
+    "example": "He went to the party instead of me.",
+    "circle": false,
+    "unit": 3,
+    "part": "Stage Activity"
+  },
+  {
+    "id": 1136,
+    "word": "Internet",
+    "pos": "名",
+    "meaning": "インターネット ※on the Internet インターネットで",
+    "example": "You can use the Internet to find the answer.",
+    "circle": false,
+    "unit": 5,
+    "part": "Part 1"
+  },
+  {
+    "id": 1139,
+    "word": "interview",
+    "pos": "動・名",
+    "meaning": "インタビュー（する）、面接（する）",
+    "example": "I'm going to have an interview test tomorrow.",
+    "circle": false,
+    "unit": 2,
+    "part": "Part 1"
+  },
+  {
+    "id": 1142,
+    "word": "introduce",
+    "pos": "動",
+    "meaning": "～を紹介する ※introduce myself to ～ ～に自己紹介する",
+    "example": "I will introduce you to my family.",
+    "circle": false,
+    "unit": 2,
+    "part": "Part 2"
+  },
+  {
+    "id": 1143,
+    "word": "invent",
+    "pos": "動",
+    "meaning": "発明する",
+    "example": "I want to invent something new.",
+    "circle": false,
+    "unit": 6,
+    "part": "Let's Read 2"
+  },
+  {
+    "id": 1145,
+    "word": "inventor",
+    "pos": "名",
+    "meaning": "発明家",
+    "example": "Thomas Edison is the inventor of the light bulb.",
+    "circle": true,
+    "unit": 6,
+    "part": "Let's Read 2"
+  },
+  {
+    "id": 1157,
+    "word": "jail",
+    "pos": "名",
+    "meaning": "刑務所",
+    "example": "He is in jail for stealing a car.",
+    "circle": true,
+    "unit": 5,
+    "part": "Read & Think 1"
+  },
+  {
+    "id": 1175,
+    "word": "judge",
+    "pos": "動",
+    "meaning": "判断する",
+    "example": "Do not judge a person by his clothes.",
+    "circle": false,
+    "unit": 6,
+    "part": "Stage Activity"
+  },
+  {
+    "id": 1196,
+    "word": "kilometer",
+    "pos": "名",
+    "meaning": "キロメートル",
+    "example": "A: How far is the park? B: About five kilometers.",
+    "circle": false,
+    "unit": 5,
+    "part": "Read & Think 2"
+  },
+  {
+    "id": 1217,
+    "word": "lamp",
+    "pos": "名",
+    "meaning": "明かり、ランプ、電気スタンド",
+    "example": "At night, I use a lamp for reading books.",
+    "circle": true,
+    "unit": 6,
+    "part": "Let's Read 2"
+  },
+  {
+    "id": 1229,
+    "word": "law",
+    "pos": "名",
+    "meaning": "法律",
+    "example": "You must obey the law.",
+    "circle": true,
+    "unit": 5,
+    "part": "Read & Think 1"
+  },
+  {
+    "id": 1230,
+    "word": "lawyer",
+    "pos": "名",
+    "meaning": "弁護士",
+    "example": "My brother became a lawyer.",
+    "circle": false,
+    "unit": 5,
+    "part": "Read & Think 1"
+  },
+  {
+    "id": 1232,
+    "word": "lead",
+    "pos": "動",
+    "meaning": "導く、案内する 【活用】 lead - led - led",
+    "example": "I can lead you to Himeji Castle.",
+    "circle": false,
+    "unit": 5,
+    "part": "Read & Think 1"
+  },
+  {
+    "id": 1233,
+    "word": "leader",
+    "pos": "名",
+    "meaning": "指導者、リーダー",
+    "example": "He will be a good leader in the future.",
+    "circle": false,
+    "unit": 5,
+    "part": "Part 1"
+  },
+  {
+    "id": 1243,
+    "word": "less",
+    "pos": "形・副",
+    "meaning": "もっと少ない（く） （littleの比較級） 【活用】 little - less - least",
+    "example": "We have had less rain this year.",
+    "circle": true,
+    "unit": 2,
+    "part": "Read & Think 1"
+  },
+  {
+    "id": 1264,
+    "word": "list",
+    "pos": "名",
+    "meaning": "名簿、リスト",
+    "example": "Please write your name on the list.",
+    "circle": false,
+    "unit": 3,
+    "part": "Part 2"
+  },
+  {
+    "id": 1267,
+    "word": "liter",
+    "pos": "名",
+    "meaning": "リットル",
+    "example": "She drinks two liters of water every day.",
+    "circle": true,
+    "unit": 6,
+    "part": "Let's Read 2"
+  },
+  {
+    "id": 1286,
+    "word": "low",
+    "pos": "形",
+    "meaning": "低い",
+    "example": "That wall is very low.",
+    "circle": false,
+    "unit": 2,
+    "part": "Read & Think 2"
+  },
+  {
+    "id": 1319,
+    "word": "martial arts",
+    "pos": "名",
+    "meaning": "武道、武術（複数形で使う）",
+    "example": "Both judo and kendo are Japanese martial arts.",
+    "circle": true,
+    "unit": 1,
+    "part": "Part 1"
+  },
+  {
+    "id": 1323,
+    "word": "match",
+    "pos": "名",
+    "meaning": "試合",
+    "example": "I didn't win my kendo match yesterday.",
+    "circle": false,
+    "unit": 1,
+    "part": "Read & Think 1"
+  },
+  {
+    "id": 1344,
+    "word": "meeting",
+    "pos": "名",
+    "meaning": "集まり、会議",
+    "example": "There is no club meeting after school today.",
+    "circle": false,
+    "unit": 6,
+    "part": "Read & Think 2"
+  },
+  {
+    "id": 1349,
+    "word": "memorial",
+    "pos": "名・形",
+    "meaning": "（名）記念する物 （形）記念の、追悼の",
+    "example": "There is a memorial for victims of the war in the park.",
+    "circle": true,
+    "unit": 3,
+    "part": "Let's Read 1"
+  },
+  {
+    "id": 1353,
+    "word": "message",
+    "pos": "名",
+    "meaning": "伝えたいこと、メッセージ、伝言\n※leave(take) a message 伝言を残す（受け取る）",
+    "example": "Will you give him a message, please?",
+    "circle": false,
+    "unit": 2,
+    "part": "Part 1"
+  },
+  {
+    "id": 1390,
+    "word": "moreover",
+    "pos": "副",
+    "meaning": "さらに、そのうえ",
+    "example": "He is smart. Moreover, he is kind.",
+    "circle": true,
+    "unit": 2,
+    "part": "Read & Think 2"
+  },
+  {
+    "id": 1398,
+    "word": "movement",
+    "pos": "名",
+    "meaning": "動き、（社会的）運動",
+    "example": "There was a big movement against war.",
+    "circle": false,
+    "unit": 1,
+    "part": "Read & Think 2"
+  },
+  {
+    "id": 1410,
+    "word": "musical",
+    "pos": "名・形",
+    "meaning": "（名）ミュージカル （形）音楽の",
+    "example": "You can see famous musicals in Takarazuka.",
+    "circle": true,
+    "unit": 0,
+    "part": null
+  },
+  {
+    "id": 1423,
+    "word": "national",
+    "pos": "形",
+    "meaning": "国家の、国立の ※national park 国立公園",
+    "example": "Hyogo has San'in Kaigan National Park. It is beautiful.",
+    "circle": false,
+    "unit": 5,
+    "part": "Part 1"
+  },
+  {
+    "id": 1424,
+    "word": "national holiday",
+    "pos": "名",
+    "meaning": "国民の祝日",
+    "example": "Children's Day is a national holiday.",
+    "circle": false,
+    "unit": 5,
+    "part": "Part 1"
+  },
+  {
+    "id": 1425,
+    "word": "native",
+    "pos": "形",
+    "meaning": "その土地に生まれ育った",
+    "example": "You should ask native people about the town.",
+    "circle": false,
+    "unit": 3,
+    "part": "Read & Think 2"
+  },
+  {
+    "id": 1429,
+    "word": "nearby",
+    "pos": "形・副",
+    "meaning": "近くの（に、で）",
+    "example": "My grandparents live in a nearby town.",
+    "circle": true,
+    "unit": 4,
+    "part": "Read & Think 1"
+  },
+  {
+    "id": 1435,
+    "word": "negative",
+    "pos": "形",
+    "meaning": "否定的な",
+    "example": "You should not be so negative about everything.",
+    "circle": true,
+    "unit": 2,
+    "part": "Read & Think 1"
+  },
+  {
+    "id": 1450,
+    "word": "news",
+    "pos": "名",
+    "meaning": "報道、ニュース",
+    "example": "I use the Internet to read and watch English news.",
+    "circle": false,
+    "unit": 4,
+    "part": "Read & Think 1"
+  },
+  {
+    "id": 1471,
+    "word": "northern",
+    "pos": "形",
+    "meaning": "北の、北部地方の",
+    "example": "Tajima is the northern part of Hyogo.",
+    "circle": true,
+    "unit": 3,
+    "part": "Read & Think 1"
+  },
+  {
+    "id": 1481,
+    "word": "nowadays",
+    "pos": "副",
+    "meaning": "今日では",
+    "example": "Nowadays, I take my smartphone everywhere.",
+    "circle": true,
+    "unit": 3,
+    "part": "Read & Think 2"
+  },
+  {
+    "id": 1482,
+    "word": "nuclear",
+    "pos": "形",
+    "meaning": "核の、原子力の",
+    "example": "I'm against nuclear power.",
+    "circle": true,
+    "unit": 3,
+    "part": "Let's Read 1"
+  },
+  {
+    "id": 1499,
+    "word": "officer",
+    "pos": "名",
+    "meaning": "係員、役人 ※police officer 警察官",
+    "example": "I asked an officer the way to the station.",
+    "circle": false,
+    "unit": 5,
+    "part": "Read & Think 2"
+  },
+  {
+    "id": 1503,
+    "word": "oil",
+    "pos": "名",
+    "meaning": "油、石油",
+    "example": "This machine needs oil.",
+    "circle": false,
+    "unit": 3,
+    "part": "Read & Think 1"
+  },
+  {
+    "id": 1523,
+    "word": "ordinary",
+    "pos": "形",
+    "meaning": "ふつうの",
+    "example": "Today was another ordinary day.",
+    "circle": true,
+    "unit": 4,
+    "part": "Read & Think 1"
+  },
+  {
+    "id": 1536,
+    "word": "outside",
+    "pos": "副",
+    "meaning": "外へ（で）",
+    "example": "When you go outside, take your umbrella with you.",
+    "circle": false,
+    "unit": 6,
+    "part": "Let's Read 3"
+  },
+  {
+    "id": 1539,
+    "word": "overseas",
+    "pos": "副",
+    "meaning": "海外へ（で）、外国へ（で）",
+    "example": "Japanese anime goes overseas.",
+    "circle": false,
+    "unit": 6,
+    "part": "Part 1"
+  },
+  {
+    "id": 1542,
+    "word": "Pacific",
+    "pos": "形",
+    "meaning": "太平洋の ※Pacific Ocean 太平洋",
+    "example": "The Pacific Ocean is between Asia and America.",
+    "circle": true,
+    "unit": 3,
+    "part": "Read & Think 1"
+  },
+  {
+    "id": 1547,
+    "word": "paint",
+    "pos": "動",
+    "meaning": "（絵の具で）かく、いろどる",
+    "example": "She can paint pictures very well.",
+    "circle": false,
+    "unit": 6,
+    "part": "Let's Read 3"
+  },
+  {
+    "id": 1580,
+    "word": "peace",
+    "pos": "名",
+    "meaning": "平和",
+    "example": "I am going to talk about war and peace.",
+    "circle": false,
+    "unit": 3,
+    "part": "Let's Read 1"
+  },
+  {
+    "id": 1581,
+    "word": "peaceful",
+    "pos": "形",
+    "meaning": "平和な、おだやかな",
+    "example": "I hope that the world will be peaceful.",
+    "circle": true,
+    "unit": 5,
+    "part": "Read & Think 2"
+  },
+  {
+    "id": 1596,
+    "word": "person",
+    "pos": "名",
+    "meaning": "人",
+    "example": "He is a nice person.",
+    "circle": false,
+    "unit": 5,
+    "part": "Part 1"
+  },
+  {
+    "id": 1630,
+    "word": "plastic bag",
+    "pos": "名",
+    "meaning": "ビニール袋",
+    "example": "Let's recycle our plastic bags!",
+    "circle": true,
+    "unit": 3,
+    "part": "Stage Activity"
+  },
+  {
+    "id": 1660,
+    "word": "population",
+    "pos": "名",
+    "meaning": "人口",
+    "example": "The population of Hyogo is over five million.",
+    "circle": false,
+    "unit": 3,
+    "part": "Read & Think 1"
+  },
+  {
+    "id": 1661,
+    "word": "pork",
+    "pos": "名",
+    "meaning": "豚肉",
+    "example": "Which do you like better, pork or beef?",
+    "circle": true,
+    "unit": 6,
+    "part": "Read & Think 2"
+  },
+  {
+    "id": 1663,
+    "word": "positive",
+    "pos": "形",
+    "meaning": "積極的な、肯定的な、前向きな",
+    "example": "I like your positive way of thinking.",
+    "circle": false,
+    "unit": 1,
+    "part": "Read & Think 1"
+  },
+  {
+    "id": 1679,
+    "word": "prepare",
+    "pos": "動",
+    "meaning": "準備をする ※prepare for ～ ～に備えて準備する",
+    "example": "I have to prepare for the school trip.",
+    "circle": false,
+    "unit": 4,
+    "part": "Part 2"
+  },
+  {
+    "id": 1682,
+    "word": "president",
+    "pos": "名",
+    "meaning": "会長、大統領",
+    "example": "Do you know who is the president of the country?",
+    "circle": true,
+    "unit": 3,
+    "part": "Let's Read 1"
+  },
+  {
+    "id": 1690,
+    "word": "print",
+    "pos": "動・名",
+    "meaning": "印刷（する）",
+    "example": "Do you use a printed dictionary?",
+    "circle": false,
+    "unit": 5,
+    "part": "Part 1"
+  },
+  {
+    "id": 1692,
+    "word": "probably",
+    "pos": "副",
+    "meaning": "おそらく、たぶん",
+    "example": "We will probably win the game.",
+    "circle": true,
+    "unit": 6,
+    "part": "Let's Read 3"
+  },
+  {
+    "id": 1695,
+    "word": "produce",
+    "pos": "動",
+    "meaning": "～を生ずる、生産する",
+    "example": "Toyooka produces good bags.",
+    "circle": false,
+    "unit": 5,
+    "part": "Read & Think 2"
+  },
+  {
+    "id": 1699,
+    "word": "program",
+    "pos": "名",
+    "meaning": "番組（表）、計画、プログラム",
+    "example": "What is your favorite TV program?",
+    "circle": false,
+    "unit": 4,
+    "part": "Read & Think 1"
+  },
+  {
+    "id": 1701,
+    "word": "progress",
+    "pos": "動・名",
+    "meaning": "進歩（する）、発達（する） ※make progress 進歩する",
+    "example": "He made a lot of progress in English.",
+    "circle": true,
+    "unit": 6,
+    "part": "Let's Read 2"
+  },
+  {
+    "id": 1709,
+    "word": "publish",
+    "pos": "動",
+    "meaning": "出版する",
+    "example": "His new novel will be published next month.",
+    "circle": true,
+    "unit": 6,
+    "part": "Let's Read 3"
+  },
+  {
+    "id": 1721,
+    "word": "quality",
+    "pos": "名",
+    "meaning": "品質 ※in quality 質的に",
+    "example": "Many of the goods in 100 yen shops are good quality.",
+    "circle": false,
+    "unit": 1,
+    "part": "Read & Think 1"
+  },
+  {
+    "id": 1728,
+    "word": "quietly",
+    "pos": "副",
+    "meaning": "静かに、黙って",
+    "example": "Children were sitting quietly.",
+    "circle": false,
+    "unit": 3,
+    "part": "Let's Read 1"
+  },
+  {
+    "id": 1730,
+    "word": "quite",
+    "pos": "副",
+    "meaning": "とても、本当に",
+    "example": "Japanese anime is quite popular in foreign countries.",
+    "circle": false,
+    "unit": 6,
+    "part": "Read & Think 2"
+  },
+  {
+    "id": 1741,
+    "word": "rainwater",
+    "pos": "名",
+    "meaning": "雨水",
+    "example": "My grandfather uses rainwater for growing vegetables.",
+    "circle": true,
+    "unit": 6,
+    "part": "Let's Read 2"
+  },
+  {
+    "id": 1744,
+    "word": "rapidly",
+    "pos": "副",
+    "meaning": "速く、急速に",
+    "example": "The temperature will go up rapidly this afternoon.",
+    "circle": true,
+    "unit": 3,
+    "part": "Read & Think 1"
+  },
+  {
+    "id": 1747,
+    "word": "reach",
+    "pos": "動",
+    "meaning": "着く、到着する",
+    "example": "We reached the top of the mountain.",
+    "circle": false,
+    "unit": 3,
+    "part": "Read & Think 2"
+  },
+  {
+    "id": 1750,
+    "word": "ready",
+    "pos": "形",
+    "meaning": "用意（準備）ができて\n※be ready for ～/to ～ ～の（する）用意（準備）ができている",
+    "example": "Are you ready?",
+    "circle": false,
+    "unit": 6,
+    "part": "Read & Think 1"
+  },
+  {
+    "id": 1751,
+    "word": "real",
+    "pos": "形",
+    "meaning": "本当の、本物の",
+    "example": "I saw real gold for the first time.",
+    "circle": false,
+    "unit": 3,
+    "part": "Let's Read 1"
+  },
+  {
+    "id": 1760,
+    "word": "recommend",
+    "pos": "動",
+    "meaning": "勧める",
+    "example": "I recommend this book to learn Japanese cooking.",
+    "circle": true,
+    "unit": 4,
+    "part": "Part 2"
+  },
+  {
+    "id": 1764,
+    "word": "recycle",
+    "pos": "動",
+    "meaning": "再生する、再利用する",
+    "example": "Our town recycles cans and bottles.",
+    "circle": false,
+    "unit": 2,
+    "part": "Part 2"
+  },
+  {
+    "id": 1771,
+    "word": "relate",
+    "pos": "動",
+    "meaning": "関連づける",
+    "example": "Please explain how the two things are related.",
+    "circle": true,
+    "unit": 3,
+    "part": "Read & Think 2"
+  },
+  {
+    "id": 1772,
+    "word": "relationship",
+    "pos": "名",
+    "meaning": "関係",
+    "example": "Our teammates have a good relationship with each other.",
+    "circle": true,
+    "unit": 6,
+    "part": "Read & Think 2"
+  },
+  {
+    "id": 1776,
+    "word": "release",
+    "pos": "動",
+    "meaning": "放出する、（本などを）発売する",
+    "example": "The band will release a new album next month.",
+    "circle": true,
+    "unit": 3,
+    "part": "Read & Think 2"
+  },
+  {
+    "id": 1786,
+    "word": "report",
+    "pos": "動・名",
+    "meaning": "報告（する）、報告書",
+    "example": "Write a report about this problem.",
+    "circle": false,
+    "unit": 5,
+    "part": "Stage Activity"
+  },
+  {
+    "id": 1790,
+    "word": "research",
+    "pos": "動・名",
+    "meaning": "研究（する）、調査（する）",
+    "example": "I'm doing research for my homework.",
+    "circle": false,
+    "unit": 3,
+    "part": "Read & Think 2"
+  },
+  {
+    "id": 1795,
+    "word": "responsible",
+    "pos": "形",
+    "meaning": "責任感のある、責任がある\n※be responsible for ～ ～に対して責任がある",
+    "example": "You should be responsible for yourself.",
+    "circle": true,
+    "unit": 2,
+    "part": "Read & Think 2"
+  },
+  {
+    "id": 1814,
+    "word": "road",
+    "pos": "名",
+    "meaning": "道路、道",
+    "example": "This is the main road of this town.",
+    "circle": false,
+    "unit": 3,
+    "part": "Let's Read 1"
+  },
+  {
+    "id": 1826,
+    "word": "root",
+    "pos": "名",
+    "meaning": "根、根源",
+    "example": "Plants get water through their roots.",
+    "circle": true,
+    "unit": 1,
+    "part": "Read & Think 1"
+  },
+  {
+    "id": 1844,
+    "word": "safe",
+    "pos": "形",
+    "meaning": "安全な",
+    "example": "You must escape to a safe place.",
+    "circle": false,
+    "unit": 4,
+    "part": "Read & Think 1"
+  },
+  {
+    "id": 1845,
+    "word": "safely",
+    "pos": "副",
+    "meaning": "安全に",
+    "example": "I hope you will go back home safely.",
+    "circle": false,
+    "unit": 3,
+    "part": "Read & Think 1"
+  },
+  {
+    "id": 1890,
+    "word": "seem",
+    "pos": "動",
+    "meaning": "～のように見える、思われる",
+    "example": "I don't know her, but she seems kind.",
+    "circle": true,
+    "unit": 6,
+    "part": "Stage Activity"
+  },
+  {
+    "id": 1903,
+    "word": "service",
+    "pos": "名",
+    "meaning": "サービス、公共事業",
+    "example": "The service at this restaurant is wonderful.",
+    "circle": true,
+    "unit": 6,
+    "part": "Read & Think 1"
+  },
+  {
+    "id": 1911,
+    "word": "several",
+    "pos": "形",
+    "meaning": "いくつかの、いく人かの",
+    "example": "There are several sushi restaurants in this town.",
+    "circle": false,
+    "unit": 4,
+    "part": "Read & Think 1"
+  },
+  {
+    "id": 1912,
+    "word": "shade",
+    "pos": "名",
+    "meaning": "ブラインド",
+    "example": "The man closed the shade on the train.",
+    "circle": true,
+    "unit": 3,
+    "part": "Let's Read 1"
+  },
+  {
+    "id": 1925,
+    "word": "shelter",
+    "pos": "名",
+    "meaning": "避難所、（雨、危険、攻撃からの）避難、保護",
+    "example": "Our school becomes a shelter in an emergency.",
+    "circle": true,
+    "unit": 4,
+    "part": "Part 1"
+  },
+  {
+    "id": 1929,
+    "word": "shock",
+    "pos": "動・名",
+    "meaning": "（動）衝撃を与える （名）（精神的な）ショック",
+    "example": "The news shocked people.",
+    "circle": false,
+    "unit": 3,
+    "part": "Read & Think 1"
+  },
+  {
+    "id": 1930,
+    "word": "shocked",
+    "pos": "形",
+    "meaning": "ショックを受けた",
+    "example": "I was shocked when I heard the news.",
+    "circle": true,
+    "unit": 3,
+    "part": "Read & Think 1"
+  },
+  {
+    "id": 1947,
+    "word": "side",
+    "pos": "名",
+    "meaning": "横、わき、側面",
+    "example": "Please stand on the right side.",
+    "circle": false,
+    "unit": 0,
+    "part": null
+  },
+  {
+    "id": 1957,
+    "word": "since",
+    "pos": "前・接",
+    "meaning": "～から（ずっと）、～以来（ずっと）",
+    "example": "I have played the guitar since I was eight.",
+    "circle": false,
+    "unit": 2,
+    "part": "Part 2"
+  },
+  {
+    "id": 1981,
+    "word": "sky",
+    "pos": "名",
+    "meaning": "空",
+    "example": "A bird is flying in the sky.",
+    "circle": false,
+    "unit": 3,
+    "part": "Let's Read 1"
+  },
+  {
+    "id": 1982,
+    "word": "sleep",
+    "pos": "動・名",
+    "meaning": "（動）眠る、睡眠をとる 【活用】 sleep - slept - slept\n（名）眠り、睡眠",
+    "example": "Did you sleep well last night?",
+    "circle": false,
+    "unit": 2,
+    "part": "Part 1"
+  },
+  {
+    "id": 1990,
+    "word": "smartphone",
+    "pos": "名",
+    "meaning": "スマートフォン",
+    "example": "I often take photos with my smartphone.",
+    "circle": true,
+    "unit": 6,
+    "part": "Let's Read 2"
+  },
+  {
+    "id": 2018,
+    "word": "solve",
+    "pos": "動",
+    "meaning": "解決する",
+    "example": "There are three ways to solve the problem.",
+    "circle": false,
+    "unit": 6,
+    "part": "Let's Read 2"
+  },
+  {
+    "id": 2028,
+    "word": "son",
+    "pos": "名",
+    "meaning": "息子",
+    "example": "Our teacher has two sons.",
+    "circle": false,
+    "unit": 6,
+    "part": "Read & Think 1"
+  },
+  {
+    "id": 2059,
+    "word": "spirit",
+    "pos": "名",
+    "meaning": "心、精神、気力、勇気",
+    "example": "This is our school sprit.",
+    "circle": false,
+    "unit": 6,
+    "part": "Let's Read 3"
+  },
+  {
+    "id": 2074,
+    "word": "stand",
+    "pos": "動・名",
+    "meaning": "①（動）立つ、立っている 【活用】 stand - stood - stood\n②（名）（物などを置く）台",
+    "example": "①Please stand up.\n②I bought a nice book stand.",
+    "circle": false,
+    "unit": 5,
+    "part": "Read & Think 1"
+  },
+  {
+    "id": 2085,
+    "word": "steam",
+    "pos": "動・名",
+    "meaning": "（動）湯気を立てる （名）蒸気",
+    "example": "In Kinosaki, you can see steam from the bath houses.",
+    "circle": true,
+    "unit": 6,
+    "part": "Let's Read 2"
+  },
+  {
+    "id": 2095,
+    "word": "store",
+    "pos": "名",
+    "meaning": "店",
+    "example": "There are a lot of stores along this street.",
+    "circle": false,
+    "unit": 4,
+    "part": "Part 1"
+  },
+  {
+    "id": 2121,
+    "word": "such",
+    "pos": "形",
+    "meaning": "このような、そのような ※such as ～ 例えば～のような",
+    "example": "Thank you for such a wonderful present.",
+    "circle": false,
+    "unit": 2,
+    "part": "Read & Think 1"
+  },
+  {
+    "id": 2138,
+    "word": "sunshine",
+    "pos": "名",
+    "meaning": "日光",
+    "example": "You need a hat because the sunshine is strong.",
+    "circle": true,
+    "unit": 6,
+    "part": "Let's Read 2"
+  },
+  {
+    "id": 2140,
+    "word": "support",
+    "pos": "動・名",
+    "meaning": "支持（する）、支援（する）",
+    "example": "Some dogs support blind people.",
+    "circle": false,
+    "unit": 4,
+    "part": "Read & Think 1"
+  },
+  {
+    "id": 2147,
+    "word": "surround",
+    "pos": "動",
+    "meaning": "囲む、取り巻く",
+    "example": "Japan is surrounded by the sea.",
+    "circle": false,
+    "unit": 6,
+    "part": "Read & Think 2"
+  },
+  {
+    "id": 2149,
+    "word": "survive",
+    "pos": "動",
+    "meaning": "生き残る",
+    "example": "They survived two wars.",
+    "circle": false,
+    "unit": 3,
+    "part": "Part 1"
+  },
+  {
+    "id": 2176,
+    "word": "taste",
+    "pos": "動・名",
+    "meaning": "①（動）～な味がする\n②（名）味、味覚",
+    "example": "①The cake tastes delicious.\n②This orange has a bitter taste.",
+    "circle": false,
+    "unit": 1,
+    "part": "Read & Think 2"
+  },
+  {
+    "id": 2178,
+    "word": "tax",
+    "pos": "名",
+    "meaning": "税、税金",
+    "example": "Everyone needs to pay tax.",
+    "circle": true,
+    "unit": 5,
+    "part": "Read & Think 2"
+  },
+  {
+    "id": 2201,
+    "word": "text",
+    "pos": "名",
+    "meaning": "本文、テキスト",
+    "example": "Please read the text aloud.",
+    "circle": true,
+    "unit": 5,
+    "part": "Read & Think 2"
+  },
+  {
+    "id": 2203,
+    "word": "Thailand",
+    "pos": "名",
+    "meaning": "タイ",
+    "example": "Many Japanese people live in Thailand.",
+    "circle": false,
+    "unit": 6,
+    "part": "Read & Think 2"
+  },
+  {
+    "id": 2208,
+    "word": "theater",
+    "pos": "名",
+    "meaning": "劇場",
+    "example": "Let's go to a movie theater.",
+    "circle": false,
+    "unit": 6,
+    "part": "Let's Read 3"
+  },
+  {
+    "id": 2231,
+    "word": "thousand",
+    "pos": "名・形",
+    "meaning": "１，０００（の） ※thousands of ～ 何千もの～",
+    "example": "A: How much is this? B: It's one thousand yen.",
+    "circle": false,
+    "unit": 5,
+    "part": "Read & Think 1"
+  },
+  {
+    "id": 2267,
+    "word": "tough",
+    "pos": "形",
+    "meaning": "たくましい、丈夫な、困難な、難しい",
+    "example": "Naomi Uemura was tough and climbed many high mountains.",
+    "circle": true,
+    "unit": 5,
+    "part": "Part 2"
+  },
+  {
+    "id": 2271,
+    "word": "toward",
+    "pos": "前",
+    "meaning": "～の方へ、～に向かって",
+    "example": "The train is going toward Osaka.",
+    "circle": true,
+    "unit": 4,
+    "part": "Read & Think 1"
+  },
+  {
+    "id": 2275,
+    "word": "toy",
+    "pos": "名",
+    "meaning": "おもちゃ",
+    "example": "Kendama is a Japanese toy.",
+    "circle": false,
+    "unit": 6,
+    "part": "Let's Read 3"
+  },
+  {
+    "id": 2278,
+    "word": "trade",
+    "pos": "名",
+    "meaning": "貿易、取引",
+    "example": "Japan developed through trade with foreign countries.",
+    "circle": true,
+    "unit": 6,
+    "part": "Read & Think 2"
+  },
+  {
+    "id": 2300,
+    "word": "trouble",
+    "pos": "名",
+    "meaning": "面倒、困難、悩み ※be in trouble 困っている、悩んでいる",
+    "example": "I am in trouble now.",
+    "circle": false,
+    "unit": 3,
+    "part": "Part 1"
+  },
+  {
+    "id": 2337,
+    "word": "unfair",
+    "pos": "形",
+    "meaning": "不公平な、不正な",
+    "example": "My brother ate all of the cakes. It was unfair!",
+    "circle": true,
+    "unit": 5,
+    "part": "Read & Think 1"
+  },
+  {
+    "id": 2347,
+    "word": "until",
+    "pos": "前・接",
+    "meaning": "～（する）まで",
+    "example": "I will not go to bed until I finish this homework.",
+    "circle": false,
+    "unit": 6,
+    "part": "Let's Read 3"
+  },
+  {
+    "id": 2348,
+    "word": "unusual",
+    "pos": "形",
+    "meaning": "ふつうでない、めずらしい",
+    "example": "The weather is very unusual this year.",
+    "circle": true,
+    "unit": 6,
+    "part": "Let's Read 3"
+  },
+  {
+    "id": 2378,
+    "word": "violence",
+    "pos": "名",
+    "meaning": "暴力",
+    "example": "I am sad to see a lot of violence on TV.",
+    "circle": true,
+    "unit": 5,
+    "part": "Part 1"
+  },
+  {
+    "id": 2382,
+    "word": "visitor",
+    "pos": "名",
+    "meaning": "訪問者、訪問客",
+    "example": "Japan has many visitors from foreign countries.",
+    "circle": false,
+    "unit": 6,
+    "part": "Let's Read 3"
+  },
+  {
+    "id": 2394,
+    "word": "war",
+    "pos": "名",
+    "meaning": "戦争、戦い",
+    "example": "People were happy when the war ended.",
+    "circle": false,
+    "unit": 3,
+    "part": "Let's Read 1"
+  },
+  {
+    "id": 2404,
+    "word": "wave",
+    "pos": "動・名",
+    "meaning": "①（動）手を振る\n②（名）波",
+    "example": "①The students waved to us from their bus.\n②The big waves crashed against the rocks.",
+    "circle": false,
+    "unit": 6,
+    "part": "Let's Read 2"
+  },
+  {
+    "id": 2407,
+    "word": "weak",
+    "pos": "形",
+    "meaning": "弱い、かすかな",
+    "example": "I heard a weak voice.",
+    "circle": false,
+    "unit": 3,
+    "part": "Let's Read 1"
+  },
+  {
+    "id": 2424,
+    "word": "whale",
+    "pos": "名",
+    "meaning": "クジラ",
+    "example": "The whale is the largest animal on earth.",
+    "circle": true,
+    "unit": 3,
+    "part": "Read & Think 1"
+  },
+  {
+    "id": 2431,
+    "word": "while",
+    "pos": "接・名",
+    "meaning": "（～する）間に ※ for a while しばらくの間",
+    "example": "I will sing the song while you are playing the piano.",
+    "circle": false,
+    "unit": 3,
+    "part": "Let's Read 1"
+  },
+  {
+    "id": 2444,
+    "word": "wind",
+    "pos": "名",
+    "meaning": "風",
+    "example": "We can use the wind to make electricity.",
+    "circle": false,
+    "unit": 6,
+    "part": "Let's Read 2"
+  },
+  {
+    "id": 2447,
+    "word": "wing",
+    "pos": "名",
+    "meaning": "翼",
+    "example": "That bird has big wings.",
+    "circle": false,
+    "unit": 6,
+    "part": "Let's Read 3"
+  },
+  {
+    "id": 2448,
+    "word": "winner",
+    "pos": "名",
+    "meaning": "勝つ（勝った）人、勝利者",
+    "example": "I was a winner at the game.",
+    "circle": false,
+    "unit": 6,
+    "part": "Stage Activity"
+  },
+  {
+    "id": 2464,
+    "word": "worker",
+    "pos": "名",
+    "meaning": "労働者 ※office worker 会社員",
+    "example": "My father is an office worker.",
+    "circle": false,
+    "unit": 2,
+    "part": "Read & Think 2"
+  },
+  {
+    "id": 2467,
+    "word": "worldwide",
+    "pos": "副",
+    "meaning": "世界中で（に）",
+    "example": "The song is loved worldwide.",
+    "circle": true,
+    "unit": 6,
+    "part": "Let's Read 3"
+  },
+  {
+    "id": 2474,
+    "word": "wrap",
+    "pos": "動",
+    "meaning": "包む、包装する",
+    "example": "Could you wrap it for me?",
+    "circle": false,
+    "unit": 3,
+    "part": "Stage Activity"
+  },
+  {
+    "id": 2490,
+    "word": "yet",
+    "pos": "副",
+    "meaning": "①（否定文で）まだ～（しない） ※not ～ yet まだ～していない\n②（肯定の疑問文で）もう～したか",
+    "example": "①I haven’t finished my homework yet.\n②Have you finished your homework yet?",
+    "circle": false,
+    "unit": 2,
+    "part": "Part 1"
+  }
+]

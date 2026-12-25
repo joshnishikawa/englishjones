@@ -1,0 +1,591 @@
+<%- include('../../head'); -%>
+<style>
+  html, body {
+    height: 100%;
+    margin: 0;
+    background: #f6f8fa;
+  }
+  .speak-page {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+  @media (min-width: 768px) {
+    .speak-page {
+      height: 100dvh;
+      overflow: hidden;
+    }
+  }
+  .speak-main {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.75rem 1rem;
+    min-height: 0;
+  }
+  .speak-shell {
+    width: 100%;
+    max-width: 1040px;
+  }
+  .speak-card {
+    background: #fff;
+    border: 1px solid #dee2e6;
+    border-radius: 1rem;
+    padding: 1.5rem 1.75rem;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  }
+  .speak-prompt {
+    text-align: center;
+    padding-bottom: 1.25rem;
+    margin-bottom: 1.25rem;
+    border-bottom: 1px solid #eef2f6;
+  }
+  .speak-meaning {
+    font-size: 1.25rem;
+    color: #0d6efd;
+    white-space: pre-line;
+    margin-bottom: 0.5rem;
+  }
+  .speak-target {
+    font-size: clamp(1.6rem, 3.2vw, 2.35rem);
+    font-weight: 700;
+    line-height: 1.35;
+    color: #1e293b;
+  }
+  .speak-target.sentence-mode {
+    font-size: clamp(1.3rem, 2.4vw, 1.85rem);
+  }
+  .speak-target.is-hidden-target .target-tok:not(.matched) {
+    background: #e2e8f0;
+    color: transparent;
+    border-radius: 0.3rem;
+    cursor: pointer;
+    user-select: none;
+    padding: 0 0.25rem;
+  }
+  .speak-target.is-hidden-target .target-tok.peeked {
+    background: #fff3cd;
+    color: #1e293b;
+  }
+  .target-tok {
+    display: inline-block;
+    margin: 0 0.14rem;
+    padding: 0 0.15rem;
+    border-radius: 0.3rem;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .target-tok.matched {
+    background: #d1e7dd;
+    color: #0f5132;
+  }
+
+  .speak-panel {
+    background: #f8fafc;
+    border: 1px solid #e9ecef;
+    border-radius: 0.75rem;
+    padding: 0.9rem 1rem;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+  .listen-bar {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 0.65rem;
+    border-radius: 999px;
+    background: #eef2f7;
+    border: 2px solid transparent;
+    transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .listen-bar.listen-hint {
+    background: #fff3cd;
+    border-color: #f59e0b;
+    animation: listenPulse 1.5s infinite;
+  }
+  @keyframes listenPulse {
+    0%   { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.55); }
+    70%  { box-shadow: 0 0 0 14px rgba(245, 158, 11, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+  }
+  .listen-hint-msg {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #b45309;
+    min-height: 1.2rem;
+    margin-top: 0.45rem;
+  }
+
+  .mic-btn {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.12s ease, box-shadow 0.2s ease;
+  }
+  .mic-btn.is-listening {
+    animation: micPulse 1.4s infinite;
+  }
+  @keyframes micPulse {
+    0%   { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.5); }
+    70%  { box-shadow: 0 0 0 16px rgba(220, 53, 69, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0); }
+  }
+
+  .transcript-box {
+    min-height: 2.2rem;
+    font-size: 0.98rem;
+    color: #495057;
+    word-break: break-word;
+  }
+  .feedback-banner {
+    min-height: 1.75rem;
+    font-size: 1.15rem;
+    font-weight: 700;
+  }
+</style>
+
+<div class="speak-page">
+  <div class="d-flex justify-content-between">
+    <div class="d-flex align-items-center">
+      <%- include('../../menu/item_speak'); -%>
+    </div>
+
+    <div style="position:absolute;right:0;">
+      <%- include('../../menu/activity_select', { activity: 'speak' }); -%>
+
+      <button id="home" class="btn btn-sm btn-outline-secondary p-0"
+        onclick="location.href='<%= query.teacher ? '/teachers/habatan' : '/habatan' %>'">
+        <i class="material-icons">home</i>
+      </button>
+    </div>
+  </div>
+
+  <div class="speak-main">
+    <div class="speak-shell">
+      <div id="unsupportedAlert" class="alert alert-warning d-none mb-3">
+        <%- __('activity.speak.unsupported') %>
+      </div>
+
+      <!-- START / RESULTS SCREEN -->
+      <div id="info" class="speak-card text-center">
+        <div class="display-4 YM text-success mb-2"><%- __('activity.speak.title') %></div>
+        <p class="text-muted mb-3"><%- __('activity.speak.1') %></p>
+
+        <div id="result" class="mb-3 d-none"></div>
+
+        <div class="d-flex flex-wrap justify-content-center align-items-center gap-3 mb-4">
+          <div id="mode-toggle" class="btn-group" role="group">
+            <input type="radio" class="btn-check" name="speakMode" id="modeWords" value="words" checked>
+            <label class="btn btn-outline-success" for="modeWords"><%- __('activity.speak.wordsMode') %></label>
+
+            <input type="radio" class="btn-check" name="speakMode" id="modeSentences" value="sentences">
+            <label class="btn btn-outline-success" for="modeSentences"><%- __('activity.speak.sentencesMode') %></label>
+          </div>
+
+          <div class="form-check text-start mb-0">
+            <input class="form-check-input" type="checkbox" id="hideEnglish">
+            <label class="form-check-label" for="hideEnglish"><%- __('activity.speak.hideEnglish') %></label>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-center gap-2">
+          <button id="start" class="btn btn-lg btn-success px-4">START</button>
+          <button id="retrySkipped" class="btn btn-lg btn-outline-warning d-none"><%- __('activity.speak.practiceSkipped') %></button>
+        </div>
+      </div>
+
+      <!-- ACTIVE PRACTICE SCREEN (Landscape 3-zone bar under prompt) -->
+      <div id="content" class="d-none">
+        <div class="speak-card position-relative">
+          <span id="progress" class="badge text-bg-success fs-6 YM position-absolute top-0 start-0 m-3 d-none">1 / 1</span>
+          <div class="speak-prompt">
+            <div id="meaning" class="speak-meaning"></div>
+            <div id="target" class="speak-target"></div>
+          </div>
+
+          <div class="row g-3 align-items-stretch">
+            <!-- Left: Listen Controls -->
+            <div class="col-md-4">
+              <div class="speak-panel">
+                <div id="listenBar" class="listen-bar">
+                  <button id="btn-listen" type="button" class="btn btn-primary rounded-pill px-3 d-inline-flex align-items-center gap-1 fw-semibold">
+                    <i class="material-icons" style="font-size:1.2rem;">volume_up</i>
+                    <span><%- __('activity.speak.listen') %></span>
+                  </button>
+                  <button id="btn-listen-slow" type="button" class="btn btn-outline-primary rounded-pill px-3 fw-semibold d-none">
+                    <%- __('activity.speak.slow') %>
+                  </button>
+                </div>
+                <div id="listenHintMsg" class="listen-hint-msg"></div>
+              </div>
+            </div>
+
+            <!-- Center: Microphone -->
+            <div class="col-md-4">
+              <div class="speak-panel">
+                <button id="micToggle" type="button" class="btn btn-success mic-btn" title="<%- __('activity.speak.micStart') %>">
+                  <i class="material-icons" style="font-size:2.1rem;">mic</i>
+                </button>
+                <div id="micStatus" class="small text-muted mt-2"></div>
+              </div>
+            </div>
+
+            <!-- Right: Transcript, Feedback & Skip/Next -->
+            <div class="col-md-4">
+              <div class="speak-panel justify-content-between">
+                <div class="transcript-box">
+                  <div class="text-muted small"><%- __('activity.speak.heard') %></div>
+                  <div id="speechTranscript" class="fw-semibold"></div>
+                </div>
+                <div id="feedback" class="feedback-banner text-success my-1"></div>
+                <div class="d-flex justify-content-center gap-2 mt-1">
+                  <button id="btn-skip" type="button" class="btn btn-sm btn-outline-secondary px-3">
+                    <%- __('activity.speak.skip') %>
+                  </button>
+                  <button id="btn-next" type="button" class="btn btn-sm btn-success px-3 d-none">
+                    <%- __('activity.speak.next') %> &rarr;
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+$(function () {
+  $("form button[type=submit]").hide();
+
+  const originalDeck = <%- JSON.stringify(deck) %> || [];
+  const hasSentences = originalDeck.some((d) => d.example && d.example.trim().length > 0);
+  if (!hasSentences) {
+    $("#mode-toggle").hide();
+  }
+
+  let mode = 'words';
+  let hideEnglish = false;
+  let deck = [];
+  let current = null;
+  let targetWords = [];
+  let matchedSet = new Set();
+  let mastered = 0;
+  let skippedList = [];
+  let cardSolved = false;
+  let activeAudio = null;
+  let voice = null;
+  let wasListeningBeforeAudio = false;
+  let failedAttempts = 0;
+  let hintTimer = null;
+
+  const TXT_LISTENING = <%- JSON.stringify(__('activity.speak.listening')) %>;
+  const TXT_MIC_START = <%- JSON.stringify(__('activity.speak.micStart')) %>;
+  const TXT_GREAT = <%- JSON.stringify(__('activity.speak.great')) %>;
+  const TXT_MASTERED = <%- JSON.stringify(__('activity.speak.mastered')) %>;
+  const TXT_SKIPPED = <%- JSON.stringify(__('activity.speak.skipped')) %>;
+  const TXT_NEED_HINT = <%- JSON.stringify(__('activity.speak.needHint')) %>;
+
+  function showListenHint() {
+    if (cardSolved || !current) return;
+    $("#listenBar").addClass('listen-hint');
+    $("#listenHintMsg").text(TXT_NEED_HINT);
+  }
+
+  function clearListenHint() {
+    if (hintTimer) {
+      clearTimeout(hintTimer);
+      hintTimer = null;
+    }
+    $("#listenBar").removeClass('listen-hint');
+    $("#listenHintMsg").text('');
+  }
+
+  function scheduleListenHint() {
+    if (hintTimer) clearTimeout(hintTimer);
+    hintTimer = setTimeout(() => {
+      showListenHint();
+    }, 8000);
+  }
+
+  function cleanTextForSpeech(str) {
+    return String(str || '')
+      .replace(/[①②③④⑤]/g, '')
+      .replace(/\b[AB]:\s*/g, '')
+      .replace(/\([^)]*\)/g, '')
+      .replace(/\n+/g, ' ')
+      .trim();
+  }
+
+  function normalizeTokens(str) {
+    return cleanTextForSpeech(str)
+      .toLowerCase()
+      .replace(/['’]/g, '')
+      .replace(/[^a-z0-9\s]/g, ' ')
+      .split(/\s+/)
+      .filter(Boolean);
+  }
+
+  function getTargetText(item) {
+    if (mode === 'sentences' && item.example) {
+      return cleanTextForSpeech(item.example);
+    }
+    return cleanTextForSpeech(item.word);
+  }
+
+  function renderTarget() {
+    const raw = getTargetText(current);
+    const displayTokens = raw.split(/\s+/).filter(Boolean);
+    targetWords = displayTokens.map((tok) => normalizeTokens(tok)[0] || tok.toLowerCase());
+    matchedSet = new Set();
+
+    const $target = $("#target");
+    $target.toggleClass('sentence-mode', mode === 'sentences');
+    $target.toggleClass('is-hidden-target', hideEnglish);
+    $target.empty();
+
+    displayTokens.forEach((tok, idx) => {
+      const $span = $(`<span class="target-tok" data-idx="${idx}"></span>`).text(tok);
+      $target.append($span);
+    });
+  }
+
+  function stopAudio() {
+    if (activeAudio) {
+      activeAudio.pause();
+      activeAudio = null;
+    }
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  }
+
+  function playModel(rate) {
+    if (!current) return;
+    stopAudio();
+
+    wasListeningBeforeAudio = voice && voice.isListening;
+    if (wasListeningBeforeAudio) voice.stop();
+
+    const resumeMic = () => {
+      if (wasListeningBeforeAudio && !cardSolved && voice) {
+        wasListeningBeforeAudio = false;
+        voice.start();
+      }
+    };
+
+    const audioUrl = current.id
+      ? `/audio/habatan/${mode === 'sentences' ? 's' : 'w'}_${current.id}.mp3`
+      : null;
+
+    const fallback = () => {
+      if (!('speechSynthesis' in window)) return resumeMic();
+      const utter = new SpeechSynthesisUtterance(getTargetText(current));
+      utter.lang = 'en-US';
+      utter.rate = rate === 0.5 ? 0.5 : 0.92;
+      utter.onend = resumeMic;
+      utter.onerror = resumeMic;
+      window.speechSynthesis.speak(utter);
+    };
+
+    if (audioUrl) {
+      const audio = new Audio(audioUrl);
+      audio.playbackRate = rate;
+      audio.preservesPitch = true;
+      activeAudio = audio;
+      audio.addEventListener('ended', () => {
+        if (activeAudio === audio) activeAudio = null;
+        resumeMic();
+      });
+      audio.addEventListener('error', () => {
+        if (activeAudio === audio) activeAudio = null;
+        fallback();
+      });
+      audio.play().catch(() => {
+        if (activeAudio === audio) activeAudio = null;
+        fallback();
+      });
+    } else {
+      fallback();
+    }
+  }
+
+  function checkSpeech(transcript, isFinal) {
+    if (!current || cardSolved) return;
+    const spoken = normalizeTokens(transcript);
+    if (!spoken.length) return;
+
+    const spokenSet = new Set(spoken);
+    const spokenJoined = spoken.join(' ');
+
+    targetWords.forEach((tw, idx) => {
+      if (matchedSet.has(idx)) return;
+      if (spokenSet.has(tw) || (tw.length >= 4 && spokenJoined.includes(tw))) {
+        matchedSet.add(idx);
+        $(`#target .target-tok[data-idx="${idx}"]`).addClass('matched');
+      }
+    });
+
+    const total = targetWords.length;
+    const ratio = total > 0 ? matchedSet.size / total : 0;
+    const allMatched = total > 0 && matchedSet.size === total;
+    const lastWordMatched = total > 0 && matchedSet.has(total - 1);
+
+    const passed = mode === 'sentences'
+      ? (allMatched || (isFinal && ((ratio >= 0.85 && lastWordMatched) || ratio >= 0.9)))
+      : allMatched;
+
+    if (passed) {
+      cardSolved = true;
+      clearListenHint();
+      mastered++;
+      $("#target .target-tok").addClass('matched');
+      $("#feedback").text(TXT_GREAT);
+      $("#btn-next").removeClass('d-none');
+      $("#btn-skip").addClass('d-none');
+      if (voice && voice.isListening) voice.stop();
+      setTimeout(() => {
+        if (cardSolved) nextCard();
+      }, 900);
+    } else if (isFinal) {
+      failedAttempts++;
+      if (failedAttempts >= 2) {
+        showListenHint();
+      }
+    }
+  }
+
+  function initVoice() {
+    if (voice) return;
+    voice = new SpeechController({
+      transcriptEl: '#speechTranscript',
+      unsupportedAlert: '#unsupportedAlert',
+      lang: 'en-US',
+      continuous: true,
+      interimResults: true,
+      onInterim: (text) => {
+        checkSpeech(text, false);
+      },
+      onResult: (text) => {
+        checkSpeech(text, true);
+      },
+      onStatusChange: (status) => {
+        const listening = status === 'listening';
+        $("#micToggle")
+          .removeClass('btn-outline-primary btn-primary')
+          .toggleClass('is-listening btn-danger', listening)
+          .toggleClass('btn-success', !listening);
+        $("#micToggle i").text(listening ? 'stop' : 'mic');
+        $("#micStatus").text(listening ? TXT_LISTENING : TXT_MIC_START);
+      }
+    });
+  }
+
+  $("#micToggle").on('click', () => {
+    initVoice();
+    if (voice.isListening) voice.stop();
+    else voice.start();
+  });
+
+  function showCard() {
+    stopAudio();
+    clearListenHint();
+    failedAttempts = 0;
+    cardSolved = false;
+    $("#speechTranscript").text('');
+    $("#feedback").text('');
+    $("#btn-next").addClass('d-none');
+    $("#btn-skip").removeClass('d-none');
+
+    if (deck.length === 0) {
+      showResults();
+      return;
+    }
+
+    current = deck.pop();
+    const total = mastered + skippedList.length + deck.length + 1;
+    const idx = mastered + skippedList.length + 1;
+    $("#progress").text(`${idx} / ${total}`).removeClass('d-none');
+    $("#meaning").text(current.meaning || '');
+    $("#btn-listen-slow").toggleClass('d-none', mode !== 'sentences');
+    renderTarget();
+    scheduleListenHint();
+
+    if (voice && !voice.isListening) {
+      voice.start();
+    }
+  }
+
+  function nextCard() {
+    showCard();
+  }
+
+  function showResults() {
+    stopAudio();
+    clearListenHint();
+    if (voice && voice.isListening) voice.stop();
+    $("#content").addClass('d-none');
+    $("#progress").addClass('d-none');
+    $("#info").removeClass('d-none');
+
+    const total = mastered + skippedList.length;
+    const skippedWords = skippedList.map((w) => w.word).join(', ');
+    $("#result").html(`
+      <div class="fs-2 text-success fw-bold">${TXT_MASTERED}: ${mastered} / ${total}</div>
+      ${skippedList.length ? `<div class="mt-2 text-muted">${TXT_SKIPPED}: <span class="text-danger">${skippedWords}</span></div>` : ''}
+    `).removeClass('d-none');
+
+    $("#retrySkipped").toggleClass('d-none', skippedList.length === 0);
+  }
+
+  function startSession(sourceList) {
+    mode = $("input[name='speakMode']:checked").val() || 'words';
+    hideEnglish = $("#hideEnglish").is(':checked');
+    deck = FYshuffle(sourceList.slice());
+    mastered = 0;
+    skippedList = [];
+    $("#info").addClass('d-none');
+    $("#content").removeClass('d-none');
+    initVoice();
+    showCard();
+  }
+
+  $("#start").on('click', () => startSession(originalDeck));
+  $("#retrySkipped").on('click', () => startSession(skippedList));
+
+  $("#btn-skip").on('click', () => {
+    if (current && !cardSolved) {
+      skippedList.push(current);
+      nextCard();
+    }
+  });
+
+  $("#btn-next").on('click', () => nextCard());
+  $("#btn-listen").on('click', () => {
+    clearListenHint();
+    failedAttempts = 0;
+    playModel(1);
+    scheduleListenHint();
+  });
+  $("#btn-listen-slow").on('click', () => {
+    clearListenHint();
+    failedAttempts = 0;
+    playModel(0.5);
+    scheduleListenHint();
+  });
+
+  $("#target").on('click', '.target-tok', function () {
+    if (hideEnglish) $(this).toggleClass('peeked');
+  });
+});
+</script>
+
+<%- include('../../foot'); -%>

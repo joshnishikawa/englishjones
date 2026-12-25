@@ -1,0 +1,630 @@
+<%
+  const gradeBadges = {
+    1: 'background:#198754;',
+    2: 'background:#d63384;',
+    3: 'background:#0d6efd;'
+  };
+  const sectionData = {};
+  const mapWord = (w) => ({
+    id: w.id,
+    word: w.word,
+    pos: w.pos,
+    meaning: w.meaning,
+    example: w.example
+  });
+
+  for (const eg of elemGrades) {
+    if (eg.grade <= 4) {
+      for (const [theme, words] of eg.themes) {
+        sectionData['elem_g' + eg.grade + '_' + theme] = {
+          label: __('habatan.elemGrade.' + eg.grade) + ' — ' + __('habatan.elemThemes.' + theme),
+          words: words.map(mapWord)
+        };
+      }
+    } else {
+      for (const u of eg.units) {
+        for (const p of u.parts) {
+          const key = 'elem_g' + eg.grade + '_u' + u.unit + (p.part ? '_' + p.part : '');
+          sectionData[key] = {
+            label: __('habatan.elemGrade.' + eg.grade) + ' — ' + __('habatan.unit') + ' ' + u.unit + (p.part ? ' (' + p.part + ')' : ''),
+            words: p.words.map(mapWord)
+          };
+        }
+      }
+    }
+  }
+
+  for (const book of nhBooks) {
+    for (const u of book.units) {
+      for (const p of u.parts) {
+        const key = 'nh' + book.grade + '_u' + u.unit + (p.part ? '_' + p.part : '');
+        sectionData[key] = {
+          label: __('habatan.sections.nh' + book.grade) + ' — ' + __('habatan.unit') + ' ' + u.unit + (p.part ? ' (' + p.part + ')' : ''),
+          words: p.words.map(mapWord)
+        };
+      }
+    }
+  }
+
+  for (const g of extraByThemeGrade) {
+    for (const [theme, words] of g.themes) {
+      sectionData['ext_theme_' + g.grade + '_' + theme] = {
+        label: __('habatan.themes.' + theme),
+        source: __('habatan.sections.extra') + ' · ' + __('habatan.studentGrade.' + g.grade) + ' · ' + __('habatan.themes.' + theme),
+        words: words.map(mapWord)
+      };
+    }
+  }
+%>
+<style>
+  .theme-sidebar {
+    width: 310px;
+    flex-shrink: 0;
+    background: #e9eff5;
+    border-right: 1px solid #d5dfe9;
+    padding: 0.85rem 0.75rem 2rem;
+  }
+  @media (max-width: 991.98px) {
+    .theme-sidebar {
+      width: 100%;
+      border-right: 0;
+      border-bottom: 1px solid #d5dfe9;
+      padding-bottom: 0.75rem;
+    }
+  }
+  .grade-group {
+    background: #fff;
+    border: 1px solid #dee2e6;
+    border-radius: 0.55rem;
+    margin-bottom: 0.65rem;
+    overflow: hidden;
+  }
+  .grade-group > summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 0.6rem 0.8rem;
+    font-weight: 600;
+    font-size: 0.92rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.35rem;
+    user-select: none;
+    background: #fff;
+  }
+  .grade-group-header {
+    padding: 0.6rem 0.8rem;
+    font-weight: 600;
+    font-size: 0.92rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.35rem;
+    background: #fff;
+    border-bottom: 1px solid #e9ecef;
+  }
+  .grade-group > summary::-webkit-details-marker {
+    display: none;
+  }
+  .grade-group > summary:hover {
+    background: #f8f9fa;
+  }
+  .grade-group > summary .chevron {
+    transition: transform 0.15s ease;
+    font-size: 1.15rem;
+    color: #6c757d;
+    flex-shrink: 0;
+  }
+  .grade-group[open] > summary .chevron {
+    transform: rotate(90deg);
+  }
+  .grade-group[open] > summary {
+    border-bottom: 1px solid #e9ecef;
+  }
+  .section-accent-e   { border-left: 4px solid #fd7e14; }
+  .section-accent-nh1 { border-left: 4px solid #198754; }
+  .section-accent-nh2 { border-left: 4px solid #d63384; }
+  .section-accent-nh3 { border-left: 4px solid #0d6efd; }
+  .section-accent-ext { border-left: 4px solid #6c757d; }
+  .sub-group {
+    border: 1px solid #e9ecef;
+    border-radius: 0.45rem;
+    margin: 0.4rem 0.45rem;
+    overflow: hidden;
+    background: #fff;
+  }
+  .sub-group > summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 0.45rem 0.65rem;
+    font-weight: 600;
+    font-size: 0.86rem;
+    background: #f8f9fa;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    user-select: none;
+  }
+  .sub-group > summary::-webkit-details-marker {
+    display: none;
+  }
+  .sub-group > summary .chevron {
+    transition: transform 0.15s ease;
+    font-size: 1rem;
+    color: #6c757d;
+  }
+  .sub-group[open] > summary .chevron {
+    transform: rotate(90deg);
+  }
+  .sub-group[open] > summary {
+    border-bottom: 1px solid #e9ecef;
+  }
+  .theme-list {
+    padding: 0.35rem 0.45rem;
+  }
+  .theme-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+    padding: 0.3rem 0.45rem;
+    border-radius: 0.35rem;
+    cursor: pointer;
+    font-size: 0.87rem;
+    user-select: none;
+  }
+  .theme-item:hover {
+    background: #f1f5f9;
+  }
+  .theme-item.active {
+    background: #e7f1ff;
+    color: #084298;
+    font-weight: 600;
+  }
+  .theme-item input {
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .search-results {
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.5rem;
+    overflow: hidden;
+  }
+  .search-results-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.35rem 0.6rem;
+    background: #f8f9fa;
+    border-bottom: 1px solid #e9ecef;
+    font-size: 0.78rem;
+    color: #495057;
+  }
+  .search-results-list {
+    padding: 0.25rem 0.35rem;
+  }
+  .search-result-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.45rem;
+    padding: 0.3rem 0.4rem;
+    border-radius: 0.3rem;
+    cursor: pointer;
+    font-size: 0.84rem;
+    user-select: none;
+  }
+  .search-result-item:hover {
+    background: #f1f5f9;
+  }
+  .search-result-item.active {
+    background: #e7f1ff;
+    color: #084298;
+  }
+  .search-result-item input {
+    cursor: pointer;
+    flex-shrink: 0;
+    margin-top: 0.2rem;
+  }
+  .search-result-body {
+    min-width: 0;
+    flex: 1;
+  }
+  .search-result-top {
+    display: flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    min-width: 0;
+  }
+  .search-result-word {
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .search-result-meaning {
+    color: #6c757d;
+    font-size: 0.78rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+  }
+  .search-result-source {
+    font-size: 0.72rem;
+    color: #64748b;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+</style>
+<aside class="theme-sidebar">
+  <div class="input-group input-group-sm mb-2">
+    <input id="theme-filter" type="text" class="form-control" placeholder="<%= __('habatan.searchPlaceholder') %>">
+    <button id="btn-clear-themes" type="button" class="btn btn-outline-danger is-hidden"><%= __('habatan.clear') %></button>
+  </div>
+  <div id="search-results" class="search-results is-hidden mb-2"></div>
+
+  <!-- 1. Elementary (Grades 3 & 4 by Theme; Grades 5 & 6 by NH Elementary Unit / Part) -->
+  <details class="grade-group section-accent-e">
+    <summary>
+      <span class="d-flex align-items-center gap-1 min-w-0">
+        <i class="material-icons chevron">chevron_right</i>
+        <span class="text-truncate"><%= __('habatan.sections.elementary') %></span>
+      </span>
+      <span class="badge rounded-pill flex-shrink-0" style="background:#fd7e14;"><%= elemCount %></span>
+    </summary>
+    <div class="py-1">
+      <% for (const eg of elemGrades) { %>
+        <details class="sub-group">
+          <summary>
+            <span class="d-flex align-items-center gap-1">
+              <i class="material-icons chevron">chevron_right</i>
+              <span><%= __('habatan.elemGrade.' + eg.grade) %></span>
+            </span>
+            <span class="badge text-bg-secondary"><%= eg.wordCount %></span>
+          </summary>
+          <div class="theme-list">
+            <% if (eg.grade <= 4) { %>
+              <% for (const [theme, words] of eg.themes) { %>
+                <% const key = 'elem_g' + eg.grade + '_' + theme; %>
+                <label class="theme-item" data-section-key="<%= key %>">
+                  <span class="d-flex align-items-center gap-2 min-w-0">
+                    <input type="checkbox" class="form-check-input mt-0 theme-check" value="<%= key %>">
+                    <span class="text-truncate"><%= __('habatan.elemThemes.' + theme) %></span>
+                  </span>
+                  <span class="badge text-bg-light text-dark border flex-shrink-0"><%= words.length %></span>
+                </label>
+              <% } %>
+            <% } else { %>
+              <% for (const u of eg.units) { %>
+                <% if (u.parts.length === 1 && !u.parts[0].part) { %>
+                  <% const key = 'elem_g' + eg.grade + '_u' + u.unit; %>
+                  <label class="theme-item" data-section-key="<%= key %>">
+                    <span class="d-flex align-items-center gap-2 min-w-0">
+                      <input type="checkbox" class="form-check-input mt-0 theme-check" value="<%= key %>">
+                      <span class="text-truncate"><%= __('habatan.unit') %> <%= u.unit %></span>
+                    </span>
+                    <span class="badge text-bg-light text-dark border flex-shrink-0"><%= u.wordCount %></span>
+                  </label>
+                <% } else { %>
+                  <% for (const p of u.parts) { %>
+                    <% const key = 'elem_g' + eg.grade + '_u' + u.unit + (p.part ? '_' + p.part : ''); %>
+                    <label class="theme-item" data-section-key="<%= key %>">
+                      <span class="d-flex align-items-center gap-2 min-w-0">
+                        <input type="checkbox" class="form-check-input mt-0 theme-check" value="<%= key %>">
+                        <span class="text-truncate"><%= __('habatan.unit') %> <%= u.unit %> (<%= p.part %>)</span>
+                      </span>
+                      <span class="badge text-bg-light text-dark border flex-shrink-0"><%= p.words.length %></span>
+                    </label>
+                  <% } %>
+                <% } %>
+              <% } %>
+            <% } %>
+          </div>
+        </details>
+      <% } %>
+    </div>
+  </details>
+
+  <!-- 2–4. New Horizon 1–3 (Unit → Part) -->
+  <% for (const book of nhBooks) { %>
+    <details class="grade-group section-accent-nh<%= book.grade %>">
+      <summary>
+        <span class="d-flex align-items-center gap-1 min-w-0">
+          <i class="material-icons chevron">chevron_right</i>
+          <span class="text-truncate"><%= __('habatan.sections.nh' + book.grade) %></span>
+        </span>
+        <span class="badge rounded-pill flex-shrink-0" style="<%= gradeBadges[book.grade] %>"><%= book.wordCount %></span>
+      </summary>
+      <div class="py-1">
+        <% for (const u of book.units) { %>
+          <% if (u.parts.length === 1 && !u.parts[0].part) { %>
+            <% const key = 'nh' + book.grade + '_u' + u.unit; %>
+            <div class="theme-list py-0">
+              <label class="theme-item" data-section-key="<%= key %>">
+                <span class="d-flex align-items-center gap-2 min-w-0">
+                  <input type="checkbox" class="form-check-input mt-0 theme-check" value="<%= key %>">
+                  <span class="text-truncate"><%= __('habatan.unit') %> <%= u.unit %></span>
+                </span>
+                <span class="badge text-bg-light text-dark border flex-shrink-0"><%= u.wordCount %></span>
+              </label>
+            </div>
+          <% } else { %>
+            <details class="sub-group">
+              <summary>
+                <span class="d-flex align-items-center gap-1">
+                  <i class="material-icons chevron">chevron_right</i>
+                  <span><%= __('habatan.unit') %> <%= u.unit %></span>
+                </span>
+                <span class="badge text-bg-secondary"><%= u.wordCount %></span>
+              </summary>
+              <div class="theme-list">
+                <% for (const p of u.parts) { %>
+                  <% const key = 'nh' + book.grade + '_u' + u.unit + (p.part ? '_' + p.part : ''); %>
+                  <label class="theme-item" data-section-key="<%= key %>">
+                    <span class="d-flex align-items-center gap-2 min-w-0">
+                      <input type="checkbox" class="form-check-input mt-0 theme-check" value="<%= key %>">
+                      <span class="text-truncate"><%= p.part %></span>
+                    </span>
+                    <span class="badge text-bg-light text-dark border flex-shrink-0"><%= p.words.length %></span>
+                  </label>
+                <% } %>
+              </div>
+            </details>
+          <% } %>
+        <% } %>
+      </div>
+    </details>
+  <% } %>
+
+  <!-- 5. Additional (always expanded; grade sub-groups remain collapsible) -->
+  <div class="grade-group section-accent-ext static-group">
+    <div class="grade-group-header">
+      <span class="text-truncate"><%= __('habatan.sections.extra') %></span>
+      <span class="badge text-bg-secondary flex-shrink-0" style="border-radius: 2px;"><%= extraCount %></span>
+    </div>
+    <div class="py-1">
+      <% for (const g of extraByThemeGrade) { %>
+        <details class="sub-group">
+          <summary>
+            <span class="d-flex align-items-center gap-1">
+              <i class="material-icons chevron">chevron_right</i>
+              <span><%= __('habatan.studentGrade.' + g.grade) %></span>
+            </span>
+            <span class="badge rounded-pill" style="<%= gradeBadges[g.grade] %>">
+              <%= g.themes.length %> <%= __('habatan.themesLabel') %>
+            </span>
+          </summary>
+          <div class="theme-list">
+            <% for (const [theme, words] of g.themes) { %>
+              <% const key = 'ext_theme_' + g.grade + '_' + theme; %>
+              <label class="theme-item" data-section-key="<%= key %>">
+                <span class="d-flex align-items-center gap-2 min-w-0">
+                  <input type="checkbox" class="form-check-input mt-0 theme-check" value="<%= key %>">
+                  <span class="text-truncate"><%= __('habatan.themes.' + theme) %></span>
+                </span>
+                <span class="badge text-bg-light text-dark border flex-shrink-0"><%= words.length %></span>
+              </label>
+            <% } %>
+          </div>
+        </details>
+      <% } %>
+    </div>
+  </div>
+</aside>
+<script>
+  window.HABATAN_SECTIONS = <%- JSON.stringify(sectionData) %>;
+  (function () {
+    const SECTIONS = window.HABATAN_SECTIONS;
+    const I18N = {
+      matches: <%- JSON.stringify(__('habatan.matches')) %>,
+      noMatches: <%- JSON.stringify(__('habatan.noMatches')) %>,
+      addAll: <%- JSON.stringify(__('habatan.addAll')) %>,
+      customSelection: <%- JSON.stringify(__('habatan.customSelection')) %>
+    };
+
+    const sidebar = document.querySelector('.theme-sidebar');
+    const themeFilter = document.getElementById('theme-filter');
+    const btnClear = document.getElementById('btn-clear-themes');
+    const searchResultsEl = document.getElementById('search-results');
+
+    // Flat deduplicated word index for instant search (with book/unit/theme source label)
+    const ALL_WORDS = [];
+    const WORD_BY_ID = new Map();
+    for (const sec of Object.values(SECTIONS)) {
+      const source = sec.source || sec.label;
+      for (const w of sec.words) {
+        if (!WORD_BY_ID.has(w.id)) {
+          const entry = { ...w, source };
+          WORD_BY_ID.set(w.id, entry);
+          ALL_WORDS.push(entry);
+        }
+      }
+    }
+    ALL_WORDS.sort((a, b) => a.word.localeCompare(b.word, 'en', { sensitivity: 'base' }));
+
+    const selectedSections = new Set();
+    const selectedWordIds = new Set();
+    const excludedWordIds = new Set();
+    let lastMatches = [];
+
+    function esc(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function updateClearBtn() {
+      btnClear.classList.toggle(
+        'is-hidden',
+        selectedSections.size === 0 && selectedWordIds.size === 0 && !themeFilter.value.trim()
+      );
+    }
+
+    function emitChange() {
+      const combined = [];
+      const seen = new Set();
+      const labels = [];
+
+      for (const key of selectedSections) {
+        const sec = SECTIONS[key];
+        if (!sec || !sec.words.length) continue;
+        labels.push(sec.label);
+        for (const w of sec.words) {
+          if (!seen.has(w.id) && !excludedWordIds.has(w.id)) {
+            seen.add(w.id);
+            combined.push(w);
+          }
+        }
+      }
+
+      let addedCustom = false;
+      for (const id of selectedWordIds) {
+        if (!seen.has(id) && !excludedWordIds.has(id) && WORD_BY_ID.has(id)) {
+          seen.add(id);
+          combined.push(WORD_BY_ID.get(id));
+          addedCustom = true;
+        }
+      }
+      if (addedCustom) labels.push(I18N.customSelection);
+
+      updateClearBtn();
+      document.dispatchEvent(new CustomEvent('habatan:change', {
+        detail: { words: combined, labels }
+      }));
+    }
+
+    function resetSearch() {
+      searchResultsEl.classList.add('is-hidden');
+      searchResultsEl.innerHTML = '';
+      lastMatches = [];
+    }
+
+    function renderSearchResults(q) {
+      const matches = ALL_WORDS.filter((w) =>
+        (w.word + ' ' + w.meaning).toLowerCase().includes(q)
+      );
+      lastMatches = matches;
+
+      if (matches.length === 0) {
+        searchResultsEl.innerHTML = `<div class="p-2 text-muted small text-center">${esc(I18N.noMatches)}</div>`;
+        searchResultsEl.classList.remove('is-hidden');
+        return;
+      }
+
+      const shown = matches.slice(0, 50);
+      const rows = shown.map((w) => {
+        const checked = selectedWordIds.has(w.id);
+        const shortMeaning = w.meaning.replace(/\s+/g, ' ').trim();
+        return `
+          <label class="search-result-item${checked ? ' active' : ''}">
+            <input type="checkbox" class="form-check-input search-word-check" value="${w.id}"${checked ? ' checked' : ''}>
+            <span class="search-result-body">
+              <span class="search-result-top">
+                <span class="search-result-word">${esc(w.word)}</span>
+                <span class="search-result-meaning">${esc(shortMeaning)}</span>
+              </span>
+              <span class="search-result-source d-block">${esc(w.source)}</span>
+            </span>
+          </label>
+        `;
+      }).join('');
+
+      const countLabel = matches.length > 50
+        ? `50 / ${matches.length} ${I18N.matches}`
+        : `${matches.length} ${I18N.matches}`;
+
+      searchResultsEl.innerHTML = `
+        <div class="search-results-header">
+          <span>${esc(countLabel)}</span>
+          <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none search-add-all">+ ${esc(I18N.addAll)}</button>
+        </div>
+        <div class="search-results-list">${rows}</div>
+      `;
+      searchResultsEl.classList.remove('is-hidden');
+    }
+
+    sidebar.addEventListener('change', (e) => {
+      if (e.target.classList.contains('theme-check')) {
+        const key = e.target.value;
+        const label = e.target.closest('.theme-item');
+        if (e.target.checked) {
+          selectedSections.add(key);
+          const sec = SECTIONS[key];
+          if (sec) for (const w of sec.words) excludedWordIds.delete(w.id);
+          label.classList.add('active');
+        } else {
+          selectedSections.delete(key);
+          label.classList.remove('active');
+        }
+        emitChange();
+      } else if (e.target.classList.contains('search-word-check')) {
+        const id = Number(e.target.value);
+        const label = e.target.closest('.search-result-item');
+        if (e.target.checked) {
+          excludedWordIds.delete(id);
+          selectedWordIds.add(id);
+          label.classList.add('active');
+        } else {
+          selectedWordIds.delete(id);
+          label.classList.remove('active');
+        }
+        emitChange();
+      }
+    });
+
+    searchResultsEl.addEventListener('click', (e) => {
+      if (!e.target.closest('.search-add-all')) return;
+      for (const w of lastMatches) {
+        excludedWordIds.delete(w.id);
+        selectedWordIds.add(w.id);
+      }
+      searchResultsEl.querySelectorAll('.search-word-check').forEach((cb) => {
+        cb.checked = true;
+        cb.closest('.search-result-item').classList.add('active');
+      });
+      emitChange();
+    });
+
+    document.addEventListener('habatan:exclude', (e) => {
+      const id = Number(e.detail && e.detail.id);
+      if (!id) return;
+      excludedWordIds.add(id);
+      selectedWordIds.delete(id);
+      const cb = searchResultsEl.querySelector(`.search-word-check[value="${id}"]`);
+      if (cb) {
+        cb.checked = false;
+        cb.closest('.search-result-item').classList.remove('active');
+      }
+      emitChange();
+    });
+
+    btnClear.addEventListener('click', () => {
+      selectedSections.clear();
+      selectedWordIds.clear();
+      excludedWordIds.clear();
+      sidebar.querySelectorAll('.theme-check').forEach((cb) => {
+        cb.checked = false;
+        cb.closest('.theme-item').classList.remove('active');
+      });
+      themeFilter.value = '';
+      resetSearch();
+      emitChange();
+    });
+
+    let filterTimer;
+    themeFilter.addEventListener('input', () => {
+      updateClearBtn();
+      clearTimeout(filterTimer);
+      filterTimer = setTimeout(() => {
+        const q = themeFilter.value.trim().toLowerCase();
+        if (!q) {
+          resetSearch();
+          return;
+        }
+        renderSearchResults(q);
+      }, 100);
+    });
+  })();
+</script>

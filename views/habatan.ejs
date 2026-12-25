@@ -1,0 +1,450 @@
+<%- include('head') -%>
+
+<style>
+  body {
+    background: #f6f8fa;
+    margin: 0;
+  }
+  .habatan-layout {
+    display: flex;
+    min-height: 100vh;
+    align-items: stretch;
+  }
+  .habatan-main {
+    flex: 1;
+    min-width: 0;
+    padding: 1.15rem 1.25rem 4rem;
+  }
+  @media (max-width: 991.98px) {
+    .habatan-layout {
+      flex-direction: column;
+    }
+  }
+
+  .habatan-table {
+    margin-bottom: 0;
+    font-size: 0.91rem;
+    font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "BIZ UDPGothic", "Yu Gothic UI", "Yu Gothic", "Meiryo", "Noto Sans CJK JP", "Noto Sans JP", sans-serif;
+  }
+  .habatan-table th {
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: #6c757d;
+    background: #fcfcfd;
+    white-space: nowrap;
+  }
+  .habatan-table td {
+    vertical-align: top;
+  }
+  .theme-section + .theme-section {
+    border-top: 2px solid #dee2e6;
+  }
+  .theme-section-header {
+    background: #f1f5f9;
+    font-weight: 600;
+    font-size: 0.92rem;
+    color: #1e293b;
+    padding: 0.55rem 0.85rem;
+    border-bottom: 1px solid #dee2e6;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .word-cell {
+    font-weight: 600;
+    white-space: nowrap;
+    color: #111;
+  }
+  .meaning-cell .ja-text {
+    white-space: pre-line;
+  }
+  .example-cell {
+    color: #495057;
+    font-size: 0.86rem;
+  }
+  .example-wrap {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.25rem;
+  }
+  .example-cell .en-text {
+    white-space: pre-line;
+  }
+  .pos-badge {
+    font-size: 0.74rem;
+    font-weight: 500;
+    background: #eef2f7;
+    color: #334155;
+    border-radius: 0.3rem;
+    padding: 0.14rem 0.38rem;
+    white-space: nowrap;
+  }
+  .speak-btn {
+    border: none;
+    background: transparent;
+    color: #6c757d;
+    padding: 0 0.2rem 0 0;
+    vertical-align: middle;
+    cursor: pointer;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+  .speak-btn:hover,
+  .speak-btn.playing {
+    color: #0d6efd;
+  }
+  .speak-btn .material-icons {
+    font-size: 1.05rem;
+    vertical-align: middle;
+  }
+  .speak-btn.slow-btn {
+    font-size: 0.68rem;
+    font-weight: 700;
+    border: 1px solid #ced4da;
+    border-radius: 0.25rem;
+    padding: 0.05rem 0.26rem;
+    line-height: 1.25;
+    margin-top: 0.1rem;
+  }
+  .speak-btn.slow-btn:hover,
+  .speak-btn.slow-btn.playing {
+    border-color: #0d6efd;
+    background: #e7f1ff;
+  }
+
+  /* Self-study mask mode */
+  .mask-en .en-text,
+  .mask-ja .ja-text {
+    background: #e2e8f0;
+    color: transparent;
+    border-radius: 0.25rem;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.12s ease, color 0.12s ease;
+    display: inline-block;
+    min-width: 4rem;
+    padding: 0 0.3rem;
+  }
+  .mask-en .meaning-cell .en-text {
+    min-width: 1.5rem;
+    padding: 0 0.2rem;
+  }
+  .mask-en .en-text.revealed,
+  .mask-ja .ja-text.revealed {
+    background: #fff3cd;
+    color: inherit;
+  }
+
+  .activities-grid .menuitemwrapper {
+    background: #f8f9fa;
+    border: 1px solid #e9ecef;
+    border-radius: 0.5rem;
+    padding: 0.65rem 0.8rem;
+    height: 100%;
+  }
+  .btn-exclude {
+    border: none;
+    background: transparent;
+    color: #adb5bd;
+    font-size: 1.1rem;
+    line-height: 1;
+    padding: 0 0.25rem;
+    cursor: pointer;
+  }
+  .btn-exclude:hover {
+    color: #dc3545;
+  }
+  .is-hidden { display: none !important; }
+</style>
+
+<div id="study-root" class="habatan-layout">
+  <%- include('menu/habatan_sidebar') -%>
+
+  <!-- RIGHT: Consolidated Header/Controls, Word Table & Activities -->
+  <main class="habatan-main">
+    <!-- Consolidated Top Header & Controls Card -->
+    <div class="card border-0 shadow-sm mb-3">
+      <div class="card-body py-3 px-3">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 pb-2 mb-2 border-bottom">
+          <div class="d-flex align-items-center gap-2">
+            <img src="/image/habatan.png" alt="兵庫県マスコットはばタン" title="兵庫県マスコットはばタン ©兵庫県" style="height: 44px; width: auto;">
+            <div>
+              <h1 class="h4 mb-0"><%= __('habatan.studentTitle') %></h1>
+              <p class="text-muted mb-0 small"><%= __('habatan.studentSubtitle') %></p>
+            </div>
+          </div>
+          <div class="btn-group btn-group-sm" role="group" aria-label="Language">
+            <a href="?lang=en" class="btn <%= locale === 'en' ? 'btn-primary' : 'btn-outline-primary' %>">EN</a>
+            <a href="?lang=ja" class="btn <%= locale === 'ja' ? 'btn-primary' : 'btn-outline-primary' %>">日本語</a>
+          </div>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <strong class="small text-uppercase text-muted mb-0">
+              <%= __('habatan.practiceDeck') %>
+            </strong>
+            <span id="deck-count" class="badge rounded-pill text-bg-primary">0 <%= __('habatan.totalWords') %></span>
+            <span class="text-muted" style="font-size: 0.78rem;"><%= __('habatan.tapHint') %></span>
+          </div>
+          <div class="btn-group btn-group-sm" role="group" aria-label="Study mode">
+            <button id="mode-show" type="button" class="btn btn-primary"><%= __('habatan.showAll') %></button>
+            <button id="mode-hide-en" type="button" class="btn btn-outline-primary"><%= __('habatan.hideEnglish') %></button>
+            <button id="mode-hide-ja" type="button" class="btn btn-outline-primary"><%= __('habatan.hideMeaning') %></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Word Table Card -->
+    <div class="card border-0 shadow-sm mb-3 overflow-hidden">
+      <div id="table-empty" class="card-body text-center text-muted py-5">
+        <i class="material-icons d-block mb-2" style="font-size: 2.2rem; opacity: 0.45;">checklist</i>
+        <div><%= __('habatan.selectPrompt') %></div>
+      </div>
+      <div id="table-wrap" class="is-hidden"></div>
+    </div>
+
+    <!-- Practice Activities (Bottom) -->
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-3">
+        <div class="small text-uppercase text-muted fw-semibold mb-2">
+          <%= __('habatan.practiceActivities') %>
+        </div>
+        <div class="row g-2 activities-grid">
+          <div class="col-md-4">
+            <div class="menuitemwrapper">
+              <%- include('menu/item_type') -%>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="menuitemwrapper">
+              <%- include('menu/item_spell') -%>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="menuitemwrapper">
+              <%- include('menu/item_speak') -%>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+  (function () {
+    const WORDS_LABEL = <%- JSON.stringify(__('habatan.totalWords')) %>;
+    const COLS = {
+      word: <%- JSON.stringify(__('habatan.cols.word')) %>,
+      pos: <%- JSON.stringify(__('habatan.cols.pos')) %>,
+      meaning: <%- JSON.stringify(__('habatan.cols.meaning')) %>,
+      example: <%- JSON.stringify(__('habatan.cols.example')) %>
+    };
+
+    const root = document.getElementById('study-root');
+    const deckCountEl = document.getElementById('deck-count');
+    const tableEmpty = document.getElementById('table-empty');
+    const tableWrap = document.getElementById('table-wrap');
+    const modeShow = document.getElementById('mode-show');
+    const modeHideEn = document.getElementById('mode-hide-en');
+    const modeHideJa = document.getElementById('mode-hide-ja');
+
+    let activeWords = [];
+
+    function esc(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatMeaning(str) {
+      return String(str).split(/([A-Za-z][A-Za-z'’-]*)/).map((part, i) =>
+        i % 2 === 1 ? `<span class="en-text">${esc(part)}</span>` : esc(part)
+      ).join('');
+    }
+
+    function renderTable(combined, labels) {
+      const count = combined.length;
+      if (count === 0) {
+        activeWords = [];
+        tableWrap.innerHTML = '';
+      } else {
+        const sorted = combined.slice().sort((a, b) => a.word.localeCompare(b.word, 'en', { sensitivity: 'base' }));
+        activeWords = sorted.map((w) => ({ id: w.id, word: w.word, meaning: w.meaning, example: w.example }));
+        const rowsHtml = sorted.map((w) => `
+          <tr>
+            <td class="word-cell">
+              <button type="button" class="speak-btn" data-audio="/audio/habatan/w_${w.id}.mp3" data-speak="${esc(w.word)}" data-rate="1" title="Listen" aria-label="Listen">
+                <i class="material-icons">volume_up</i>
+              </button>
+              <span class="en-text">${esc(w.word)}</span>
+            </td>
+            <td><span class="pos-badge">${esc(w.pos)}</span></td>
+            <td class="meaning-cell"><span class="ja-text">${formatMeaning(w.meaning)}</span></td>
+            <td class="example-cell">
+              <div class="example-wrap">
+                <button type="button" class="speak-btn" data-audio="/audio/habatan/s_${w.id}.mp3" data-speak="${esc(w.example)}" data-rate="1" title="Listen to sentence" aria-label="Listen to sentence">
+                  <i class="material-icons">volume_up</i>
+                </button>
+                <button type="button" class="speak-btn slow-btn" data-audio="/audio/habatan/s_${w.id}.mp3" data-speak="${esc(w.example)}" data-rate="0.5" title="Listen at half speed" aria-label="Listen at half speed">0.5x</button>
+                <span class="en-text">${esc(w.example)}</span>
+              </div>
+            </td>
+            <td class="text-end" style="width:28px;">
+              <button type="button" class="btn-exclude" data-exclude-id="${w.id}" title="Remove" aria-label="Remove">&times;</button>
+            </td>
+          </tr>
+        `);
+
+        tableWrap.innerHTML = `
+          <div class="theme-section">
+            <div class="theme-section-header">
+              <span>${esc(labels.join(', '))}</span>
+              <span class="badge text-bg-light text-dark border flex-shrink-0 ms-2">${count}</span>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-sm table-hover habatan-table">
+                <thead>
+                  <tr>
+                    <th style="width:185px;">${esc(COLS.word)}</th>
+                    <th style="width:70px;">${esc(COLS.pos)}</th>
+                    <th>${esc(COLS.meaning)}</th>
+                    <th>${esc(COLS.example)}</th>
+                    <th style="width:28px;"></th>
+                  </tr>
+                </thead>
+                <tbody>${rowsHtml.join('')}</tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      deckCountEl.textContent = `${count} ${WORDS_LABEL}`;
+      tableEmpty.classList.toggle('is-hidden', count > 0);
+      tableWrap.classList.toggle('is-hidden', count === 0);
+    }
+
+    document.addEventListener('habatan:change', (e) => {
+      renderTable(e.detail.words, e.detail.labels);
+    });
+
+    tableWrap.addEventListener('click', (e) => {
+      const btn = e.target.closest('.btn-exclude');
+      if (!btn) return;
+      document.dispatchEvent(new CustomEvent('habatan:exclude', {
+        detail: { id: Number(btn.dataset.excludeId) }
+      }));
+    });
+
+    // Activity form submissions
+    document.querySelectorAll('.activities-grid form.menuitem').forEach((form) => {
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (activeWords.length === 0) {
+          alert("<%- __('pleaseSelect') %>");
+          return;
+        }
+        form.querySelector("input[name='deck']").value = JSON.stringify(activeWords);
+        form.querySelector("input[name='deckType']").value = 'nolink';
+        form.submit();
+      });
+    });
+
+    // Study mask modes
+    function setMode(mode) {
+      root.classList.remove('mask-en', 'mask-ja');
+      tableWrap.querySelectorAll('.revealed').forEach((el) => el.classList.remove('revealed'));
+      [modeShow, modeHideEn, modeHideJa].forEach((b) => {
+        b.classList.remove('btn-primary');
+        b.classList.add('btn-outline-primary');
+      });
+      if (mode === 'en') {
+        root.classList.add('mask-en');
+        modeHideEn.classList.replace('btn-outline-primary', 'btn-primary');
+      } else if (mode === 'ja') {
+        root.classList.add('mask-ja');
+        modeHideJa.classList.replace('btn-outline-primary', 'btn-primary');
+      } else {
+        modeShow.classList.replace('btn-outline-primary', 'btn-primary');
+      }
+    }
+
+    modeShow.addEventListener('click', () => setMode('show'));
+    modeHideEn.addEventListener('click', () => setMode('en'));
+    modeHideJa.addEventListener('click', () => setMode('ja'));
+
+    // Audio playback
+    let activeAudio = null;
+    let activeBtn = null;
+
+    function clearPlaying() {
+      if (activeBtn) {
+        activeBtn.classList.remove('playing');
+        activeBtn = null;
+      }
+    }
+
+    function speakFallback(text, rate) {
+      if (!('speechSynthesis' in window)) return;
+      const clean = text.replace(/[①②③④⑤]/g, '').replace(/\([^)]*\)/g, '').trim();
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(clean);
+      utter.lang = 'en-US';
+      utter.rate = rate === 0.5 ? 0.5 : 0.92;
+      utter.onend = clearPlaying;
+      utter.onerror = clearPlaying;
+      window.speechSynthesis.speak(utter);
+    }
+
+    root.addEventListener('click', (e) => {
+      const speakBtn = e.target.closest('.speak-btn');
+      if (speakBtn) {
+        if (activeAudio) {
+          activeAudio.pause();
+          activeAudio = null;
+        }
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        clearPlaying();
+
+        activeBtn = speakBtn;
+        speakBtn.classList.add('playing');
+
+        const audioUrl = speakBtn.dataset.audio;
+        const rate = parseFloat(speakBtn.dataset.rate) || 1;
+        if (audioUrl) {
+          const audio = new Audio(audioUrl);
+          audio.playbackRate = rate;
+          audio.preservesPitch = true;
+          activeAudio = audio;
+          audio.addEventListener('ended', () => {
+            if (activeAudio === audio) activeAudio = null;
+            clearPlaying();
+          });
+          audio.addEventListener('error', () => {
+            if (activeAudio === audio) activeAudio = null;
+            speakFallback(speakBtn.dataset.speak || '', rate);
+          });
+          audio.play().catch(() => {
+            if (activeAudio === audio) activeAudio = null;
+            speakFallback(speakBtn.dataset.speak || '', rate);
+          });
+        } else {
+          speakFallback(speakBtn.dataset.speak || '', rate);
+        }
+        return;
+      }
+      const masked = e.target.closest('.en-text, .ja-text');
+      if (masked && (root.classList.contains('mask-en') || root.classList.contains('mask-ja'))) {
+        masked.classList.toggle('revealed');
+      }
+    });
+  })();
+</script>
+
+<%- include('foot') -%>

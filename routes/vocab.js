@@ -32,7 +32,7 @@ router.post('/:activity', linkCreateLimiter, async(req, res)=>{
     let querystring = new URLSearchParams(params).toString();
 
     if (deckType == "nolink"){ // expect deck to be an array of objects
-      deck = JSON.parse(deck);
+      deck = maskDeckMeanings(JSON.parse(deck));
       res.render(`activities/vocab/${activity}`, {deckType, deck, query: params});
       return;
     }
@@ -73,7 +73,7 @@ router.get('/:activity/:id', async (req, res)=>{
 
   try{
     let activity = req.params.activity;
-    if (!['bingo','flash','grid','match','recall','reveal','type','spell','penmanship','printcards','double','write','keidoro'].includes(activity)) throw '404';
+    if (!['bingo','flash','grid','match','recall','reveal','type','spell','speak','penmanship','printcards','double','write','keidoro'].includes(activity)) throw '404';
     let id = req.params.id;
     let query = req.query;
     let deck = [];
@@ -99,6 +99,7 @@ router.get('/:activity/:id', async (req, res)=>{
       deck = deck.sort( (a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
     }
 
+    deck = maskDeckMeanings(deck);
     res.render(`activities/vocab/${req.params.activity}`, {deckType, deck, query});
   }
   catch(err ){
@@ -109,8 +110,32 @@ router.get('/:activity/:id', async (req, res)=>{
 });
 
 
+function maskMeaning(meaning, word) {
+  if (!meaning || !word) return meaning;
+  let out = meaning.replace(/\s*【(?:活用|複数|比較)】[^\n※]*/g, '');
+  const base = word.replace(/\([^)]*\)/g, '').trim();
+  if (!base) return out.trim();
+  const forms = [base];
+  if (/^[A-Za-z]{2,}$/.test(base)) {
+    forms.push(base + 's', base + 'es', base + 'ed', base + 'ing');
+    if (base.endsWith('y')) forms.push(base.slice(0, -1) + 'ies', base.slice(0, -1) + 'ied');
+    if (base.endsWith('e')) forms.push(base + 'd', base.slice(0, -1) + 'ing');
+  }
+  const pat = forms.map(f => f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+  out = out.replace(new RegExp(`(?<![A-Za-z])(?:${pat})(?![A-Za-z])`, 'gi'), '___');
+  return out.trim();
+}
+
+function maskDeckMeanings(deck) {
+  if (!Array.isArray(deck)) return deck;
+  return deck.map(item => (item && item.word && item.meaning)
+    ? { ...item, meaning: maskMeaning(item.meaning, item.word) }
+    : item
+  );
+}
+
 function valid(activity, params){
-  if ( !["bingo", "flash", "grid", "match", "recall", "reveal", "type", "spell", "penmanship", "printcards", "double", "write", "keidoro"].includes(activity)) return false;
+  if ( !["bingo", "flash", "grid", "match", "recall", "reveal", "type", "spell", "speak", "penmanship", "printcards", "double", "write", "keidoro"].includes(activity)) return false;
   if ( !params.deck ) {
     return false;
   }

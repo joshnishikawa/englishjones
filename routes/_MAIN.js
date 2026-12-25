@@ -11,6 +11,7 @@ const labs = require('./labs.js');
 const lobby = require('./lobby.js');
 const db = require('../config/db.js');
 const { NH_colors, getNHVocab } = require('../config/nh_helpers.js');
+const { getHabatanData } = require('../config/habatan_helpers.js');
 const { getSRSCard } = require('../config/srs_cards.js');
 
 router.use('/letters', letters);
@@ -81,6 +82,19 @@ router.get('/NH', async (req, res)=>{
     res.render('students/NH', {NH_vocab, NH_colors, colors: NH_colors, teacher: false});
   }
   catch(err){
+    res.status(500).render('error', { message: err.message || String(err), error: err });
+    console.error(err);
+  }
+});
+
+
+router.get('/habatan', (req, res) => {
+  try {
+    res.render('habatan', {
+      locale: req.getLocale(),
+      ...getHabatanData()
+    });
+  } catch (err) {
     res.status(500).render('error', { message: err.message || String(err), error: err });
     console.error(err);
   }

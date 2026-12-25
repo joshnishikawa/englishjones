@@ -1,0 +1,34 @@
+<div class="rounded-3 d-flex YM">
+  <div class="d-flex align-items-center me-3">
+    <i class="material-icons text-secondary point" data-bs-toggle="modal" data-bs-target="#speak_modal">
+      info
+    </i>
+    <strong class="text-success fs-5 ms-1 d-flex align-items-center gap-1">
+      <i class="material-icons" style="font-size:1.25rem;">mic</i>
+      <span>SPEAK</span>
+    </strong>
+  </div>
+
+  <form id="speakForm" action="/vocab/speak" method="POST" class="menuitem d-flex justify-content-end w-100">
+    <input type="hidden" value="" name="deck">
+    <input type="hidden" value="" name="deckType">
+    <button id="speakButton" type="submit" class="btn btn-sm btn-primary" style="height:100%;">Start</button>
+  </form>
+</div>
+
+<div id="speak_modal" class="modal fade">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <strong class="modal-title text-success fs-5 d-flex align-items-center gap-1">
+          <i class="material-icons">mic</i> SPEAK
+        </strong>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p><%- __('activity.speak.1') %></p>
+        <p><%- __('activity.speak.2') %></p>
+      </div>
+    </div>
+  </div>
+</div>

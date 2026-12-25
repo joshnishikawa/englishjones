@@ -1,0 +1,326 @@
+<%- include('../head') -%>
+
+<style>
+  body {
+    background: #f6f8fa;
+    margin: 0;
+  }
+  .habatan-layout {
+    display: flex;
+    min-height: 100vh;
+    align-items: stretch;
+  }
+  .habatan-main {
+    flex: 1;
+    min-width: 0;
+    padding: 1.15rem 1.25rem 4rem;
+  }
+  @media (max-width: 991.98px) {
+    .habatan-layout {
+      flex-direction: column;
+    }
+  }
+
+  .habatan-table {
+    margin-bottom: 0;
+    font-size: 0.9rem;
+    font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "BIZ UDPGothic", "Yu Gothic UI", "Yu Gothic", "Meiryo", "Noto Sans CJK JP", "Noto Sans JP", sans-serif;
+  }
+  .habatan-table th {
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: #6c757d;
+    background: #fcfcfd;
+    white-space: nowrap;
+  }
+  .habatan-table th.sortable {
+    cursor: pointer;
+    user-select: none;
+  }
+  .habatan-table th.sortable:hover {
+    color: #0d6efd;
+    background: #f1f5f9;
+  }
+  .habatan-table th.sort-active {
+    color: #0d6efd;
+  }
+  .sort-indicator {
+    font-size: 0.7rem;
+    margin-left: 0.2rem;
+    opacity: 0.45;
+  }
+  .habatan-table th.sort-active .sort-indicator {
+    opacity: 1;
+  }
+  .habatan-table td {
+    vertical-align: top;
+  }
+  .theme-section + .theme-section {
+    border-top: 2px solid #dee2e6;
+  }
+  .theme-section-header {
+    background: #f1f5f9;
+    font-weight: 600;
+    font-size: 0.92rem;
+    color: #1e293b;
+    padding: 0.55rem 0.85rem;
+    border-bottom: 1px solid #dee2e6;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .word-cell {
+    font-weight: 600;
+    white-space: nowrap;
+    color: #111;
+  }
+  .meaning-cell {
+    white-space: pre-line;
+  }
+  .example-cell {
+    white-space: pre-line;
+    color: #495057;
+    font-size: 0.86rem;
+  }
+  .pos-badge {
+    font-size: 0.74rem;
+    font-weight: 500;
+    background: #eef2f7;
+    color: #334155;
+    border-radius: 0.3rem;
+    padding: 0.14rem 0.38rem;
+    white-space: nowrap;
+  }
+  .btn-exclude {
+    border: none;
+    background: transparent;
+    color: #adb5bd;
+    font-size: 1.1rem;
+    line-height: 1;
+    padding: 0 0.25rem;
+    cursor: pointer;
+  }
+  .btn-exclude:hover {
+    color: #dc3545;
+  }
+  .is-hidden { display: none !important; }
+
+  @media print {
+    body {
+      background: #fff !important;
+    }
+    .theme-sidebar,
+    .no-print {
+      display: none !important;
+    }
+    .habatan-layout {
+      display: block !important;
+    }
+    .habatan-main {
+      padding: 0 !important;
+    }
+    .print-card {
+      box-shadow: none !important;
+      border: none !important;
+    }
+    .table-responsive {
+      overflow: visible !important;
+    }
+    .habatan-table {
+      font-size: 9pt;
+    }
+    .habatan-table thead {
+      display: table-header-group;
+    }
+    .habatan-table tr {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .theme-section-header {
+      background: #f1f5f9 !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+    .sort-indicator {
+      display: none !important;
+    }
+  }
+</style>
+
+<div id="study-root" class="habatan-layout">
+  <%- include('../menu/habatan_sidebar') -%>
+
+  <!-- RIGHT: Consolidated Header & Printable Word Reference Table -->
+  <main class="habatan-main">
+    <div class="card border-0 shadow-sm mb-3 no-print">
+      <div class="card-body py-3 px-3">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 pb-2 mb-2 border-bottom">
+          <div class="d-flex align-items-center gap-2">
+            <img src="/image/habatan.png" alt="兵庫県マスコットはばタン" title="兵庫県マスコットはばタン ©兵庫県" style="height: 44px; width: auto;">
+            <div>
+              <h1 class="h4 mb-0"><%= __('habatan.title') %></h1>
+              <p class="text-muted mb-0 small"><%= __('habatan.subtitle') %></p>
+            </div>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <a href="/habatan" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1">
+              <i class="material-icons" style="font-size:1rem;">school</i>
+              <span><%= __('habatan.studentView') %></span>
+            </a>
+            <div class="btn-group btn-group-sm" role="group" aria-label="Language">
+              <a href="?lang=en" class="btn <%= locale === 'en' ? 'btn-primary' : 'btn-outline-primary' %>">EN</a>
+              <a href="?lang=ja" class="btn <%= locale === 'ja' ? 'btn-primary' : 'btn-outline-primary' %>">日本語</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <span id="word-count" class="badge rounded-pill text-bg-primary">0 <%= __('habatan.totalWords') %></span>
+          <button id="btn-print" type="button" class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1" disabled>
+            <i class="material-icons" style="font-size:1rem;">print</i>
+            <span><%= __('habatan.print') %></span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Word Table Card -->
+    <div class="card border-0 shadow-sm overflow-hidden print-card">
+      <div id="table-empty" class="card-body text-center text-muted py-5 no-print">
+        <i class="material-icons d-block mb-2" style="font-size: 2.2rem; opacity: 0.45;">checklist</i>
+        <div><%= __('habatan.teacherSelectPrompt') %></div>
+      </div>
+      <div id="table-wrap" class="is-hidden"></div>
+    </div>
+  </main>
+</div>
+
+<script>
+  (function () {
+    const WORDS_LABEL = <%- JSON.stringify(__('habatan.totalWords')) %>;
+    const COLS = {
+      id: <%- JSON.stringify(__('habatan.cols.id')) %>,
+      word: <%- JSON.stringify(__('habatan.cols.word')) %>,
+      pos: <%- JSON.stringify(__('habatan.cols.pos')) %>,
+      meaning: <%- JSON.stringify(__('habatan.cols.meaning')) %>,
+      example: <%- JSON.stringify(__('habatan.cols.example')) %>
+    };
+
+    const wordCountEl = document.getElementById('word-count');
+    const btnPrint = document.getElementById('btn-print');
+    const tableEmpty = document.getElementById('table-empty');
+    const tableWrap = document.getElementById('table-wrap');
+
+    let currentWords = [];
+    let currentLabels = [];
+    let sortKey = 'word';
+    let sortDir = 1; // 1 = asc, -1 = desc
+
+    function esc(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function compareWords(a, b) {
+      let cmp = 0;
+      if (sortKey === 'word') {
+        cmp = a.word.localeCompare(b.word, 'en', { sensitivity: 'base' });
+      } else if (sortKey === 'pos') {
+        cmp = a.pos.localeCompare(b.pos, 'ja') || a.word.localeCompare(b.word, 'en', { sensitivity: 'base' });
+      }
+      return cmp * sortDir;
+    }
+
+    function sortTh(key, label, widthStyle) {
+      const active = sortKey === key;
+      const arrow = active ? (sortDir === 1 ? '▲' : '▼') : '⇅';
+      return `<th class="sortable${active ? ' sort-active' : ''}" data-sort="${key}"${widthStyle ? ` style="${widthStyle}"` : ''}>${esc(label)}<span class="sort-indicator">${arrow}</span></th>`;
+    }
+
+    function renderTable() {
+      const totalWords = currentWords.length;
+      if (totalWords === 0) {
+        tableWrap.innerHTML = '';
+      } else {
+        const sorted = currentWords.slice().sort(compareWords);
+        const rowsHtml = sorted.map((w) => `
+          <tr>
+            <td class="text-muted small">${w.id}</td>
+            <td class="word-cell">${esc(w.word)}</td>
+            <td><span class="pos-badge">${esc(w.pos)}</span></td>
+            <td class="meaning-cell">${esc(w.meaning)}</td>
+            <td class="example-cell">${esc(w.example)}</td>
+            <td class="text-end no-print" style="width:28px;">
+              <button type="button" class="btn-exclude" data-exclude-id="${w.id}" title="Remove" aria-label="Remove">&times;</button>
+            </td>
+          </tr>
+        `);
+
+        tableWrap.innerHTML = `
+          <div class="theme-section">
+            <div class="theme-section-header">
+              <span>${esc(currentLabels.join(', '))}</span>
+              <span class="badge text-bg-light text-dark border flex-shrink-0 ms-2">${totalWords}</span>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-sm table-hover habatan-table">
+                <thead>
+                  <tr>
+                    <th style="width:54px;">${esc(COLS.id)}</th>
+                    ${sortTh('word', COLS.word, 'width:165px;')}
+                    ${sortTh('pos', COLS.pos, 'width:78px;')}
+                    <th>${esc(COLS.meaning)}</th>
+                    <th>${esc(COLS.example)}</th>
+                    <th class="no-print" style="width:28px;"></th>
+                  </tr>
+                </thead>
+                <tbody>${rowsHtml.join('')}</tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      wordCountEl.textContent = `${totalWords} ${WORDS_LABEL}`;
+      btnPrint.disabled = totalWords === 0;
+      tableEmpty.classList.toggle('is-hidden', totalWords > 0);
+      tableWrap.classList.toggle('is-hidden', totalWords === 0);
+    }
+
+    btnPrint.addEventListener('click', () => window.print());
+
+    tableWrap.addEventListener('click', (e) => {
+      const btn = e.target.closest('.btn-exclude');
+      if (btn) {
+        document.dispatchEvent(new CustomEvent('habatan:exclude', {
+          detail: { id: Number(btn.dataset.excludeId) }
+        }));
+        return;
+      }
+      const th = e.target.closest('th.sortable');
+      if (!th) return;
+      const key = th.dataset.sort;
+      if (sortKey === key) {
+        sortDir *= -1;
+      } else {
+        sortKey = key;
+        sortDir = 1;
+      }
+      renderTable();
+    });
+
+    document.addEventListener('habatan:change', (e) => {
+      currentWords = e.detail.words;
+      currentLabels = e.detail.labels;
+      renderTable();
+    });
+  })();
+</script>
+
+<%- include('../foot') -%>
