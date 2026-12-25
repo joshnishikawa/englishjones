@@ -1,0 +1,907 @@
+<%- include('../../head'); -%>
+<style>
+  html, body {
+    height: 100%;
+    margin: 0;
+    background: #f6f8fa;
+  }
+  .cloze-page {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+  .cloze-main {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.75rem 1rem 1.5rem;
+    min-height: 0;
+  }
+  .cloze-shell {
+    width: 100%;
+    max-width: 900px;
+  }
+  .cloze-card {
+    background: #fff;
+    border: 1px solid #dee2e6;
+    border-radius: 1rem;
+    padding: 1.5rem 1.75rem;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  }
+  .cloze-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+  .cloze-sentence {
+    font-size: clamp(1.35rem, 2.8vw, 2rem);
+    font-weight: 600;
+    line-height: 1.6;
+    color: #1e293b;
+    text-align: center;
+    white-space: pre-line;
+    padding: 1rem 0.5rem 1.25rem;
+  }
+  .cloze-blank {
+    display: inline-block;
+    min-width: 5.5rem;
+    padding: 0 0.55rem;
+    margin: 0 0.15rem;
+    border-bottom: 3px solid #0d6efd;
+    background: #eff6ff;
+    color: #0d6efd;
+    border-radius: 0.35rem 0.35rem 0 0;
+    font-weight: 700;
+    text-align: center;
+    transition: all 0.18s ease;
+  }
+  .cloze-blank.filled-correct {
+    border-bottom-color: #198754;
+    background: #d1e7dd;
+    color: #0f5132;
+  }
+  .cloze-blank.filled-reveal {
+    border-bottom-color: #f59e0b;
+    background: #fff3cd;
+    color: #92400e;
+  }
+  .cloze-hint-box {
+    text-align: center;
+    min-height: 1.6rem;
+    margin-bottom: 1rem;
+    font-size: 1.05rem;
+    color: #475569;
+    white-space: pre-line;
+  }
+  .cloze-controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1.25rem;
+  }
+  .listen-bar {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.35rem 0.6rem;
+    border-radius: 999px;
+    background: #eef2f7;
+    border: 2px solid transparent;
+    transition: background 0.2s ease, border-color 0.2s ease;
+  }
+  .listen-bar.is-playing {
+    background: #dbeafe;
+    border-color: #0d6efd;
+  }
+  .choices-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    max-width: 640px;
+    margin: 0 auto;
+  }
+  @media (max-width: 575.98px) {
+    .choices-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .choice-btn {
+    font-size: 1.15rem;
+    font-weight: 600;
+    padding: 0.85rem 1rem;
+    border-radius: 0.75rem;
+    border: 2px solid #cbd5e1;
+    background: #f8fafc;
+    color: #1e293b;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    text-align: left;
+    transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+  }
+  .choice-btn:hover:not(:disabled) {
+    background: #eff6ff;
+    border-color: #0d6efd;
+    transform: translateY(-1px);
+  }
+  .choice-key {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.65rem;
+    height: 1.65rem;
+    border-radius: 0.4rem;
+    background: #e2e8f0;
+    color: #475569;
+    font-size: 0.85rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .choice-btn.is-correct {
+    background: #d1e7dd;
+    border-color: #198754;
+    color: #0f5132;
+  }
+  .choice-btn.is-correct .choice-key {
+    background: #198754;
+    color: #fff;
+  }
+  .choice-btn.is-wrong {
+    background: #f8d7da;
+    border-color: #dc3545;
+    color: #842029;
+    opacity: 0.75;
+    animation: clozeShake 0.28s ease;
+  }
+  @keyframes clozeShake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+  }
+  .type-wrap {
+    max-width: 460px;
+    margin: 0 auto;
+  }
+  .type-input {
+    font-size: 1.35rem;
+    font-weight: 600;
+    text-align: center;
+    padding: 0.65rem 1rem;
+    border-radius: 0.75rem;
+  }
+  .type-input.is-wrong {
+    border-color: #dc3545;
+    animation: clozeShake 0.28s ease;
+  }
+  .type-letter-hint {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    letter-spacing: 0.18em;
+    font-size: 1rem;
+    color: #b45309;
+    min-height: 1.4rem;
+  }
+  .cloze-feedback {
+    text-align: center;
+    font-size: 1.15rem;
+    font-weight: 700;
+    min-height: 1.75rem;
+    margin-top: 0.9rem;
+  }
+</style>
+
+<div class="cloze-page">
+  <div class="d-flex justify-content-between">
+    <div class="d-flex align-items-center">
+      <%- include('../../menu/item_cloze'); -%>
+    </div>
+
+    <div style="position:absolute;right:0;">
+      <%- include('../../menu/activity_select', { activity: 'cloze' }); -%>
+
+      <button id="home" class="btn btn-sm btn-outline-secondary p-0"
+        onclick="location.href='<%= query.teacher ? '/teachers/habatan' : '/habatan' %>'">
+        <i class="material-icons">home</i>
+      </button>
+    </div>
+  </div>
+
+  <div class="cloze-main">
+    <div class="cloze-shell">
+      <div id="emptyAlert" class="alert alert-warning d-none mb-3">
+        <%- __('activity.cloze.noSentences') %>
+      </div>
+
+      <!-- START / RESULTS SCREEN -->
+      <div id="info" class="cloze-card text-center">
+        <div class="display-4 YM text-primary mb-2"><%- __('activity.cloze.title') %></div>
+        <p class="text-muted mb-3"><%- __('activity.cloze.1') %></p>
+
+        <div id="result" class="mb-3 d-none"></div>
+
+        <div class="d-flex flex-wrap justify-content-center align-items-center gap-3 mb-4">
+          <div id="mode-toggle" class="btn-group" role="group">
+            <input type="radio" class="btn-check" name="clozeMode" id="modeChoice" value="choice" checked>
+            <label class="btn btn-outline-primary" for="modeChoice"><%- __('activity.cloze.choiceMode') %></label>
+
+            <input type="radio" class="btn-check" name="clozeMode" id="modeType" value="type">
+            <label class="btn btn-outline-primary" for="modeType"><%- __('activity.cloze.typeMode') %></label>
+          </div>
+
+          <div class="form-check text-start mb-0">
+            <input class="form-check-input" type="checkbox" id="autoPlayAudio">
+            <label class="form-check-label" for="autoPlayAudio"><%- __('activity.cloze.autoPlay') %></label>
+          </div>
+
+          <div class="form-check text-start mb-0">
+            <input class="form-check-input" type="checkbox" id="alwaysShowMeaning">
+            <label class="form-check-label" for="alwaysShowMeaning"><%- __('activity.cloze.showMeaning') %></label>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-center gap-2">
+          <button id="start" class="btn btn-lg btn-primary px-4">START</button>
+          <button id="retryMissed" class="btn btn-lg btn-outline-warning d-none"><%- __('activity.cloze.practiceMissed') %></button>
+        </div>
+      </div>
+
+      <!-- ACTIVE PRACTICE SCREEN -->
+      <div id="content" class="d-none">
+        <div class="cloze-card">
+          <div class="cloze-topbar">
+            <div class="d-flex align-items-center gap-2">
+              <span id="progress" class="badge text-bg-primary fs-6 YM">1 / 1</span>
+              <span id="posBadge" class="badge text-bg-light text-dark border d-none"></span>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <span id="streakBadge" class="badge text-bg-warning text-dark fs-6 d-none"></span>
+            </div>
+          </div>
+
+          <div id="sentenceBox" class="cloze-sentence"></div>
+
+          <div id="hintBox" class="cloze-hint-box"></div>
+
+          <div class="cloze-controls">
+            <div id="listenBar" class="listen-bar">
+              <button id="btn-listen" type="button" class="btn btn-sm btn-primary rounded-pill px-3 d-inline-flex align-items-center gap-1 fw-semibold">
+                <i class="material-icons" style="font-size:1.15rem;">volume_up</i>
+                <span><%- __('activity.cloze.listen') %></span>
+              </button>
+              <button id="btn-listen-slow" type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold">
+                <%- __('activity.cloze.slow') %>
+              </button>
+            </div>
+
+            <button id="btn-hint" type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+              <%- __('activity.cloze.hint') %>
+            </button>
+          </div>
+
+          <!-- 4-CHOICE AREA -->
+          <div id="choicesArea" class="choices-grid d-none"></div>
+
+          <!-- TYPE AREA -->
+          <form id="typeForm" class="type-wrap d-none" autocomplete="off">
+            <div class="input-group">
+              <input id="typeInput" type="text" class="form-control type-input" placeholder="<%- __('activity.cloze.typePlaceholder') %>" autocomplete="off" autocapitalize="none" spellcheck="false">
+              <button type="submit" class="btn btn-primary px-4 fw-semibold"><%- __('activity.cloze.check') %></button>
+            </div>
+            <div id="typeLetterHint" class="type-letter-hint text-center mt-2"></div>
+          </form>
+
+          <div id="feedback" class="cloze-feedback"></div>
+
+          <div class="d-flex justify-content-center gap-2 mt-2">
+            <button id="btn-skip" type="button" class="btn btn-sm btn-outline-secondary px-3">
+              <%- __('activity.cloze.skip') %>
+            </button>
+            <button id="btn-next" type="button" class="btn btn-sm btn-success px-4 d-none">
+              <%- __('activity.cloze.next') %> &rarr;
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+$(function () {
+  $("form.menuitem button[type=submit]").hide();
+
+  const originalDeck = <%- JSON.stringify(deck) %> || [];
+
+  const IRREGULARS = {
+    be: ['am', 'is', 'are', 'was', 'were', 'been', 'being'],
+    have: ['has', 'had', 'having'],
+    do: ['does', 'did', 'done', 'doing'],
+    go: ['goes', 'went', 'gone', 'going'],
+    say: ['says', 'said', 'saying'],
+    get: ['gets', 'got', 'gotten', 'getting'],
+    make: ['makes', 'made', 'making'],
+    know: ['knows', 'knew', 'known'],
+    think: ['thinks', 'thought', 'thinking'],
+    take: ['takes', 'took', 'taken', 'taking'],
+    see: ['sees', 'saw', 'seen', 'seeing'],
+    come: ['comes', 'came', 'coming'],
+    give: ['gives', 'gave', 'given', 'giving'],
+    find: ['finds', 'found', 'finding'],
+    tell: ['tells', 'told', 'telling'],
+    become: ['becomes', 'became', 'becoming'],
+    leave: ['leaves', 'left', 'leaving'],
+    feel: ['feels', 'felt', 'feeling'],
+    bring: ['brings', 'brought', 'bringing'],
+    begin: ['begins', 'began', 'begun', 'beginning'],
+    keep: ['keeps', 'kept', 'keeping'],
+    hold: ['holds', 'held', 'holding'],
+    write: ['writes', 'wrote', 'written', 'writing'],
+    stand: ['stands', 'stood', 'standing'],
+    hear: ['hears', 'heard', 'hearing'],
+    mean: ['means', 'meant', 'meaning'],
+    meet: ['meets', 'met', 'meeting'],
+    run: ['runs', 'ran', 'running'],
+    pay: ['pays', 'paid', 'paying'],
+    sit: ['sits', 'sat', 'sitting'],
+    speak: ['speaks', 'spoke', 'spoken', 'speaking'],
+    eat: ['eats', 'ate', 'eaten', 'eating'],
+    drink: ['drinks', 'drank', 'drunk', 'drinking'],
+    buy: ['buys', 'bought', 'buying'],
+    teach: ['teaches', 'taught', 'teaching'],
+    catch: ['catches', 'caught', 'catching'],
+    swim: ['swims', 'swam', 'swum', 'swimming'],
+    sing: ['sings', 'sang', 'sung', 'singing'],
+    drive: ['drives', 'drove', 'driven', 'driving'],
+    fly: ['flies', 'flew', 'flown', 'flying'],
+    grow: ['grows', 'grew', 'grown', 'growing'],
+    wear: ['wears', 'wore', 'worn', 'wearing'],
+    break: ['breaks', 'broke', 'broken', 'breaking'],
+    choose: ['chooses', 'chose', 'chosen', 'choosing'],
+    fall: ['falls', 'fell', 'fallen', 'falling'],
+    forget: ['forgots', 'forgot', 'forgotten', 'forgetting'],
+    sleep: ['sleeps', 'slept', 'sleeping'],
+    spend: ['spends', 'spent', 'spending'],
+    send: ['sends', 'sent', 'sending'],
+    build: ['builds', 'built', 'building'],
+    win: ['wins', 'won', 'winning'],
+    lose: ['loses', 'lost', 'losing'],
+    draw: ['draws', 'drew', 'drawn', 'drawing'],
+    throw: ['throws', 'threw', 'thrown', 'throwing'],
+    wake: ['wakes', 'woke', 'woken', 'waking'],
+    ride: ['rides', 'rode', 'ridden', 'riding'],
+    sell: ['sells', 'sold', 'selling'],
+    understand: ['understands', 'understood', 'understanding'],
+    lie: ['lies', 'lay', 'lain', 'lying'],
+    die: ['dies', 'died', 'dying'],
+    tie: ['ties', 'tied', 'tying'],
+    steal: ['steals', 'stole', 'stolen', 'stealing'],
+    good: ['better', 'best'],
+    bad: ['worse', 'worst'],
+    many: ['more', 'most'],
+    much: ['more', 'most'],
+    little: ['less', 'least'],
+    child: ['children'],
+    grandchild: ['grandchildren'],
+    man: ['men'],
+    woman: ['women'],
+    gentleman: ['gentlemen'],
+    person: ['people'],
+    foot: ['feet'],
+    tooth: ['teeth'],
+    mouse: ['mice'],
+    life: ['lives'],
+    leaf: ['leaves'],
+    knife: ['knives'],
+    wife: ['wives']
+  };
+
+  function escHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function escRegex(str) {
+    return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+
+  function cleanWord(word) {
+    return String(word || '').replace(/\([^)]*\)/g, '').replace(/[①②③④⑤]/g, '').trim();
+  }
+
+  function singleWordForms(w) {
+    const base = w.trim();
+    const lower = base.toLowerCase();
+    const forms = new Set([base]);
+    if (/^[a-z]{2,}$/i.test(base)) {
+      forms.add(base + 's');
+      forms.add(base + 'es');
+      forms.add(base + 'ed');
+      forms.add(base + 'ing');
+      forms.add(base + 'er');
+      forms.add(base + 'est');
+      if (lower.endsWith('y') && base.length > 2) {
+        const stem = base.slice(0, -1);
+        forms.add(stem + 'ies');
+        forms.add(stem + 'ied');
+        forms.add(stem + 'ier');
+        forms.add(stem + 'iest');
+      }
+      if (lower.endsWith('e') && base.length > 2) {
+        const stem = base.slice(0, -1);
+        forms.add(base + 'd');
+        forms.add(base + 'r');
+        forms.add(base + 'st');
+        forms.add(stem + 'ing');
+      }
+      const last = lower.slice(-1);
+      if (/[bcdfghjklmnpqrstvwxz]/.test(last) && /[aeiou]/.test(lower.slice(-2, -1))) {
+        forms.add(base + last + 'ed');
+        forms.add(base + last + 'ing');
+        forms.add(base + last + 'er');
+        forms.add(base + last + 'est');
+      }
+      if (IRREGULARS[lower]) {
+        IRREGULARS[lower].forEach((f) => forms.add(f));
+      }
+    }
+    return Array.from(forms);
+  }
+
+  function buildWordRegex(word) {
+    const raw = String(word || '').replace(/[①②③④⑤]/g, '').trim();
+    if (!raw) return null;
+
+    const candidates = new Set();
+    // Handle optional hyphen like "e(-)mail" -> "email" and "e-mail"
+    if (/\(-\)/.test(raw)) {
+      candidates.add(raw.replace(/\(-\)/g, ''));
+      candidates.add(raw.replace(/\(-\)/g, '-'));
+    }
+    // Handle parenthetical alias like "P.E. (PE)" -> "P.E." and "PE"
+    const parenMatches = raw.match(/\(([^)]+)\)/g);
+    if (parenMatches) {
+      parenMatches.forEach((pm) => {
+        const inner = pm.slice(1, -1).trim();
+        if (inner && inner !== '-') candidates.add(inner);
+      });
+    }
+    const base = cleanWord(raw);
+    if (base) candidates.add(base);
+
+    const forms = new Set();
+    candidates.forEach((cand) => {
+      const parts = cand.split(/\s+/).filter(Boolean);
+      if (parts.length === 1) {
+        singleWordForms(parts[0]).forEach((f) => forms.add(f));
+      } else if (parts.length > 1) {
+        forms.add(cand);
+        // Inflect last word (e.g. "convenience store" -> "convenience stores", "club activity" -> "club activities")
+        const head = parts.slice(0, -1).join(' ');
+        singleWordForms(parts[parts.length - 1]).forEach((f) => forms.add(`${head} ${f}`));
+        // Also inflect first word for phrases like "degree Celsius" -> "degrees Celsius"
+        const tail = parts.slice(1).join(' ');
+        singleWordForms(parts[0]).forEach((f) => forms.add(`${f} ${tail}`));
+      }
+    });
+
+    if (forms.size === 0) return null;
+    const sortedForms = Array.from(forms).sort((a, b) => b.length - a.length);
+    const pat = sortedForms.map(escRegex).join('|');
+    return new RegExp(`(?<![A-Za-z])(?:${pat})(?![A-Za-z])`, 'gi');
+  }
+
+  function prepareItem(item) {
+    if (!item || !item.example || !item.word) return null;
+    const regex = buildWordRegex(item.word);
+    if (!regex) return null;
+
+    const example = String(item.example).trim();
+    const matches = [];
+    let m;
+    while ((m = regex.exec(example)) !== null) {
+      matches.push({ start: m.index, end: m.index + m[0].length, text: m[0] });
+    }
+    if (matches.length === 0) return null;
+
+    return {
+      ...item,
+      cleanWord: cleanWord(item.word),
+      example,
+      matches,
+      surfaceAnswer: matches[0].text
+    };
+  }
+
+  const playableDeck = originalDeck.map(prepareItem).filter(Boolean);
+
+  if (playableDeck.length === 0) {
+    $("#emptyAlert").removeClass('d-none');
+    $("#start").prop('disabled', true);
+  }
+  if (playableDeck.length < 2) {
+    $("#modeType").prop('checked', true);
+    $("#modeChoice").prop('disabled', true);
+  }
+
+  let mode = 'choice';
+  let autoPlay = false;
+  let alwaysShowMeaning = false;
+  let deck = [];
+  let current = null;
+  let answered = false;
+  let hadMistake = false;
+  let typeAttempts = 0;
+  let score = 0;
+  let streak = 0;
+  let bestStreak = 0;
+  let missedList = [];
+  let activeAudio = null;
+  let audioPlayId = 0;
+
+  const TXT_CORRECT = <%- JSON.stringify(__('activity.cloze.correct')) %>;
+  const TXT_TRY_AGAIN = <%- JSON.stringify(__('activity.cloze.tryAgain')) %>;
+  const TXT_STREAK = <%- JSON.stringify(__('activity.cloze.streak')) %>;
+  const TXT_SCORE = <%- JSON.stringify(__('activity.cloze.score')) %>;
+  const TXT_BEST_STREAK = <%- JSON.stringify(__('activity.cloze.bestStreak')) %>;
+  const TXT_MISSED = <%- JSON.stringify(__('activity.cloze.missed')) %>;
+  const TXT_ANSWER_WAS = <%- JSON.stringify(__('activity.cloze.answerWas')) %>;
+
+  function renderSentence(filledState) {
+    const ex = current.example;
+    let html = '';
+    let cursor = 0;
+    current.matches.forEach((m) => {
+      html += escHtml(ex.slice(cursor, m.start));
+      if (filledState === 'correct') {
+        html += `<span class="cloze-blank filled-correct">${escHtml(m.text)}</span>`;
+      } else if (filledState === 'reveal') {
+        html += `<span class="cloze-blank filled-reveal">${escHtml(m.text)}</span>`;
+      } else {
+        html += `<span class="cloze-blank">_____</span>`;
+      }
+      cursor = m.end;
+    });
+    html += escHtml(ex.slice(cursor));
+    $("#sentenceBox").html(html);
+  }
+
+  function stopAudio() {
+    audioPlayId++;
+    $("#listenBar").removeClass('is-playing');
+    if (activeAudio) {
+      activeAudio.pause();
+      activeAudio = null;
+    }
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  }
+
+  function cleanTextForSpeech(str) {
+    return String(str || '')
+      .replace(/[①②③④⑤]/g, '')
+      .replace(/\b[AB]:\s*/g, '')
+      .replace(/\([^)]*\)/g, '')
+      .replace(/\n+/g, ' ')
+      .trim();
+  }
+
+  function playAudio(rate) {
+    if (!current) return;
+    stopAudio();
+    const myId = audioPlayId;
+    $("#listenBar").addClass('is-playing');
+
+    const done = () => {
+      if (myId !== audioPlayId) return;
+      $("#listenBar").removeClass('is-playing');
+    };
+
+    const fallback = () => {
+      if (myId !== audioPlayId) return;
+      if (!('speechSynthesis' in window)) return done();
+      const utter = new SpeechSynthesisUtterance(cleanTextForSpeech(current.example));
+      utter.lang = 'en-US';
+      utter.rate = rate === 0.5 ? 0.5 : 0.92;
+      utter.onend = done;
+      utter.onerror = done;
+      window.speechSynthesis.speak(utter);
+    };
+
+    const audioUrl = current.id ? `/audio/habatan/s_${current.id}.mp3` : null;
+    if (audioUrl) {
+      const audio = new Audio(audioUrl);
+      audio.playbackRate = rate;
+      audio.preservesPitch = true;
+      activeAudio = audio;
+      audio.addEventListener('ended', () => {
+        if (activeAudio === audio) activeAudio = null;
+        done();
+      });
+      audio.addEventListener('error', () => {
+        if (activeAudio === audio) activeAudio = null;
+        fallback();
+      });
+      audio.play().catch(() => {
+        if (activeAudio === audio) activeAudio = null;
+        fallback();
+      });
+    } else {
+      fallback();
+    }
+  }
+
+  function updateStreakUI() {
+    if (streak >= 2) {
+      $("#streakBadge").text(`${TXT_STREAK}: ${streak}`).removeClass('d-none');
+    } else {
+      $("#streakBadge").addClass('d-none');
+    }
+  }
+
+  function buildChoices(item) {
+    const others = originalDeck.filter((w) =>
+      w && w.word && cleanWord(w.word).toLowerCase() !== item.cleanWord.toLowerCase()
+    );
+    const samePos = item.pos
+      ? others.filter((w) => w.pos && w.pos === item.pos)
+      : [];
+    const diffPos = item.pos
+      ? others.filter((w) => !w.pos || w.pos !== item.pos)
+      : others;
+
+    const picked = [];
+    const seen = new Set([item.cleanWord.toLowerCase()]);
+    for (const pool of [FYshuffle(samePos.slice()), FYshuffle(diffPos.slice())]) {
+      for (const candidate of pool) {
+        if (picked.length >= 3) break;
+        const cw = cleanWord(candidate.word);
+        if (!cw || seen.has(cw.toLowerCase())) continue;
+        seen.add(cw.toLowerCase());
+        picked.push({ label: cw, isCorrect: false });
+      }
+    }
+
+    picked.push({ label: item.cleanWord, isCorrect: true });
+    return FYshuffle(picked);
+  }
+
+  function handleCorrect() {
+    answered = true;
+    renderSentence('correct');
+    if (!hadMistake) {
+      score++;
+      streak++;
+      if (streak > bestStreak) bestStreak = streak;
+    } else {
+      streak = 0;
+      if (!missedList.includes(current)) missedList.push(current);
+    }
+    updateStreakUI();
+
+    $("#hintBox").text(current.meaning || '');
+    const formNote = current.surfaceAnswer.toLowerCase() !== current.cleanWord.toLowerCase()
+      ? ` ${current.surfaceAnswer} (${current.cleanWord})`
+      : '';
+    $("#feedback").removeClass('text-danger').addClass('text-success').text(`${TXT_CORRECT}${formNote}`);
+    $("#btn-skip").addClass('d-none');
+    $("#btn-next").removeClass('d-none');
+    $("#choicesArea button").prop('disabled', true);
+    $("#typeInput").prop('disabled', true);
+    $("#typeForm button[type=submit]").prop('disabled', true);
+
+    setTimeout(() => {
+      if (answered) nextCard();
+    }, 1050);
+  }
+
+  function handleWrong() {
+    hadMistake = true;
+    streak = 0;
+    updateStreakUI();
+    $("#feedback").removeClass('text-success').addClass('text-danger').text(TXT_TRY_AGAIN);
+  }
+
+  function showCard() {
+    stopAudio();
+    answered = false;
+    hadMistake = false;
+    typeAttempts = 0;
+    $("#feedback").text('').removeClass('text-success text-danger');
+    $("#typeLetterHint").text('');
+    $("#btn-next").addClass('d-none');
+    $("#btn-skip").removeClass('d-none');
+
+    if (deck.length === 0) {
+      showResults();
+      return;
+    }
+
+    current = deck.pop();
+    const doneCount = score + missedList.length;
+    const total = doneCount + deck.length + 1;
+    $("#progress").text(`${doneCount + 1} / ${total}`);
+
+    if (current.pos) {
+      $("#posBadge").text(current.pos).removeClass('d-none');
+    } else {
+      $("#posBadge").addClass('d-none');
+    }
+
+    $("#hintBox").text(alwaysShowMeaning ? (current.meaning || '') : '');
+    $("#btn-hint").toggleClass('d-none', alwaysShowMeaning || !current.meaning);
+
+    renderSentence(null);
+
+    if (mode === 'choice') {
+      $("#typeForm").addClass('d-none');
+      const $grid = $("#choicesArea").empty().removeClass('d-none');
+      const choices = buildChoices(current);
+      choices.forEach((ch, idx) => {
+        const $btn = $(`
+          <button type="button" class="choice-btn" data-idx="${idx}">
+            <span class="choice-key">${idx + 1}</span>
+            <span>${escHtml(ch.label)}</span>
+          </button>
+        `);
+        $btn.on('click', function () {
+          if (answered) return;
+          if (ch.isCorrect) {
+            $(this).addClass('is-correct');
+            handleCorrect();
+          } else {
+            $(this).addClass('is-wrong').prop('disabled', true);
+            handleWrong();
+          }
+        });
+        $grid.append($btn);
+      });
+    } else {
+      $("#choicesArea").addClass('d-none');
+      $("#typeForm").removeClass('d-none');
+      $("#typeInput")
+        .val('')
+        .prop('disabled', false)
+        .removeClass('is-wrong')
+        .trigger('focus');
+      $("#typeForm button[type=submit]").prop('disabled', false);
+    }
+
+    if (autoPlay) {
+      playAudio(1);
+    }
+  }
+
+  function nextCard() {
+    showCard();
+  }
+
+  function showResults() {
+    stopAudio();
+    $("#content").addClass('d-none');
+    $("#info").removeClass('d-none');
+
+    const total = score + missedList.length;
+    const missedWords = missedList.map((w) => escHtml(w.cleanWord)).join(', ');
+    $("#result").html(`
+      <div class="fs-2 text-primary fw-bold">${TXT_SCORE}: ${score} / ${total}</div>
+      ${bestStreak >= 2 ? `<div class="mt-1 text-warning-emphasis fw-semibold">${TXT_BEST_STREAK}: ${bestStreak}</div>` : ''}
+      ${missedList.length ? `<div class="mt-2 text-muted">${TXT_MISSED}: <span class="text-danger">${missedWords}</span></div>` : ''}
+    `).removeClass('d-none');
+
+    $("#retryMissed").toggleClass('d-none', missedList.length === 0);
+  }
+
+  function startSession(sourceList) {
+    mode = $("input[name='clozeMode']:checked").val() || 'choice';
+    autoPlay = $("#autoPlayAudio").is(':checked');
+    alwaysShowMeaning = $("#alwaysShowMeaning").is(':checked');
+    deck = FYshuffle(sourceList.slice());
+    score = 0;
+    streak = 0;
+    bestStreak = 0;
+    missedList = [];
+    updateStreakUI();
+    $("#info").addClass('d-none');
+    $("#content").removeClass('d-none');
+    showCard();
+  }
+
+  $("#start").on('click', () => startSession(playableDeck));
+  $("#retryMissed").on('click', () => startSession(missedList));
+
+  $("#btn-listen").on('click', () => playAudio(1));
+  $("#btn-listen-slow").on('click', () => playAudio(0.5));
+
+  $("#btn-hint").on('click', () => {
+    if (!current) return;
+    $("#hintBox").text(current.meaning || '');
+    $("#btn-hint").addClass('d-none');
+  });
+
+  $("#btn-skip").on('click', () => {
+    if (!current || answered) return;
+    answered = true;
+    hadMistake = true;
+    streak = 0;
+    updateStreakUI();
+    if (!missedList.includes(current)) missedList.push(current);
+
+    renderSentence('reveal');
+    $("#hintBox").text(current.meaning || '');
+    $("#feedback")
+      .removeClass('text-success')
+      .addClass('text-danger')
+      .text(`${TXT_ANSWER_WAS}: ${current.surfaceAnswer}${current.surfaceAnswer.toLowerCase() !== current.cleanWord.toLowerCase() ? ` (${current.cleanWord})` : ''}`);
+    $("#choicesArea button").prop('disabled', true);
+    $("#typeInput").prop('disabled', true);
+    $("#typeForm button[type=submit]").prop('disabled', true);
+    $("#btn-skip").addClass('d-none');
+    $("#btn-next").removeClass('d-none');
+  });
+
+  $("#btn-next").on('click', () => nextCard());
+
+  $("#typeForm").on('submit', (e) => {
+    e.preventDefault();
+    if (!current || answered) return;
+    const raw = $("#typeInput").val().trim().toLowerCase();
+    if (!raw) return;
+
+    const accepted = new Set([
+      current.cleanWord.toLowerCase(),
+      current.surfaceAnswer.toLowerCase(),
+      ...current.matches.map((m) => m.text.toLowerCase())
+    ]);
+
+    if (accepted.has(raw)) {
+      handleCorrect();
+    } else {
+      typeAttempts++;
+      handleWrong();
+      const $inp = $("#typeInput").removeClass('is-wrong');
+      void $inp[0].offsetWidth;
+      $inp.addClass('is-wrong').select();
+
+      // Progressive letter hint after wrong guess
+      const target = current.surfaceAnswer;
+      const revealCount = Math.min(typeAttempts, Math.max(1, target.length - 1));
+      const masked = target.split('').map((ch, i) => (i < revealCount || ch === ' ' ? ch : '_')).join(' ');
+      $("#typeLetterHint").text(masked);
+    }
+  });
+
+  $(document).on('keydown', (e) => {
+    if ($("#content").hasClass('d-none')) return;
+
+    if (answered && e.key === 'Enter') {
+      e.preventDefault();
+      nextCard();
+      return;
+    }
+
+    if (mode === 'choice' && !answered) {
+      if (['1', '2', '3', '4'].includes(e.key)) {
+        const idx = Number(e.key) - 1;
+        const $btn = $(`#choicesArea .choice-btn[data-idx="${idx}"]`);
+        if ($btn.length && !$btn.prop('disabled')) {
+          e.preventDefault();
+          $btn.trigger('click');
+        }
+      } else if (e.key === ' ') {
+        e.preventDefault();
+        playAudio(1);
+      }
+    }
+  });
+});
+</script>
+
+<%- include('../../foot'); -%>

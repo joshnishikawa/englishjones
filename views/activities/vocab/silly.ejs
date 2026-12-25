@@ -1,0 +1,772 @@
+<%- include('../../head'); -%>
+<style>
+  html, body {
+    height: 100%;
+    margin: 0;
+    background: #f6f8fa;
+  }
+  .silly-page {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+  .silly-main {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.75rem 1rem 2rem;
+    min-height: 0;
+  }
+  .silly-shell {
+    width: 100%;
+    max-width: 960px;
+  }
+  .silly-card {
+    background: #fff;
+    border: 1px solid #dee2e6;
+    border-radius: 1rem;
+    padding: 1.5rem 1.75rem;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  }
+  .silly-accent {
+    color: #7c3aed;
+  }
+  .btn-silly {
+    background: #7c3aed;
+    border-color: #7c3aed;
+    color: #fff;
+  }
+  .btn-silly:hover {
+    background: #6d28d9;
+    border-color: #6d28d9;
+    color: #fff;
+  }
+  .btn-outline-silly {
+    color: #7c3aed;
+    border-color: #7c3aed;
+  }
+  .btn-outline-silly:hover,
+  .btn-check:checked + .btn-outline-silly {
+    background: #7c3aed;
+    border-color: #7c3aed;
+    color: #fff;
+  }
+  .silly-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+  .word-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 0.85rem;
+    margin-bottom: 1.25rem;
+  }
+  .target-word-card {
+    background: #f8fafc;
+    border: 2px solid #cbd5e1;
+    border-radius: 0.85rem;
+    padding: 0.9rem 1rem;
+    position: relative;
+    transition: border-color 0.18s ease, background 0.18s ease, transform 0.12s ease;
+  }
+  .target-word-card.is-used {
+    background: #ecfdf5;
+    border-color: #198754;
+  }
+  .target-word-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+    margin-bottom: 0.35rem;
+  }
+  .target-word-text {
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: #1e293b;
+    line-height: 1.2;
+  }
+  .target-word-card.is-used .target-word-text {
+    color: #0f5132;
+  }
+  .target-word-meaning {
+    font-size: 0.9rem;
+    color: #475569;
+    white-space: pre-line;
+  }
+  .word-status-icon {
+    font-size: 1.25rem;
+    color: #cbd5e1;
+  }
+  .target-word-card.is-used .word-status-icon {
+    color: #198754;
+  }
+  .word-audio-btn {
+    border: none;
+    background: transparent;
+    color: #64748b;
+    padding: 0.1rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .word-audio-btn:hover {
+    color: #7c3aed;
+  }
+  .example-peek {
+    margin-top: 0.5rem;
+    padding-top: 0.45rem;
+    border-top: 1px dashed #cbd5e1;
+    font-size: 0.82rem;
+    color: #64748b;
+    white-space: pre-line;
+  }
+  .composer-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.85rem;
+    padding: 1rem;
+  }
+  .sentence-input {
+    font-size: 1.15rem;
+    line-height: 1.45;
+    border-radius: 0.65rem;
+    resize: none;
+  }
+  .mic-inline-btn {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .mic-inline-btn.is-listening {
+    animation: sillyMicPulse 1.3s infinite;
+  }
+  @keyframes sillyMicPulse {
+    0%   { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.48); }
+    70%  { box-shadow: 0 0 0 12px rgba(220, 53, 69, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0); }
+  }
+  .silly-feedback {
+    min-height: 1.65rem;
+    font-size: 1.02rem;
+    font-weight: 600;
+    margin-top: 0.75rem;
+    text-align: center;
+  }
+  .saved-list {
+    margin-top: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    text-align: left;
+  }
+  .saved-item {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #7c3aed;
+    border-radius: 0.6rem;
+    padding: 0.65rem 0.9rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+  .saved-sentence {
+    font-size: 1.05rem;
+    color: #1e293b;
+  }
+  .saved-sentence mark {
+    background: #ede9fe;
+    color: #5b21b6;
+    border-radius: 0.25rem;
+    padding: 0 0.2rem;
+    font-weight: 700;
+  }
+</style>
+
+<div class="silly-page">
+  <div class="d-flex justify-content-between">
+    <div class="d-flex align-items-center">
+      <%- include('../../menu/item_silly'); -%>
+    </div>
+
+    <div style="position:absolute;right:0;">
+      <%- include('../../menu/activity_select', { activity: 'silly' }); -%>
+
+      <button id="home" class="btn btn-sm btn-outline-secondary p-0"
+        onclick="location.href='<%= query.teacher ? '/teachers/habatan' : '/habatan' %>'">
+        <i class="material-icons">home</i>
+      </button>
+    </div>
+  </div>
+
+  <div class="silly-main">
+    <div class="silly-shell">
+      <div id="unsupportedAlert" class="alert alert-warning d-none mb-3">
+        <%- __('activity.speak.unsupported') %>
+      </div>
+
+      <!-- START / SHOWCASE SCREEN -->
+      <div id="info" class="silly-card text-center">
+        <div class="display-5 YM silly-accent mb-2"><%- __('activity.silly.title') %></div>
+        <p class="text-muted mb-3"><%- __('activity.silly.1') %></p>
+
+        <div id="result" class="mb-4 d-none"></div>
+
+        <div class="d-flex flex-wrap justify-content-center align-items-center gap-3 mb-4">
+          <div class="btn-group" role="group" aria-label="Words per sentence">
+            <input type="radio" class="btn-check" name="wordCount" id="wc1" value="1">
+            <label class="btn btn-outline-silly" for="wc1"><%- __('activity.silly.oneWord') %></label>
+
+            <input type="radio" class="btn-check" name="wordCount" id="wc2" value="2" checked>
+            <label class="btn btn-outline-silly" for="wc2"><%- __('activity.silly.twoWords') %></label>
+
+            <input type="radio" class="btn-check" name="wordCount" id="wc3" value="3">
+            <label class="btn btn-outline-silly" for="wc3"><%- __('activity.silly.threeWords') %></label>
+          </div>
+        </div>
+
+        <button id="start" class="btn btn-lg btn-silly px-4">START</button>
+      </div>
+
+      <!-- ACTIVE COMPOSER SCREEN -->
+      <div id="content" class="d-none">
+        <div class="silly-card">
+          <div class="silly-topbar">
+            <div class="d-flex align-items-center gap-2">
+              <span id="roundBadge" class="badge text-bg-dark fs-6 YM">1 / 1</span>
+              <span id="savedCountBadge" class="badge rounded-pill text-bg-success d-none"></span>
+            </div>
+          </div>
+
+          <!-- DEALT WORD CARDS -->
+          <div id="wordCards" class="word-cards-grid"></div>
+
+          <!-- SENTENCE INPUT + MIC -->
+          <div class="composer-box">
+            <form id="sentenceForm" autocomplete="off">
+              <div class="d-flex align-items-start gap-2">
+                <textarea id="sentenceInput" class="form-control sentence-input" rows="2" placeholder="<%- __('activity.silly.placeholder') %>"></textarea>
+                <button id="micToggle" type="button" class="btn btn-outline-success mic-inline-btn" title="<%- __('activity.silly.speakSentence') %>">
+                  <i class="material-icons">mic</i>
+                </button>
+              </div>
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2">
+                <div class="d-flex flex-wrap gap-2">
+                  <button id="btnPeek" type="button" class="btn btn-sm btn-outline-secondary">
+                    <%- __('activity.silly.peekExample') %>
+                  </button>
+                  <button id="btnDealNew" type="button" class="btn btn-sm btn-outline-secondary">
+                    <%- __('activity.silly.newWords') %>
+                  </button>
+                </div>
+                <div class="d-flex gap-2">
+                  <button id="btnFinish" type="button" class="btn btn-sm btn-outline-primary d-none">
+                    <%- __('activity.silly.finish') %>
+                  </button>
+                  <button id="btnSubmitSentence" type="submit" class="btn btn-silly px-4 fw-semibold">
+                    <%- __('activity.silly.save') %>
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <div id="feedback" class="silly-feedback"></div>
+
+          <div id="liveSavedWrap" class="mt-3 d-none">
+            <div class="small text-uppercase text-muted fw-semibold mb-1"><%- __('activity.silly.mySentences') %></div>
+            <div id="liveSavedList" class="saved-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+$(function () {
+  $("form.menuitem button[type=submit]").hide();
+
+  const originalDeck = (<%- JSON.stringify(deck) %> || []).filter((w) => w && w.word);
+
+  if (originalDeck.length < 3) $("#wc3").prop('disabled', true);
+  if (originalDeck.length < 2) {
+    $("#wc2").prop('disabled', true);
+    $("#wc1").prop('checked', true);
+  }
+
+  const TXT_SAVED = <%- JSON.stringify(__('activity.silly.saved')) %>;
+  const TXT_USE_ALL = <%- JSON.stringify(__('activity.silly.useAllWords')) %>;
+  const TXT_TOO_SHORT = <%- JSON.stringify(__('activity.silly.tooShort')) %>;
+  const TXT_NOT_EXAMPLE = <%- JSON.stringify(__('activity.silly.notExample')) %>;
+  const TXT_CREATED = <%- JSON.stringify(__('activity.silly.createdCount')) %>;
+  const TXT_GREAT_JOB = <%- JSON.stringify(__('activity.silly.greatJob')) %>;
+  const TXT_PLAY_AGAIN = <%- JSON.stringify(__('activity.silly.playAgain')) %>;
+  const TXT_EXAMPLE_LABEL = <%- JSON.stringify(__('activity.silly.exampleIdea')) %>;
+
+  const IRREGULARS = {
+    be: ['am', 'is', 'are', 'was', 'were', 'been', 'being'],
+    have: ['has', 'had', 'having'],
+    do: ['does', 'did', 'done', 'doing'],
+    go: ['goes', 'went', 'gone', 'going'],
+    say: ['says', 'said', 'saying'],
+    get: ['gets', 'got', 'gotten', 'getting'],
+    make: ['makes', 'made', 'making'],
+    know: ['knows', 'knew', 'known'],
+    think: ['thinks', 'thought', 'thinking'],
+    take: ['takes', 'took', 'taken', 'taking'],
+    see: ['sees', 'saw', 'seen', 'seeing'],
+    come: ['comes', 'came', 'coming'],
+    give: ['gives', 'gave', 'given', 'giving'],
+    find: ['finds', 'found', 'finding'],
+    tell: ['tells', 'told', 'telling'],
+    become: ['becomes', 'became', 'becoming'],
+    leave: ['leaves', 'left', 'leaving'],
+    feel: ['feels', 'felt', 'feeling'],
+    bring: ['brings', 'brought', 'bringing'],
+    begin: ['begins', 'began', 'begun', 'beginning'],
+    keep: ['keeps', 'kept', 'keeping'],
+    hold: ['holds', 'held', 'holding'],
+    write: ['writes', 'wrote', 'written', 'writing'],
+    stand: ['stands', 'stood', 'standing'],
+    hear: ['hears', 'heard', 'hearing'],
+    mean: ['means', 'meant', 'meaning'],
+    meet: ['meets', 'met', 'meeting'],
+    run: ['runs', 'ran', 'running'],
+    pay: ['pays', 'paid', 'paying'],
+    sit: ['sits', 'sat', 'sitting'],
+    speak: ['speaks', 'spoke', 'spoken', 'speaking'],
+    eat: ['eats', 'ate', 'eaten', 'eating'],
+    drink: ['drinks', 'drank', 'drunk', 'drinking'],
+    buy: ['buys', 'bought', 'buying'],
+    teach: ['teaches', 'taught', 'teaching'],
+    catch: ['catches', 'caught', 'catching'],
+    swim: ['swims', 'swam', 'swum', 'swimming'],
+    sing: ['sings', 'sang', 'sung', 'singing'],
+    drive: ['drives', 'drove', 'driven', 'driving'],
+    fly: ['flies', 'flew', 'flown', 'flying'],
+    grow: ['grows', 'grew', 'grown', 'growing'],
+    wear: ['wears', 'wore', 'worn', 'wearing'],
+    break: ['breaks', 'broke', 'broken', 'breaking'],
+    choose: ['chooses', 'chose', 'chosen', 'choosing'],
+    fall: ['falls', 'fell', 'fallen', 'falling'],
+    forget: ['forgot', 'forgotten', 'forgetting'],
+    sleep: ['sleeps', 'slept', 'sleeping'],
+    spend: ['spends', 'spent', 'spending'],
+    send: ['sends', 'sent', 'sending'],
+    build: ['builds', 'built', 'building'],
+    win: ['wins', 'won', 'winning'],
+    lose: ['loses', 'lost', 'losing'],
+    draw: ['draws', 'drew', 'drawn', 'drawing'],
+    throw: ['throws', 'threw', 'thrown', 'throwing'],
+    wake: ['wakes', 'woke', 'woken', 'waking'],
+    ride: ['rides', 'rode', 'ridden', 'riding'],
+    sell: ['sells', 'sold', 'selling'],
+    understand: ['understands', 'understood', 'understanding'],
+    lie: ['lies', 'lay', 'lain', 'lying'],
+    die: ['dies', 'died', 'dying'],
+    tie: ['ties', 'tied', 'tying'],
+    steal: ['steals', 'stole', 'stolen', 'stealing'],
+    good: ['better', 'best'],
+    bad: ['worse', 'worst'],
+    many: ['more', 'most'],
+    much: ['more', 'most'],
+    little: ['less', 'least'],
+    child: ['children'],
+    grandchild: ['grandchildren'],
+    man: ['men'],
+    woman: ['women'],
+    gentleman: ['gentlemen'],
+    person: ['people'],
+    foot: ['feet'],
+    tooth: ['teeth'],
+    mouse: ['mice'],
+    life: ['lives'],
+    leaf: ['leaves'],
+    knife: ['knives'],
+    wife: ['wives']
+  };
+
+  function escHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function escRegex(str) {
+    return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+
+  function cleanWord(word) {
+    return String(word || '').replace(/\([^)]*\)/g, '').replace(/[①②③④⑤]/g, '').trim();
+  }
+
+  function singleWordForms(w) {
+    const base = w.trim();
+    const lower = base.toLowerCase();
+    const forms = new Set([base]);
+    if (/^[a-z]{2,}$/i.test(base)) {
+      forms.add(base + 's');
+      forms.add(base + 'es');
+      forms.add(base + 'ed');
+      forms.add(base + 'ing');
+      forms.add(base + 'er');
+      forms.add(base + 'est');
+      if (lower.endsWith('y') && base.length > 2) {
+        const stem = base.slice(0, -1);
+        forms.add(stem + 'ies');
+        forms.add(stem + 'ied');
+        forms.add(stem + 'ier');
+        forms.add(stem + 'iest');
+      }
+      if (lower.endsWith('e') && base.length > 2) {
+        const stem = base.slice(0, -1);
+        forms.add(base + 'd');
+        forms.add(base + 'r');
+        forms.add(base + 'st');
+        forms.add(stem + 'ing');
+      }
+      const last = lower.slice(-1);
+      if (/[bcdfghjklmnpqrstvwxz]/.test(last) && /[aeiou]/.test(lower.slice(-2, -1))) {
+        forms.add(base + last + 'ed');
+        forms.add(base + last + 'ing');
+        forms.add(base + last + 'er');
+        forms.add(base + last + 'est');
+      }
+      if (IRREGULARS[lower]) IRREGULARS[lower].forEach((f) => forms.add(f));
+    }
+    return Array.from(forms);
+  }
+
+  function buildWordRegex(word) {
+    const raw = String(word || '').replace(/[①②③④⑤]/g, '').trim();
+    if (!raw) return null;
+    const candidates = new Set();
+    if (/\(-\)/.test(raw)) {
+      candidates.add(raw.replace(/\(-\)/g, ''));
+      candidates.add(raw.replace(/\(-\)/g, '-'));
+    }
+    const parenMatches = raw.match(/\(([^)]+)\)/g);
+    if (parenMatches) {
+      parenMatches.forEach((pm) => {
+        const inner = pm.slice(1, -1).trim();
+        if (inner && inner !== '-') candidates.add(inner);
+      });
+    }
+    const base = cleanWord(raw);
+    if (base) candidates.add(base);
+
+    const forms = new Set();
+    candidates.forEach((cand) => {
+      const parts = cand.split(/\s+/).filter(Boolean);
+      if (parts.length === 1) {
+        singleWordForms(parts[0]).forEach((f) => forms.add(f));
+      } else if (parts.length > 1) {
+        forms.add(cand);
+        const head = parts.slice(0, -1).join(' ');
+        singleWordForms(parts[parts.length - 1]).forEach((f) => forms.add(`${head} ${f}`));
+        const tail = parts.slice(1).join(' ');
+        singleWordForms(parts[0]).forEach((f) => forms.add(`${f} ${tail}`));
+      }
+    });
+    if (forms.size === 0) return null;
+    const pat = Array.from(forms).sort((a, b) => b.length - a.length).map(escRegex).join('|');
+    return new RegExp(`(?<![A-Za-z])(?:${pat})(?![A-Za-z])`, 'gi');
+  }
+
+  function normalizeSentence(str) {
+    return String(str || '')
+      .replace(/[①②③④⑤]/g, '')
+      .replace(/\b[AB]:\s*/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  let wordsPerHand = 2;
+  let pool = [];
+  let hand = [];
+  let roundNum = 0;
+  let totalRounds = 1;
+  let savedSentences = [];
+  let voice = null;
+  let activeAudio = null;
+
+  function playWordAudio(item) {
+    if (activeAudio) {
+      activeAudio.pause();
+      activeAudio = null;
+    }
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+
+    const speakFallback = () => {
+      if (!('speechSynthesis' in window)) return;
+      const u = new SpeechSynthesisUtterance(cleanWord(item.word));
+      u.lang = 'en-US';
+      u.rate = 0.92;
+      window.speechSynthesis.speak(u);
+    };
+
+    if (item.id) {
+      const audio = new Audio(`/audio/habatan/w_${item.id}.mp3`);
+      activeAudio = audio;
+      audio.addEventListener('error', speakFallback);
+      audio.play().catch(speakFallback);
+    } else {
+      speakFallback();
+    }
+  }
+
+  function speakText(text) {
+    if (!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-US';
+    u.rate = 0.92;
+    window.speechSynthesis.speak(u);
+  }
+
+  function highlightWords(sentence, handItems) {
+    let html = escHtml(sentence);
+    handItems.forEach((item) => {
+      if (!item.regex) return;
+      item.regex.lastIndex = 0;
+      html = html.replace(item.regex, (m) => `<mark>${m}</mark>`);
+    });
+    return html;
+  }
+
+  function updateUsedIndicators() {
+    const text = $("#sentenceInput").val();
+    hand.forEach((item, idx) => {
+      item.regex.lastIndex = 0;
+      const used = item.regex.test(text);
+      const $card = $(`#wordCards .target-word-card[data-idx="${idx}"]`);
+      $card.toggleClass('is-used', used);
+      $card.find('.word-status-icon').text(used ? 'check_circle' : 'radio_button_unchecked');
+    });
+  }
+
+  function renderHand() {
+    const $grid = $("#wordCards").empty();
+    hand.forEach((item, idx) => {
+      const $card = $(`
+        <div class="target-word-card" data-idx="${idx}">
+          <div class="target-word-header">
+            <div class="d-flex align-items-center gap-1">
+              <button type="button" class="word-audio-btn" title="Listen">
+                <i class="material-icons" style="font-size:1.15rem;">volume_up</i>
+              </button>
+              <span class="target-word-text">${escHtml(cleanWord(item.word))}</span>
+            </div>
+            <div class="d-flex align-items-center gap-1">
+              ${item.pos ? `<span class="badge text-bg-light text-dark border">${escHtml(item.pos)}</span>` : ''}
+              <i class="material-icons word-status-icon">radio_button_unchecked</i>
+            </div>
+          </div>
+          <div class="target-word-meaning">${escHtml(item.meaning || '')}</div>
+          ${item.example ? `<div class="example-peek d-none"><strong>${escHtml(TXT_EXAMPLE_LABEL)}:</strong> ${escHtml(item.example)}</div>` : ''}
+        </div>
+      `);
+      $card.find('.word-audio-btn').on('click', () => playWordAudio(item));
+      $grid.append($card);
+    });
+
+    $("#btnPeek").toggleClass('d-none', !hand.some((w) => w.example));
+    $("#sentenceInput").val('').trigger('focus');
+    $("#feedback").text('').removeClass('text-success text-danger');
+    updateUsedIndicators();
+  }
+
+  function dealNextHand() {
+    if (voice && voice.isListening) voice.stop();
+
+    if (pool.length === 0) {
+      showShowcase();
+      return;
+    }
+
+    roundNum++;
+    const nextHand = [];
+    while (nextHand.length < wordsPerHand && pool.length > 0) {
+      const raw = pool.pop();
+      nextHand.push({ ...raw, regex: buildWordRegex(raw.word) });
+    }
+    // If last hand has fewer words than wordsPerHand, top up from other deck words
+    if (nextHand.length < wordsPerHand && originalDeck.length >= wordsPerHand) {
+      const usedIds = new Set(nextHand.map((w) => w.word));
+      const extras = FYshuffle(originalDeck.filter((w) => !usedIds.has(w.word)));
+      while (nextHand.length < wordsPerHand && extras.length > 0) {
+        const raw = extras.pop();
+        nextHand.push({ ...raw, regex: buildWordRegex(raw.word) });
+      }
+    }
+
+    hand = nextHand;
+    $("#roundBadge").text(`${roundNum} / ${totalRounds}`);
+    renderHand();
+  }
+
+  function renderSavedList($container) {
+    $container.empty();
+    savedSentences.forEach((entry) => {
+      const $item = $(`
+        <div class="saved-item">
+          <div class="saved-sentence">${entry.highlighted}</div>
+          <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill d-inline-flex align-items-center" title="Read aloud">
+            <i class="material-icons" style="font-size:1rem;">volume_up</i>
+          </button>
+        </div>
+      `);
+      $item.find('button').on('click', () => speakText(entry.text));
+      $container.append($item);
+    });
+  }
+
+  function showShowcase() {
+    if (voice && voice.isListening) voice.stop();
+    $("#content").addClass('d-none');
+    $("#info").removeClass('d-none');
+
+    const $res = $("#result").empty().removeClass('d-none');
+    $res.append(`<div class="fs-3 fw-bold silly-accent mb-1">${escHtml(TXT_GREAT_JOB)}</div>`);
+    $res.append(`<div class="text-muted mb-3">${escHtml(TXT_CREATED.replace('{n}', savedSentences.length))}</div>`);
+    if (savedSentences.length > 0) {
+      const $list = $('<div class="saved-list"></div>');
+      renderSavedList($list);
+      $res.append($list);
+    }
+    $("#start").text(TXT_PLAY_AGAIN);
+  }
+
+  function initVoice() {
+    if (voice) return;
+    voice = new SpeechController({
+      unsupportedAlert: '#unsupportedAlert',
+      lang: 'en-US',
+      continuous: false,
+      interimResults: true,
+      onInterim: (text) => {
+        $("#sentenceInput").val(text);
+        updateUsedIndicators();
+      },
+      onResult: (text) => {
+        $("#sentenceInput").val(text);
+        updateUsedIndicators();
+      },
+      onStatusChange: (status) => {
+        const listening = status === 'listening';
+        $("#micToggle")
+          .toggleClass('is-listening btn-danger', listening)
+          .toggleClass('btn-outline-success', !listening);
+        $("#micToggle i").text(listening ? 'stop' : 'mic');
+      }
+    });
+  }
+
+  $("#micToggle").on('click', () => {
+    initVoice();
+    if (voice.isListening) voice.stop();
+    else voice.start();
+  });
+
+  $("#sentenceInput").on('input', updateUsedIndicators);
+
+  $("#sentenceInput").on('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      $("#sentenceForm").trigger('submit');
+    }
+  });
+
+  $("#btnPeek").on('click', () => {
+    $("#wordCards .example-peek").toggleClass('d-none');
+  });
+
+  $("#btnDealNew").on('click', () => {
+    dealNextHand();
+  });
+
+  $("#btnFinish").on('click', showShowcase);
+
+  $("#sentenceForm").on('submit', (e) => {
+    e.preventDefault();
+    const text = $("#sentenceInput").val().trim();
+    if (!text) return;
+
+    const allUsed = hand.every((item) => {
+      item.regex.lastIndex = 0;
+      return item.regex.test(text);
+    });
+    if (!allUsed) {
+      $("#feedback").removeClass('text-success').addClass('text-danger').text(TXT_USE_ALL);
+      return;
+    }
+
+    const tokenCount = text.split(/\s+/).filter(Boolean).length;
+    const minTokens = Math.max(3, hand.length + 1);
+    if (tokenCount < minTokens) {
+      $("#feedback").removeClass('text-success').addClass('text-danger').text(TXT_TOO_SHORT);
+      return;
+    }
+
+    const normInput = normalizeSentence(text);
+    const copiedExample = hand.some((item) => {
+      if (!item.example) return false;
+      return item.example.split('\n').some((line) => {
+        const normEx = normalizeSentence(line);
+        return normEx && normEx === normInput;
+      });
+    });
+    if (copiedExample) {
+      $("#feedback").removeClass('text-success').addClass('text-danger').text(TXT_NOT_EXAMPLE);
+      return;
+    }
+
+    savedSentences.unshift({
+      text,
+      highlighted: highlightWords(text, hand)
+    });
+
+    $("#savedCountBadge")
+      .text(TXT_CREATED.replace('{n}', savedSentences.length))
+      .removeClass('d-none');
+    $("#btnFinish").removeClass('d-none');
+    $("#liveSavedWrap").removeClass('d-none');
+    renderSavedList($("#liveSavedList"));
+
+    $("#feedback").removeClass('text-danger').addClass('text-success').text(TXT_SAVED);
+    setTimeout(() => {
+      dealNextHand();
+    }, 650);
+  });
+
+  $("#start").on('click', () => {
+    wordsPerHand = Number($("input[name='wordCount']:checked").val()) || 2;
+    pool = FYshuffle(originalDeck.slice());
+    totalRounds = Math.max(1, Math.ceil(pool.length / wordsPerHand));
+    roundNum = 0;
+    savedSentences = [];
+    $("#savedCountBadge").addClass('d-none');
+    $("#btnFinish").addClass('d-none');
+    $("#liveSavedWrap").addClass('d-none');
+    $("#info").addClass('d-none');
+    $("#content").removeClass('d-none');
+    dealNextHand();
+  });
+});
+</script>
+
+<%- include('../../foot'); -%>

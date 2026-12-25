@@ -109,6 +109,16 @@
     border-color: #f59e0b;
     animation: listenPulse 1.5s infinite;
   }
+  .listen-bar.is-playing {
+    background: #dbeafe;
+    border-color: #0d6efd;
+    animation: playingPulse 1.3s infinite;
+  }
+  @keyframes playingPulse {
+    0%   { box-shadow: 0 0 0 0 rgba(13, 110, 253, 0.45); }
+    70%  { box-shadow: 0 0 0 12px rgba(13, 110, 253, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(13, 110, 253, 0); }
+  }
   @keyframes listenPulse {
     0%   { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.55); }
     70%  { box-shadow: 0 0 0 14px rgba(245, 158, 11, 0); }
@@ -195,6 +205,16 @@
             <input class="form-check-input" type="checkbox" id="hideEnglish">
             <label class="form-check-label" for="hideEnglish"><%- __('activity.speak.hideEnglish') %></label>
           </div>
+
+          <div class="d-inline-flex align-items-center gap-2">
+            <label class="form-label mb-0" for="shadowSpeed"><%- __('activity.speak.shadowMode') %></label>
+            <select id="shadowSpeed" class="form-select form-select-sm" style="width:auto;" aria-label="<%- __('activity.speak.shadowSpeed') %>">
+              <option value="1" selected>1.0x</option>
+              <option value="0.75">0.75x</option>
+              <option value="0.5">0.5x</option>
+              <option value="off"><%- __('activity.speak.shadowOff') %></option>
+            </select>
+          </div>
         </div>
 
         <div class="d-flex justify-content-center gap-2">
@@ -276,6 +296,8 @@ $(function () {
 
   let mode = 'words';
   let hideEnglish = false;
+  let shadowMode = false;
+  let shadowRate = 1;
   let deck = [];
   let current = null;
   let targetWords = [];
@@ -284,6 +306,7 @@ $(function () {
   let skippedList = [];
   let cardSolved = false;
   let activeAudio = null;
+  let audioPlayId = 0;
   let voice = null;
   let wasListeningBeforeAudio = false;
   let failedAttempts = 0;
@@ -295,6 +318,8 @@ $(function () {
   const TXT_MASTERED = <%- JSON.stringify(__('activity.speak.mastered')) %>;
   const TXT_SKIPPED = <%- JSON.stringify(__('activity.speak.skipped')) %>;
   const TXT_NEED_HINT = <%- JSON.stringify(__('activity.speak.needHint')) %>;
+  const TXT_SHADOW_LISTENING = <%- JSON.stringify(__('activity.speak.shadowListening')) %>;
+  const TXT_SHADOW_REPEAT = <%- JSON.stringify(__('activity.speak.shadowRepeat')) %>;
 
   function showListenHint() {
     if (cardSolved || !current) return;
@@ -361,6 +386,8 @@ $(function () {
   }
 
   function stopAudio() {
+    audioPlayId++;
+    $("#listenBar").removeClass('is-playing');
     if (activeAudio) {
       activeAudio.pause();
       activeAudio = null;
@@ -368,17 +395,25 @@ $(function () {
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
   }
 
-  function playModel(rate) {
+  function playModel(rate, opts) {
     if (!current) return;
     stopAudio();
+    const myPlayId = audioPlayId;
+    const autoStartMic = !!(opts && opts.autoStartMic);
 
-    wasListeningBeforeAudio = voice && voice.isListening;
-    if (wasListeningBeforeAudio) voice.stop();
+    wasListeningBeforeAudio = (voice && voice.isListening) || autoStartMic || shadowMode;
+    if (voice && voice.isListening) voice.stop();
+
+    $("#listenBar").addClass('is-playing');
+    $("#micStatus").text(TXT_SHADOW_LISTENING);
 
     const resumeMic = () => {
+      if (myPlayId !== audioPlayId) return;
+      $("#listenBar").removeClass('is-playing');
       if (wasListeningBeforeAudio && !cardSolved && voice) {
         wasListeningBeforeAudio = false;
         voice.start();
+        scheduleListenHint();
       }
     };
 
@@ -387,10 +422,11 @@ $(function () {
       : null;
 
     const fallback = () => {
+      if (myPlayId !== audioPlayId) return;
       if (!('speechSynthesis' in window)) return resumeMic();
       const utter = new SpeechSynthesisUtterance(getTargetText(current));
       utter.lang = 'en-US';
-      utter.rate = rate === 0.5 ? 0.5 : 0.92;
+      utter.rate = rate === 0.5 ? 0.5 : (rate === 0.75 ? 0.72 : 0.92);
       utter.onend = resumeMic;
       utter.onerror = resumeMic;
       window.speechSynthesis.speak(utter);
@@ -484,7 +520,11 @@ $(function () {
           .toggleClass('is-listening btn-danger', listening)
           .toggleClass('btn-success', !listening);
         $("#micToggle i").text(listening ? 'stop' : 'mic');
-        $("#micStatus").text(listening ? TXT_LISTENING : TXT_MIC_START);
+        if (listening) {
+          $("#micStatus").text(shadowMode ? TXT_SHADOW_REPEAT : TXT_LISTENING);
+        } else if (!$("#listenBar").hasClass('is-playing')) {
+          $("#micStatus").text(TXT_MIC_START);
+        }
       }
     });
   }
@@ -517,10 +557,14 @@ $(function () {
     $("#meaning").text(current.meaning || '');
     $("#btn-listen-slow").toggleClass('d-none', mode !== 'sentences');
     renderTarget();
-    scheduleListenHint();
 
-    if (voice && !voice.isListening) {
-      voice.start();
+    if (shadowMode) {
+      playModel(shadowRate, { autoStartMic: true });
+    } else {
+      scheduleListenHint();
+      if (voice && !voice.isListening) {
+        voice.start();
+      }
     }
   }
 
@@ -549,6 +593,9 @@ $(function () {
   function startSession(sourceList) {
     mode = $("input[name='speakMode']:checked").val() || 'words';
     hideEnglish = $("#hideEnglish").is(':checked');
+    const shadowVal = $("#shadowSpeed").val();
+    shadowMode = shadowVal !== 'off';
+    shadowRate = parseFloat(shadowVal) || 1;
     deck = FYshuffle(sourceList.slice());
     mastered = 0;
     skippedList = [];

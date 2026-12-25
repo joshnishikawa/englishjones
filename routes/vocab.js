@@ -73,7 +73,7 @@ router.get('/:activity/:id', async (req, res)=>{
 
   try{
     let activity = req.params.activity;
-    if (!['bingo','flash','grid','match','recall','reveal','type','spell','speak','penmanship','printcards','double','write','keidoro'].includes(activity)) throw '404';
+    if (!['bingo','flash','grid','match','recall','reveal','type','spell','speak','cloze','silly','penmanship','printcards','double','write','keidoro'].includes(activity)) throw '404';
     let id = req.params.id;
     let query = req.query;
     let deck = [];
@@ -135,7 +135,7 @@ function maskDeckMeanings(deck) {
 }
 
 function valid(activity, params){
-  if ( !["bingo", "flash", "grid", "match", "recall", "reveal", "type", "spell", "speak", "penmanship", "printcards", "double", "write", "keidoro"].includes(activity)) return false;
+  if ( !["bingo", "flash", "grid", "match", "recall", "reveal", "type", "spell", "speak", "cloze", "silly", "penmanship", "printcards", "double", "write", "keidoro"].includes(activity)) return false;
   if ( !params.deck ) {
     return false;
   }

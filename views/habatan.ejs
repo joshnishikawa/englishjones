@@ -226,6 +226,18 @@
               <%- include('menu/item_speak') -%>
             </div>
           </div>
+          <div class="col-md-6">
+            <div class="menuitemwrapper">
+              <%- include('menu/item_cloze') -%>
+            </div>
+          </div>
+        </div>
+        <div class="row g-2 activities-grid">
+          <div class="col-md-6">
+            <div class="menuitemwrapper">
+              <%- include('menu/item_silly') -%>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -275,7 +287,7 @@
         tableWrap.innerHTML = '';
       } else {
         const sorted = combined.slice().sort((a, b) => a.word.localeCompare(b.word, 'en', { sensitivity: 'base' }));
-        activeWords = sorted.map((w) => ({ id: w.id, word: w.word, meaning: w.meaning, example: w.example }));
+        activeWords = sorted.map((w) => ({ id: w.id, word: w.word, pos: w.pos, meaning: w.meaning, example: w.example }));
         const rowsHtml = sorted.map((w) => `
           <tr>
             <td class="word-cell">

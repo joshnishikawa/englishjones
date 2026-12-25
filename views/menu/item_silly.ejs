@@ -1,0 +1,34 @@
+<div class="rounded-3 d-flex YM">
+  <div class="d-flex align-items-center me-3 flex-shrink-0">
+    <i class="material-icons text-secondary point" data-bs-toggle="modal" data-bs-target="#silly_modal">
+      info
+    </i>
+    <strong class="fs-5 ms-1 d-flex align-items-center gap-1 text-nowrap" style="color:#7c3aed;">
+      <i class="material-icons" style="font-size:1.25rem;">auto_awesome</i>
+      <span>SILLY SENTENCES</span>
+    </strong>
+  </div>
+
+  <form id="sillyForm" action="/vocab/silly" method="POST" class="menuitem d-flex justify-content-end flex-grow-1">
+    <input type="hidden" value="" name="deck">
+    <input type="hidden" value="" name="deckType">
+    <button id="sillyButton" type="submit" class="btn btn-sm btn-primary" style="height:100%;">Start</button>
+  </form>
+</div>
+
+<div id="silly_modal" class="modal fade">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <strong class="modal-title fs-5 d-flex align-items-center gap-1" style="color:#7c3aed;">
+          <i class="material-icons">auto_awesome</i> SILLY SENTENCES
+        </strong>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p><%- __('activity.silly.1') %></p>
+        <p><%- __('activity.silly.2') %></p>
+      </div>
+    </div>
+  </div>
+</div>
