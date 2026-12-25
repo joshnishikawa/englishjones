@@ -141,13 +141,6 @@
     color: inherit;
   }
 
-  .activities-grid .menuitemwrapper {
-    background: #f8f9fa;
-    border: 1px solid #e9ecef;
-    border-radius: 0.5rem;
-    padding: 0.65rem 0.8rem;
-    height: 100%;
-  }
   .btn-exclude {
     border: none;
     background: transparent;
@@ -216,17 +209,19 @@
           <%= __('habatan.practiceActivities') %>
         </div>
         <div class="row g-2 activities-grid">
-          <div class="col-md-4">
+          <div class="col-md-6">
             <div class="menuitemwrapper">
               <%- include('menu/item_type') -%>
             </div>
           </div>
-          <div class="col-md-4">
+          <div class="col-md-6">
             <div class="menuitemwrapper">
               <%- include('menu/item_spell') -%>
             </div>
           </div>
-          <div class="col-md-4">
+        </div>
+        <div class="row g-2 activities-grid">
+          <div class="col-md-6">
             <div class="menuitemwrapper">
               <%- include('menu/item_speak') -%>
             </div>
