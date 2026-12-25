@@ -1,8 +1,8 @@
 <script async defer src="https://buttons.github.io/buttons.js"></script>
 
 <ul id="sidenavbar" class="nav d-flex flex-column nav-tabs bg-white pt-1 ms-1 px-0">
-  <button class="btn btn-sm btn-outline-secondary px-0 me-1 rounded-3" data-bs-toggle="modal" data-bs-target="#menu_modal">
-    <i class="material-icons" style="line-height:1rem;vertical-align:middle;">info</i>
+  <button class="btn btn-sm btn-outline-secondary px-0 me-1 rounded-3" data-bs-toggle="modal" data-bs-target="#menu_modal" title="Settings" aria-label="Settings">
+    <i class="material-icons" style="line-height:1rem;vertical-align:middle;">settings</i>
   </button>
   <button id="home" class="btn btn-sm btn-outline-secondary px-0 m-1 ms-0 rounded-3" onclick="location.href='/'">
     <img src="/image/students.svg" class="material-icons" alt="Home" style="width:1.4rem;height:1.4rem;">
@@ -12,10 +12,8 @@
       data-toggle="tab">G3/G4</a></li>
   <li class="nav-item vertical-label p-0"><a id="NH-tab" href="/teachers/NH" class="nav-link border-start-0"
       data-toggle="tab">G5/G6</a></li>
-  <li class="nav-item vertical-label p-0"><a id="images-tab" href="/teachers/images" class="nav-link border-start-0"
-      data-toggle="tab">
-      IMG
-    </a></li>
+  <li class="nav-item vertical-label p-0"><a id="habatan-tab" href="/teachers/habatan" class="nav-link border-start-0"
+      data-toggle="tab">Habatan</a></li>
   <li class="nav-item vertical-label p-0"><a id="text-tab" href="/teachers/text" class="nav-link border-start-0"
       data-toggle="tab">
       abc123
@@ -24,14 +22,6 @@
       data-toggle="tab">
       Lobby
     </a></li>
-  <li class="nav-item vertical-label p-0"><a id="names-tab" href="/tools/names" class="nav-link border-start-0"
-      data-toggle="tab">
-      Names
-    </a></li>
-  <li class="nav-item vertical-label p-0"><a id="lp-tab" href="/tools/lp" class="nav-link border-start-0"
-      data-toggle="tab">LP</a></li>
-  <li class="nav-item vertical-label p-0"><a id="rt-tab" href="/tools/richtext" class="nav-link border-start-0"
-      data-toggle="tab">RT</a></li>
 </ul>
 
 
@@ -40,63 +30,102 @@
     <div class="modal-content">
 
       <div class="modal-header">
-        <h3 class="modal-title">Info</h3>
+        <h3 class="modal-title d-flex align-items-center gap-2">
+          <i class="material-icons">settings</i>
+          <span>Settings</span>
+        </h3>
         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
       <div class="modal-body">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 p-2 px-3 mb-3 border rounded-3 bg-light">
+          <div>
+            <div class="fw-semibold">Google Sync</div>
+            <div class="small text-muted">Sign in with Google to sync your saved word lists and lesson plans across devices.</div>
+          </div>
+          <div id="authWidget" data-signin-text="<%= __('signInToSync') %>"></div>
+        </div>
+
+        <h5 class="mb-2">Tools</h5>
+        <div class="row row-cols-1 row-cols-md-2 g-2 mb-4">
+          <div class="col">
+            <a href="/teachers/images" class="d-flex align-items-start gap-2 p-2 border rounded-3 text-decoration-none text-body bg-light-subtle h-100">
+              <i class="material-icons text-primary mt-1">image</i>
+              <div>
+                <div class="fw-semibold">IMG (Images)</div>
+                <div class="small text-muted">Study vocabulary using over 680 free open-source images with phonics, theme, and letter-count filters.</div>
+              </div>
+            </a>
+          </div>
+          <div class="col">
+            <a href="/tools/names" class="d-flex align-items-start gap-2 p-2 border rounded-3 text-decoration-none text-body bg-light-subtle h-100">
+              <i class="material-icons text-primary mt-1">badge</i>
+              <div>
+                <div class="fw-semibold">Names (Nametags)</div>
+                <div class="small text-muted">Turn a comma-separated list of names into printable A4 nametags for students.</div>
+              </div>
+            </a>
+          </div>
+          <div class="col">
+            <a href="/tools/lp" class="d-flex align-items-start gap-2 p-2 border rounded-3 text-decoration-none text-body bg-light-subtle h-100">
+              <i class="material-icons text-primary mt-1">description</i>
+              <div>
+                <div class="fw-semibold">LP (Lesson Plans)</div>
+                <div class="small text-muted">Create, save, and print simple easy-to-follow lesson plans.</div>
+              </div>
+            </a>
+          </div>
+          <div class="col">
+            <a href="/tools/richtext" class="d-flex align-items-start gap-2 p-2 border rounded-3 text-decoration-none text-body bg-light-subtle h-100">
+              <i class="material-icons text-primary mt-1">edit_note</i>
+              <div>
+                <div class="fw-semibold">RT (Rich Text)</div>
+                <div class="small text-muted">Create, save, and print your own rich text documents.</div>
+              </div>
+            </a>
+          </div>
+        </div>
+
+        <hr />
+
+        <h5 class="mb-2">Info</h5>
         <p>
           This is a set of tools for teaching English (currently only AmE) in
           class or remote lessons.
         </p>
         <ul>
-          <li>Use the
-            <img src="/image/students.svg" class="material-icons" alt="Home" style="width:1.4rem;height:1.4rem;">
-            button to go to the student friendly version of this site. Have your students bookmark it.
-          </li>
-          <li>Use the 'G3/G4' tab for vocabulary and various activities to use in 3rd and 4th grade lessons.<br />
-            You will also find links to the digital resources for Let's Try 1 and Let's Try 2.
-          </li>
-          <li>Use the 'G5/G6' tab for vocabulary and various activities to use in 5th and 6th grade lessons.</li>
           <li>
-            Use the 'Images' tab to study vocabulary using over 680 free open-source images.
+            Use the
+            <img src="/image/students.svg" class="material-icons" alt="Home" style="width:1.4rem;height:1.4rem;">
+            button to go to the student-friendly version of this site. Have your students bookmark it.
+          </li>
+          <li>
+            <strong>G3/G4</strong> — Vocabulary and activities for 3rd and 4th grade lessons (Let's Try 1 &amp; 2).
+            Combine units into a custom list, save lists for later, or launch digital resources and classroom activities.
+          </li>
+          <li>
+            <strong>G5/G6</strong> — Vocabulary and activities for 5th and 6th grade lessons (New Horizon).
+            Build or save custom word lists across units, and access extra activities like Town Directions and School Schedule.
+          </li>
+          <li>
+            <strong>Habatan</strong> — Browse Hyogo Habatan vocabulary by elementary grade, New Horizon JHS unit, or theme.
+            Sort columns, remove individual words, and print clean word reference sheets.
+          </li>
+          <li>
+            <strong>abc123</strong> — Pick from built-in text and number decks or type/paste your own comma- or line-separated word list to use with Flash, Match, Bingo, and Type.
+          </li>
+          <li>
+            <strong>Lobby</strong> — Real-time multiplayer lobby. Share your room code so students can join your group and play multiplayer activities together.
+          </li>
+          <li>
+            <strong>IMG</strong> (in Tools above) — Study vocabulary using over 680 free open-source images:
             <ul>
-              <li>
-                The first column allows you to filter for phonics. Select words
-                that start with certain letters or include certain sounds.
-              </li>
-              <li>
-                The second column allows you to select words based on various themes.
-              </li>
-              <li>
-                The list will include the intersection of these two columns.
-              </li>
-              <li>
-                You can then filter for number of letters.
-              </li>
-              <li>
-                Finally, you can edit the list manually to remove words you
-                don't want to include. You can also add words but be careful.
-                It needs to be a word that there is actually an image for.
-              </li>
+              <li>Filter by phonics in the first column (starting letters or included sounds) and by theme in the second column; the list shows their intersection.</li>
+              <li>Optionally filter by number of letters, then edit the list manually to remove words or add words that have an image.</li>
             </ul>
           </li>
-
-          <li>
-            The Nametags tab is a tool that allows you to add a comma-separated
-            list of names to be printed on A4 paper to create nametags for students.
-          </li>
-          <li>
-            The LP tab is a tool that allows you to create, save and print your
-            own simple easy-to-follow lesson plans.
-          </li>
-          <li>
-            The RT tab is a tool that allows you to create, save, and
-            print your own rich text documents.
-          </li>
         </ul>
-        <p> Once you start an activity, you should be able to bookmark it so
-          that you can easily return to the same activity with the same
-          vocabulary later.
+        <p class="mb-0">
+          Once you start an activity, you can bookmark the URL to return directly to the same activity with the same vocabulary later.
         </p>
       </div>
 
@@ -126,3 +155,8 @@
     </div>
   </div>
 </div>
+
+<script src="/javascripts/auth_widget.js"></script>
+<script>
+  window.authWidget = new AuthWidget('authWidget');
+</script>

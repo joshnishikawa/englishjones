@@ -236,7 +236,6 @@
 
   </div>
 
-  <script src="/javascripts/auth_widget.js"></script>
   <script src="/javascripts/sync_manager.js"></script>
   <script>
     $(function () {
@@ -245,7 +244,7 @@
       window.local = [];
 
       // Initialize auth widget and sync manager
-      const authWidget = new AuthWidget('authWidget');
+      const authWidget = window.authWidget || new AuthWidget('authWidget');
       const syncManager = new SyncManager(authWidget);
 
       // Make syncManager available globally for lists.ejs

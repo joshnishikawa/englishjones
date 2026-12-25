@@ -178,9 +178,6 @@
 
 
             </div>
-            <div class="d-flex align-items-stretch">
-              <div id="authWidget" data-signin-text="<%= __('signInToSync') %>" class="my-0"></div>
-            </div>
           </div>
           <!-- ####################################################################### -->
 
@@ -361,7 +358,6 @@
 
 
     <script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js" defer></script>
-    <script src="/javascripts/auth_widget.js"></script>
     <script src="/javascripts/sync_manager.js"></script>
     <script>
       const defaultTemplate = $('#sheet').html();
@@ -370,7 +366,7 @@
         $(`#lp-tab`).addClass("active");
 
         // Initialize auth widget and sync manager
-        const authWidget = new AuthWidget('authWidget');
+        const authWidget = window.authWidget || new AuthWidget('authWidget');
         const syncManager = new SyncManager(authWidget);
 
         var lps = {};
